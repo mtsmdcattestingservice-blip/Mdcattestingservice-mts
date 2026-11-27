@@ -1,0 +1,2106 @@
+# MTS MDCAT MASTERY
+# FINAL STRICT WEBSITE CORRECTION & IMPLEMENTATION PROMPT
+
+PROJECT: MDCAT TESTING SERVICE  
+WEBSITE: MTS MDCAT MASTERY  
+TAGLINE: YOUR SUCCESS, OUR FIRST PRIORITY.
+
+## ABSOLUTE INSTRUCTION
+
+This is a WEBSITE, not a mobile application.
+
+You are modifying and completing the existing MTS WEBSITE in the current Google AI Studio project.
+
+Follow all previously supplied permanent Project Instructions and master specifications strictly.
+
+Do not forget earlier requirements.
+
+Do not remove existing working features.
+
+Do not rebuild everything from zero unnecessarily.
+
+Do not replace working database functionality with mock data.
+
+Do not make another static interface.
+
+Do not create buttons that do nothing.
+
+Do not create features that only look implemented.
+
+**Every feature described below must have a real, functioning end-to-end workflow.**
+
+First inspect the existing website, source files, Firebase configuration, database collections, attached question-bank files, AI integrations and current features.
+
+Identify:
+
+- Working
+- Partially working
+- Broken
+- Missing
+- Mocked
+- Hardcoded
+- Not connected to a backend
+- Connected but incorrectly implemented
+
+Then fix the actual implementation.
+
+Do not return only a report. Modify the website.
+
+# PART 1 — PERMANENT STUDENT ACCOUNT ACTIVATION
+
+This is a critical correction.
+
+The current account experience must be fixed.
+
+### Required behavior
+
+When Admin creates a student by entering:
+
+- Student name
+- Student ID
+- Email
+- Password or secure temporary credential
+- Subscription/entitlement information
+
+the student account must immediately become:
+
+**ACTIVE**
+
+The student must be able to log in immediately.
+
+There must NOT be an additional manual activation step.
+
+There must NOT be a request to Admin to activate the student every time they log in.
+
+There must NOT be a pending-activation message after a successful Admin-created account is provisioned.
+
+### Account lifecycle
+
+Use:
+
+ACTIVE
+SUSPENDED
+ARCHIVED
+
+When Admin creates an authorized student:
+
+1. Create the Firebase Authentication user on the server.
+2. Set the authentication account as enabled.
+3. Create the student profile.
+4. Set accountStatus = ACTIVE.
+5. Assign the appropriate student role.
+6. Assign the configured access entitlement.
+7. Save the creation timestamp.
+8. Record the action in Admin audit logs.
+9. Allow immediate login.
+
+### Login behavior
+
+An ACTIVE account remains ACTIVE across logins.
+
+The student does not need Admin approval again.
+
+The student does not need to register again.
+
+The student does not need to be reactivated every time.
+
+The system must remember the account state in the database and authentication system.
+
+### Admin suspension
+
+Admin can suspend an account whenever necessary.
+
+When Admin clicks SUSPEND:
+
+1. Set accountStatus = SUSPENDED.
+2. Disable the Firebase Authentication account through the Admin SDK.
+3. Revoke refresh tokens.
+4. Deny access to protected resources.
+5. Invalidate active sessions where the backend can enforce it.
+6. Record the action in audit logs.
+
+When Admin clicks REACTIVATE:
+
+1. Set accountStatus = ACTIVE.
+2. Re-enable the same existing Firebase Authentication account.
+3. Restore the previously assigned access entitlement if still valid.
+4. Do not create another student record.
+5. Do not require new registration.
+
+### Important distinction
+
+ACCOUNT STATUS and SUBSCRIPTION STATUS must be separate.
+
+Account status must not randomly change to PENDING every time a student logs in.
+
+A subscription expiration may change entitlement according to the configured subscription policy, but it must not silently destroy the student's registered account.
+
+No repeated activation workflow.
+
+No duplicate student accounts.
+
+No demo accounts.
+
+No public student registration.
+
+No Google login.
+
+Use secure server-side authorization and database security rules.
+
+# PART 2 — COMPLETE STUDENT WEBSITE NAVIGATION
+
+After login, display a premium vertical academic navigation system.
+
+The following sections must be available according to the student's approved access:
+
+1. Dashboard
+2. Subjects
+3. MTS Book
+4. Question Bank
+5. Past Papers
+6. Generate MCQs
+7. Chapter-wise Tests
+8. Custom Test
+9. Full-Length Papers
+10. Chapter-wise Notes
+11. Notes Lab
+12. Learn Difficult Topics
+13. Study Timetable
+14. Revision Lab
+15. Flashcards
+16. Mistake Notebook
+17. Performance
+18. MTS Guide
+19. Subscription
+20. Profile
+21. Settings
+
+Do not display empty, decorative or non-functional navigation items.
+
+Do not add Lectures as a priority V1 feature.
+
+This is a premium responsive website.
+
+Do not use "MTS App" branding in the website UI.
+
+# PART 3 — CUSTOM TEST: COMPLETE WORKING SYSTEM
+
+The previous Custom Test implementation is not acceptable.
+
+Fix it completely.
+
+**Custom Test must be accessible directly from Question Bank.**
+
+The correct navigation is:
+
+STUDENT LOGIN
+↓
+QUESTION BANK
+↓
+SELECT QUESTION SOURCE
+↓
+CUSTOMIZE YOUR OWN TEST
+↓
+TEN-STEP CONFIGURATION
+↓
+FINAL REVIEW
+↓
+START YOUR TEST
+
+Do not send students to an unrelated page and do not hide the feature in a separate menu.
+
+## A. Source selection
+
+The student must first choose:
+
+1. MTS QBANK
+2. PAST PAPERS
+3. MTS GENERATED
+4. MIXED VERIFIED QUESTIONS
+
+The selected source must control which questions can enter the test.
+
+IMPORTANT:
+
+If the student selects PAST PAPERS ONLY, never silently add AI-generated questions.
+
+If the student selects MTS QBANK, use approved MTS QBank questions.
+
+If the student selects MTS GENERATED, use approved generated questions.
+
+If the student selects MIXED VERIFIED, combine eligible sources transparently.
+
+## B. Ten-step customization wizard
+
+Implement these exact ten steps.
+
+### STEP 1 — TEST SOURCE
+
+MTS QBank  
+Past Papers  
+MTS Generated  
+Mixed Verified
+
+### STEP 2 — SUBJECT
+
+Biology  
+Chemistry  
+Physics  
+English  
+Logical Reasoning  
+Mixed Subjects
+
+### STEP 3 — CHAPTER
+
+Show the actual chapters for the selected subject.
+
+Provide:
+
+- Select One Chapter
+- Select Multiple Chapters
+- Select All Chapters
+
+The student must be able to select the complete chapter.
+
+### STEP 4 — TOPIC AND SUBTOPIC
+
+Show dynamically based on the selected chapters.
+
+Provide:
+
+- Entire Chapter
+- Selected Topics
+- Selected Subtopics
+- All Topics
+
+Do not show unrelated topics.
+
+### STEP 5 — NUMBER OF MCQs
+
+This is mandatory.
+
+Provide a numeric input where the student can TYPE their own question count.
+
+Example:
+
+Number of MCQs: [ 35 ]
+
+Allow different counts, subject to actual availability and configured system limits.
+
+Also offer convenient presets:
+
+10
+20
+30
+40
+50
+75
+100
+150
+180
+
+A preset must only be a shortcut.
+
+The student must always be able to enter a custom number.
+
+### STEP 6 — DIFFICULTY
+
+Easy  
+Moderate  
+Difficult  
+Mixed
+
+For Mixed, allow the student to configure percentages.
+
+Validate that percentages total 100%.
+
+### STEP 7 — QUESTION TYPE
+
+Recall  
+Conceptual  
+Application  
+Analysis  
+Numerical  
+Diagram  
+Graph  
+Data Interpretation  
+Comparison  
+Mechanism  
+Statement-Based  
+Integrated Concept
+
+Allow multiple selections.
+
+### STEP 8 — QUESTION FRESHNESS AND GENERATION
+
+Provide:
+
+- Fresh Questions Only
+- Include Previously Wrong
+- Include Bookmarked
+- Include Revision-Due Questions
+- Exclude Recently Attempted
+
+Provide a setting:
+
+GENERATE ADDITIONAL MTS QUESTIONS IF NEEDED
+
+For generated questions, the system must use the actual Gemini generation workflow described later.
+
+Never automatically contaminate Past Papers Only with generated questions.
+
+If the selected source has insufficient eligible questions, show the real shortage and the available options.
+
+### STEP 9 — TIMER AND TEST MODE
+
+Allow the student to select:
+
+0.5 minute per MCQ  
+1 minute per MCQ  
+1.5 minutes per MCQ  
+2 minutes per MCQ  
+Custom time per MCQ
+
+The student may also choose:
+
+TUTOR MODE  
+PRACTICE MODE  
+TIMED MODE  
+EXAM MODE
+
+TUTOR MODE:
+
+- Student answers a question.
+- Immediate correct/incorrect feedback.
+- Explanation.
+- Concept clarification.
+- MTS Guide assistance.
+
+PRACTICE MODE:
+
+- Flexible pace.
+- Answers and explanations according to selected practice settings.
+
+TIMED MODE:
+
+- Countdown.
+- Automatic saving.
+- Time warnings.
+
+EXAM MODE:
+
+- No answers revealed during the test.
+- No explanations during the test.
+- Result and explanations after submission.
+
+Calculate total time from:
+
+Question Count × Time Per MCQ
+
+For custom time, validate the configured value.
+
+### STEP 10 — FINAL REVIEW
+
+Display the complete configuration:
+
+Source  
+Subject  
+Chapter  
+Topic  
+Subtopic  
+Number of MCQs  
+Difficulty  
+Question Types  
+Freshness  
+Generation Setting  
+Time Per MCQ  
+Mode  
+Estimated Total Time  
+Actual Available Questions
+
+Provide one prominent button:
+
+**START YOUR TEST**
+
+Do not begin the test until this button is pressed.
+
+Before starting, ensure the requested number of questions actually exists or has been generated and validated.
+
+Save the final configuration as a test session.
+
+## C. Ten quick-test presets
+
+Alongside the Custom Test wizard, create attractive preset cards:
+
+1. QUICK 10
+2. QUICK 20
+3. FOCUSED 30
+4. TOPIC 40
+5. CHAPTER 50
+6. DEEP PRACTICE 75
+7. INTENSIVE 100
+8. WEAK-AREA TEST
+9. PREVIOUSLY WRONG TEST
+10. EXAM SIMULATION 180
+
+These must prefill the wizard, not bypass necessary availability validation.
+
+# PART 4 — GENERATE MCQs: REBUILD THE FEATURE
+
+The current Generate MCQs functionality is not working correctly.
+
+Rebuild its complete workflow.
+
+This must be a REAL AI question-generation system connected to Gemini on the backend.
+
+It must not be a decorative button.
+
+## A. Student-facing Generate MCQs interface
+
+Show a dedicated:
+
+**GENERATE MCQs**
+
+panel.
+
+Inputs:
+
+1. Subject
+2. Chapter
+3. Entire Chapter or Selected Topics
+4. Topic
+5. Subtopic
+6. Number of MCQs
+7. Difficulty Level
+8. Question Type
+9. Cognitive Level
+10. Explanation Detail
+
+### Subject selection
+
+Biology  
+Chemistry  
+Physics  
+English  
+Logical Reasoning
+
+### Chapter selection
+
+Load actual chapter records from the syllabus/database.
+
+### Whole-chapter option
+
+Provide a clear checkbox or selection:
+
+GENERATE FROM THE ENTIRE CHAPTER
+
+When enabled, analyze all relevant topics and subtopics within that chapter.
+
+Do not restrict generation to one default topic.
+
+### Question count
+
+A numeric input where the student can type the required quantity.
+
+Example:
+
+100 MCQs
+
+The backend must create a generation job and process large requests in safe batches.
+
+### Difficulty options
+
+Easy  
+Moderate  
+Difficult  
+Mixed
+
+For Mixed, allow configurable difficulty distribution.
+
+### Question type
+
+Conceptual  
+Recall  
+Application  
+Analysis  
+Numerical  
+Diagram  
+Graph  
+Comparison  
+Mechanism  
+Statement-Based  
+Integrated
+
+### Generation button
+
+**GENERATE MY MCQs**
+
+This button must execute the real backend generation process.
+
+## B. Hidden research workflow
+
+The student must not see technical search operations.
+
+In the background, use this priority:
+
+1. MTS Book.
+2. MTS structured knowledge.
+3. Approved MTS sources.
+4. Existing question database.
+5. PM&DC syllabus.
+6. Reliable academic websites.
+7. Google Search grounding when necessary.
+
+When MTS sources are incomplete, use genuine Gemini Google Search grounding.
+
+Do not generate unsupported information.
+
+Do not expose Gemini, Google Search API, model IDs or internal research logs in the student interface.
+
+## C. Gemini generation workflow
+
+The actual workflow:
+
+Student Configuration
+↓
+Backend Authorization
+↓
+Retrieve MTS Knowledge
+↓
+Retrieve Chapter Content
+↓
+Check Existing Questions
+↓
+Identify Coverage Gaps
+↓
+Google Search Grounding if Needed
+↓
+Gemini Question Generation
+↓
+Structured MCQ Output
+↓
+Answer Verification
+↓
+Explanation Verification
+↓
+Exact Duplicate Detection
+↓
+Semantic Duplicate Detection
+↓
+Difficulty Validation
+↓
+Syllabus Validation
+↓
+Generation Session
+↓
+Student Results
+
+## D. Every generated question must include
+
+Question  
+Option A  
+Option B  
+Option C  
+Option D  
+Correct Option  
+Correct Answer Text  
+Explanation  
+Subject  
+Chapter  
+Topic  
+Subtopic  
+Difficulty  
+Question Type  
+Cognitive Level  
+Source References  
+Verification Status
+
+Never return only a question and four options.
+
+Correct option and explanation are mandatory.
+
+## E. Student-facing results
+
+Display generated questions in a clean test interface.
+
+The student must be able to:
+
+Attempt  
+Submit  
+See Correct Answer  
+Read Explanation  
+Ask MTS Guide  
+Bookmark  
+Save Test  
+Download Question Set as PDF  
+Generate Another Set
+
+Generated student questions must be stored as student-scoped practice sessions unless explicitly approved for the shared MTS QBank.
+
+Do not automatically publish every student's generated questions into the global QBank.
+
+# PART 5 — REAL GEMINI BACKEND: MTS GUIDE
+
+The MTS Guide is currently not functioning properly.
+
+Fix the underlying integration.
+
+Do not create another static chatbot.
+
+Do not only change the chatbot design.
+
+## A. Actual backend integration
+
+Connect the website to the real supported Gemini API from the server/backend.
+
+Use a currently supported Gemini SDK and API.
+
+Prefer the supported Interactions API for new agentic workflows when available.
+
+Use server-side API credentials.
+
+Never put the Gemini API key in:
+
+- Frontend JavaScript
+- Client-visible configuration
+- HTML
+- Browser network calls containing the secret
+- Public source files
+
+Create secure backend endpoints for:
+
+POST /api/mts-guide/chat
+
+POST /api/mts-guide/generate-questions
+
+POST /api/mts-guide/generate-notes
+
+POST /api/mts-guide/generate-pdf
+
+POST /api/mts-guide/create-study-plan
+
+POST /api/mts-guide/explain-topic
+
+Use proper authentication, rate limits, error handling and logging.
+
+## B. Streaming chat
+
+The MTS Guide should display responses progressively.
+
+Use an appropriate streaming connection such as server-sent events where supported.
+
+The student should see:
+
+- Their message.
+- A natural typing state.
+- Progressive assistant response.
+- Sources when relevant.
+- Relevant actions.
+
+Do not show hardcoded answers.
+
+Do not simulate streaming with a timer.
+
+The response must originate from the actual Gemini backend.
+
+## C. Google Search grounding
+
+Enable the supported Gemini Google Search grounding tool for educational questions that need external research.
+
+This is a background function.
+
+Students should see only the final educational response and helpful references where appropriate.
+
+Use MTS sources first.
+
+Use web research when necessary.
+
+Never show an irrelevant search report after casual conversation.
+
+## D. MTS Guide functions
+
+Implement real backend functions for:
+
+searchMtsBook  
+searchMtsNotes  
+searchMtsQuestions  
+searchPastPapers  
+searchOfficialSyllabus  
+searchTopics  
+getStudentProfile  
+getStudentPerformance  
+getStudentMistakes  
+getRevisionTasks  
+generateMCQs  
+generateStudyNotes  
+generateFlashcards  
+createCustomTest  
+createStudyTimetable  
+generateStudyPDF  
+getRelevantSourceReferences
+
+Gemini can request a function call, but the application backend must actually execute and authorize that operation before reporting success.
+
+Do not merely print a JSON function call to the student.
+
+## E. Casual-intent test
+
+Student:
+
+"How are you?"
+
+Expected:
+
+"I'm doing well and ready to help. What are we working on today?"
+
+Do not display:
+
+source failure  
+past papers  
+MTS Book suggestions  
+irrelevant MCQs  
+AI configuration  
+model information  
+long system notices
+
+For simple greetings, behave naturally.
+
+## F. Educational-intent test
+
+Student:
+
+"Explain Biotechnology."
+
+Expected:
+
+- Search MTS knowledge.
+- Search the MTS Book.
+- Check syllabus relevance.
+- Research academically if needed.
+- Explain in simple language.
+- Use diagrams or flowcharts where useful.
+- Suggest relevant practice.
+
+Do not immediately say that MTS information cannot be verified.
+
+## G. Student-language support
+
+Understand:
+
+English  
+Urdu  
+Roman Urdu  
+Mixed English/Urdu
+
+Match the student naturally.
+
+The AI must behave like a patient, knowledgeable MDCAT teacher.
+
+Never display the Gemini logo, provider name or model identity to students.
+
+The assistant branding remains:
+
+**MTS GUIDE**
+
+# PART 6 — CHAPTER-WISE NOTES
+
+After login, students must see a dedicated:
+
+**CHAPTER-WISE NOTES**
+
+section.
+
+For each subject:
+
+Biology  
+Chemistry  
+Physics  
+English  
+Logical Reasoning
+
+show chapters from the actual syllabus/database.
+
+Each chapter contains available approved notes.
+
+Show:
+
+Chapter Title  
+Topic  
+Note Type  
+Reading Length  
+Last Updated  
+Source Status
+
+Available note styles:
+
+Detailed Notes  
+Quick Revision  
+High-Yield  
+One-Page Notes  
+Exam Radar  
+Concept Maps  
+Comparison Tables  
+Formula Sheets  
+Flowchart Notes  
+Final-Day Revision
+
+Actions:
+
+READ ONLINE  
+DOWNLOAD PDF  
+BOOKMARK  
+ADD TO REVISION  
+CREATE FLASHCARDS  
+TEST YOURSELF  
+ASK MTS GUIDE
+
+Do not display resources that do not exist.
+
+# PART 7 — NOTES LAB: COMPLETE CUSTOMIZATION
+
+Notes Lab must be a powerful Gemini-backed educational document generator.
+
+Do not make it a simple text box.
+
+Create a guided workspace.
+
+## A. Student customization
+
+Ask the student to choose:
+
+Subject  
+Chapter  
+Topic  
+Subtopic  
+Note Style  
+Length  
+Detail Level  
+Language  
+Color Theme  
+Visual Style  
+Diagram Preference  
+Flowchart Preference  
+Table Preference  
+Exam Focus  
+Practice Questions  
+Flashcard Inclusion
+
+Note styles:
+
+Detailed  
+Quick Revision  
+High-Yield  
+One Page  
+Exam Radar  
+Concept Map  
+Comparison  
+Don't Confuse  
+Formula Sheet  
+Flowchart Sheet  
+Flashcard Sheet  
+Final-Day Revision
+
+## B. Color customization
+
+Offer attractive presets:
+
+MTS Navy  
+Biology Emerald  
+Chemistry Purple  
+Physics Amber  
+English Blue  
+Logical Indigo  
+Clean White  
+Dark Academic
+
+Allow selected color adjustments within accessible contrast limits.
+
+## C. AI generation
+
+Use the real Gemini backend.
+
+Retrieve:
+
+MTS Book  
+MTS notes  
+source documents  
+official syllabus  
+reliable academic material  
+Google Search grounding when necessary
+
+Generate original content.
+
+Check factual correctness.
+
+Preserve source references.
+
+## D. Actual PDF generation
+
+Render a real PDF using the website/backend's PDF-generation pipeline.
+
+Do not merely display generated HTML and call it a PDF.
+
+Store the actual PDF file in secure storage.
+
+Create a database record.
+
+Display:
+
+OPEN PDF  
+DOWNLOAD PDF  
+SAVE TO NOTES  
+ADD TO REVISION  
+TEST YOURSELF
+
+Generated Notes Lab PDFs should be downloadable.
+
+IMPORTANT EXCEPTION:
+
+The protected original document:
+
+"MDCAT BOOK DANISH MTS"
+
+must remain READ ONLINE ONLY.
+
+Do not add a normal download option for that complete protected Book.
+
+This restriction does not apply to new Notes Lab PDFs that are approved for download.
+
+## E. Notes Lab: Test Yourself
+
+Every generated chapter note must offer:
+
+**TEST YOURSELF — 10 MCQs**
+
+Create 10 chapter-related questions by default.
+
+Use the actual topic content.
+
+Do not generate unrelated questions.
+
+Allow the student to select:
+
+Tutor Mode  
+Exam Mode
+
+After submission, show:
+
+Correct Answers  
+Explanations  
+Score  
+Weak Concepts  
+Suggested Revision
+
+# PART 8 — LEARN DIFFICULT TOPICS THE EASY WAY
+
+Add a dedicated student section:
+
+**LEARN DIFFICULT TOPICS**
+
+Its purpose is to make difficult MDCAT concepts understandable.
+
+Student selects:
+
+Subject  
+Chapter  
+Topic  
+Concept
+
+Then MTS Guide teaches the topic through:
+
+1. Simple Explanation.
+2. Step-by-Step Learning.
+3. Everyday Analogy where scientifically appropriate.
+4. Concept Diagram.
+5. Flowchart.
+6. Comparison.
+7. Example.
+8. Common Mistakes.
+9. Quick Recall.
+10. Understanding Check.
+11. Practice MCQs.
+12. Mini Test.
+
+Allow:
+
+Simple Level  
+Standard MDCAT Level  
+Advanced Explanation
+
+Support English, Urdu and Roman Urdu.
+
+The AI must use verified educational information.
+
+Do not oversimplify a scientific fact until it becomes incorrect.
+
+The page must include:
+
+START LEARNING  
+MAKE IT SIMPLER  
+SHOW FLOWCHART  
+GIVE AN EXAMPLE  
+TEST MY UNDERSTANDING  
+CREATE NOTES
+
+# PART 9 — CUSTOM STUDY TIMETABLE
+
+Add a dedicated:
+
+**CUSTOMIZE YOUR STUDY TIMETABLE**
+
+section.
+
+Student inputs:
+
+Target Exam  
+Exam Date  
+Daily Study Hours  
+Available Days  
+Preferred Study Time  
+Subject Strengths  
+Weak Subjects  
+Weak Chapters  
+Current Preparation Level  
+Target Score  
+Break Preferences  
+Revision Preferences
+
+The AI creates a personalized timetable based on actual data.
+
+Include:
+
+Daily Plan  
+Weekly Plan  
+Monthly View  
+Subject Schedule  
+Chapter Schedule  
+Revision Schedule  
+Test Schedule  
+Practice Schedule  
+Rest Days
+
+A timetable item contains:
+
+Date  
+Start Time  
+End Time  
+Subject  
+Chapter  
+Topic  
+Task Type  
+Estimated Duration  
+Priority  
+Status
+
+Actions:
+
+Complete  
+Skip  
+Reschedule  
+Move  
+Pause  
+Edit
+
+If a student misses a task:
+
+recalculate the timetable intelligently.
+
+Do not merely keep displaying overdue tasks indefinitely.
+
+Preserve student control.
+
+Allow drag-and-drop rescheduling where supported.
+
+Use actual student performance to recommend extra time for weak chapters.
+
+# PART 10 — REVISION LAB
+
+Make Revision Lab substantially more advanced.
+
+It must connect to:
+
+MTS Book  
+Approved other-book references  
+Chapter Notes  
+Notes Lab  
+Past Papers  
+MTS QBank  
+MTS Generated  
+Flashcards  
+Mistake Notebook  
+FLP Results  
+Custom Test Results  
+Student Timetable
+
+Sections:
+
+TODAY  
+THIS WEEK  
+UPCOMING  
+OVERDUE  
+WEAK TOPICS  
+BOOK POINTS  
+IMPORTANT DEFINITIONS  
+HIGH-YIELD TABLES  
+PAST PAPER POINTS  
+MISTAKES  
+FLASHCARDS  
+RETESTS
+
+Each revision entry must show:
+
+Source  
+Subject  
+Chapter  
+Topic  
+Key Point  
+Why It Matters  
+Quick Recall  
+Related Question  
+Revision Date  
+Mastery Status
+
+Allow:
+
+REVISE NOW  
+MARK COMPLETED  
+RESCHEDULE  
+CREATE FLASHCARD  
+CREATE TEST  
+ASK MTS GUIDE
+
+Do not generate fake personal weak areas.
+
+# PART 11 — FLASHCARDS
+
+Create an advanced customizable Flashcard section.
+
+Sources:
+
+MTS Book  
+Chapter Notes  
+Notes Lab  
+Mistake Notebook  
+Past Papers  
+MTS Generated  
+Admin-created decks
+
+Student filters:
+
+Subject  
+Chapter  
+Topic  
+Difficulty  
+Deck  
+Source
+
+Actions:
+
+Reveal Answer  
+Known  
+Unsure  
+Not Known  
+Bookmark  
+Review Again
+
+Generate cards using Gemini from verified material.
+
+Support spaced-repetition scheduling based on the student's responses.
+
+Avoid duplicate cards.
+
+# PART 12 — CHAPTER-WISE TESTS
+
+Create a dedicated:
+
+**CHAPTER-WISE TESTS**
+
+section after login.
+
+The student selects:
+
+Subject  
+Chapter  
+Topic  
+Number of MCQs  
+Difficulty  
+Question Type  
+Source  
+Test Mode  
+Time
+
+Use the same canonical question database as QBank and Custom Test.
+
+Never create duplicate question records.
+
+Offer:
+
+Quick Test  
+Topic Test  
+Complete Chapter Test  
+Weak Area Test  
+Chapter Mastery Test
+
+For complete chapter practice, use all available approved unique questions within the student's chosen criteria.
+
+# PART 13 — FULL-LENGTH PAPERS
+
+Keep FLPs separate from Custom Tests.
+
+The standard FLP uses the current verified official exam-cycle configuration.
+
+For the existing 180-question baseline:
+
+Biology: 81  
+Chemistry: 45  
+Physics: 36  
+English: 9  
+Logical Reasoning: 9
+
+Standard duration:
+
+180 minutes.
+
+Pace:
+
+ONE MINUTE PER MCQ.
+
+Do not offer the Custom Test's 0.5/1.5/2-minute per-question controls inside the standard FLP configuration.
+
+Before starting show:
+
+Paper Number  
+Difficulty  
+Question Count  
+Duration  
+Subject Distribution  
+Difficulty Distribution  
+Instructions
+
+Then:
+
+READY CHECK  
+START TEST
+
+The timer begins only after the student presses Start Test and all selected questions have been loaded successfully.
+
+# PART 14 — ADMIN CONTROL CENTER
+
+The Admin website must be a serious control center.
+
+Primary Super Admin email:
+
+mtsadmin@gmail.com
+
+Use a secure environment secret for the initial password.
+
+Do not hardcode the password in the source code.
+
+Do not put the password in Firestore.
+
+The previously shared password must be rotated.
+
+Require secure password setup/reset.
+
+Admin sections:
+
+Dashboard  
+Students  
+Subscriptions  
+Payments  
+Sources  
+PDF Upload  
+Google Drive Import  
+MTS Book  
+Question Bank  
+Past Papers  
+Generate MCQs  
+Chapter Tests  
+Custom Tests  
+FLPs  
+Notes  
+Notes Lab  
+Revision  
+Flashcards  
+Syllabus  
+MTS Guide  
+AI Configuration  
+Global Folders  
+Global Resources  
+Website Content  
+Media Manager  
+Theme Manager  
+WhatsApp Integration  
+Audit Logs  
+Settings
+
+# PART 15 — ADMIN PDF UPLOAD
+
+Admin must have a real upload interface.
+
+Allow:
+
+PDF  
+DOCX  
+CSV  
+JSON  
+Images  
+Answer Keys  
+Question Banks  
+Notes  
+Books
+
+When a PDF is uploaded:
+
+1. Validate the file.
+2. Store it.
+3. Create an import job.
+4. Extract text.
+5. OCR scanned pages where needed.
+6. Detect questions.
+7. Detect options.
+8. Detect answers.
+9. Extract explanations.
+10. Identify subject.
+11. Identify chapter.
+12. Identify topic.
+13. Identify subtopic.
+14. Detect duplicate questions.
+15. Verify answer consistency.
+16. Create draft records.
+17. Show Admin preview.
+18. Allow approval.
+19. Publish approved content.
+
+Do not process only the first few pages.
+
+Do not impose an artificial 80-question extraction limit.
+
+For large files, use resumable background jobs.
+
+Show the actual processing progress.
+
+# PART 16 — ADMIN GOOGLE DRIVE IMPORT
+
+Admin must also be able to paste:
+
+Google Drive File URL  
+Google Drive Folder URL  
+Google Docs URL
+
+Provide:
+
+PASTE DRIVE LINK
+
+Then:
+
+VALIDATE LINK  
+CONNECT SOURCE  
+IMPORT CONTENT
+
+Use authorized Drive API access.
+
+The Drive owner must grant the required access or complete OAuth authorization.
+
+Do not claim access to private folders without permission.
+
+The import workflow must recursively discover accessible folder contents.
+
+Keep source IDs and file IDs internal.
+
+Do not show raw Drive paths to students.
+
+Create source sync history.
+
+If a file changes, detect the changed version and process only what needs updating.
+
+# PART 17 — GLOBAL ADMIN FOLDERS
+
+Admin can create any folder and subfolder.
+
+Examples:
+
+MTS BIOLOGY MASTER
+
+- Book
+- Notes
+- MCQs
+- Past Papers
+- Tests
+- Flashcards
+- Revision
+
+MTS CHEMISTRY MASTER
+
+- Book
+- Notes
+- MCQs
+- Past Papers
+- Tests
+- Flashcards
+- Revision
+
+MTS PHYSICS MASTER
+
+- Book
+- Notes
+- MCQs
+- Past Papers
+- Tests
+- Flashcards
+- Revision
+
+Admin can add any future folder.
+
+Admin can assign visibility to:
+
+ALL ACTIVE STUDENTS  
+SELECTED STUDENTS  
+SELECTED SUBJECT  
+SELECTED STUDENT GROUP
+
+On publication, the eligible student websites update automatically.
+
+No code changes or developer deployment required for normal content publication.
+
+# PART 18 — REAL WHATSAPP PAYMENT NOTIFICATION
+
+Connect the subscription/payment workflow to WhatsApp.
+
+Support number:
+
+03013634695
+
+Initial subscription:
+
+MTS Premium  
+PKR 1,000
+
+JazzCash recipient display name:
+
+Hafeezullah
+
+Subscription duration must come from Admin settings.
+
+## Payment submission workflow
+
+Student enters:
+
+Student Name  
+Student ID  
+Phone  
+Plan  
+Amount  
+JazzCash Transaction ID  
+Payment Screenshot where available
+
+When the student submits:
+
+1. Create a real payment record.
+2. Set payment status to PENDING.
+3. Generate a unique payment reference.
+4. Save submission date/time.
+5. Save screenshot securely if uploaded.
+6. Create a WhatsApp notification job.
+7. Send an automatic notification to the configured MTS Admin WhatsApp number.
+8. Store the WhatsApp message status.
+9. Show the student the actual submission status.
+
+## Admin WhatsApp notification
+
+Example message:
+
+NEW MTS PREMIUM PAYMENT REQUEST
+
+Student: {student_name}
+
+Student ID: {student_id}
+
+Amount: {amount}
+
+Plan: {plan_name}
+
+Transaction ID: {transaction_id}
+
+Submitted: {timestamp}
+
+Open the Admin payment record to review and approve.
+
+Do not send private student credentials or passwords in WhatsApp messages.
+
+## Student confirmation
+
+Where properly configured and permitted, send the student an acknowledgement.
+
+Example:
+
+"Your MTS Premium payment submission has been received. It is pending verification. You will receive an update after review."
+
+## Actual integration requirement
+
+Use the real WhatsApp Business Cloud API or an authorized supported provider.
+
+Configure server-side secrets:
+
+WHATSAPP_ACCESS_TOKEN  
+WHATSAPP_PHONE_NUMBER_ID  
+WHATSAPP_BUSINESS_ACCOUNT_ID  
+WHATSAPP_VERIFY_TOKEN  
+WHATSAPP_ADMIN_NUMBER  
+WHATSAPP_TEMPLATE_NAME
+
+Use approved template messages where the WhatsApp Business Platform requires them.
+
+Implement:
+
+Webhook verification  
+Message sending  
+Delivery status  
+Retry handling  
+Idempotency  
+Failure logging
+
+IMPORTANT:
+
+A WhatsApp link that opens a conversation is NOT an automatic messaging integration.
+
+Do not claim automatic messages are working merely because a wa.me link is visible.
+
+If credentials have not been configured:
+
+show the exact missing configuration in Admin.
+
+Never display a fake SENT status.
+
+A WhatsApp notification must not automatically count as payment verification.
+
+Payment approval still requires an actual configured payment verification process or authorized Admin approval.
+
+# PART 19 — CANVA AND VISUAL DESIGN INTEGRATION
+
+Support optional genuine Canva integration for study-document design where the project has the required Canva access and OAuth configuration.
+
+Use supported Canva Connect APIs and actual user authorization.
+
+Allow:
+
+Create from approved MTS template  
+Populate a study design  
+Export supported design to PDF  
+Save the resulting file  
+Open/download the resulting PDF
+
+If Canva integration is not configured:
+
+do not falsely show Canva as connected.
+
+Implement a high-quality internal MTS document designer instead.
+
+The internal designer must still create attractive notes and actual PDFs.
+
+# PART 20 — GEMINI + GOOGLE SEARCH + NOTES
+
+Use Gemini as the actual background intelligence engine.
+
+Gemini should support:
+
+Educational explanations  
+MCQ generation  
+Notes generation  
+Flashcard generation  
+Study timetables  
+Difficult-topic explanations  
+Revision plans  
+PDF content  
+Question explanations
+
+Google Search grounding should be used when additional factual research is required.
+
+The model's responses must be grounded in MTS material first.
+
+Validate structured question output in the backend before publishing or showing it as verified.
+
+Use the current supported Google SDK and model documentation.
+
+Keep the Gemini key server-side.
+
+Do not expose Google/Gemini model branding to students.
+
+# PART 21 — DESIGN AND COLOR QUALITY
+
+The current website must be redesigned where necessary.
+
+The color system must be attractive and consistent.
+
+Brand colors:
+
+Deep Navy  
+White  
+Cool Slate  
+Teal  
+Emerald  
+Controlled Cyan
+
+Subject accents:
+
+Biology: Emerald/Teal  
+Chemistry: Purple  
+Physics: Amber  
+English: Blue  
+Logical Reasoning: Indigo
+
+Student UI must include:
+
+Beautiful academic cards  
+Strong typography  
+Subject-specific colors  
+Meaningful visual progress  
+Smooth navigation  
+Clear buttons  
+Colorful Notes  
+Beautiful Flowcharts  
+High-quality Tables  
+Responsive diagrams  
+Clear question layouts  
+Useful animation  
+Premium PDF previews
+
+Do not use a generic AI dashboard template.
+
+Do not use a Gemini logo.
+
+Do not use the Google logo as student-facing AI branding.
+
+Do not add meaningless sparkles to every AI button.
+
+Use the MTS visual identity.
+
+# PART 22 — GLOBAL STUDENT ACCESS AND FEATURE PROTECTION
+
+Before login:
+
+Visitors can see the public website and permitted previews.
+
+When a visitor clicks a protected student feature:
+
+show an attractive MTS Premium Access screen.
+
+Include:
+
+SIGN IN  
+GET MTS PREMIUM  
+WHATSAPP SUPPORT
+
+WhatsApp:
+
+03013634695
+
+After a valid Admin-created ACTIVE student logs in:
+
+show the configured complete student website.
+
+Do not require another activation step.
+
+Do not create demo accounts.
+
+Do not permit anonymous access to private student content.
+
+# PART 23 — DATABASE AND REAL-TIME REQUIREMENTS
+
+Use the existing Firebase architecture where configured.
+
+Preserve existing data.
+
+Do not reset Firestore.
+
+Do not create duplicate collections unnecessarily.
+
+Important records include:
+
+users  
+studentProfiles  
+subscriptions  
+payments  
+sources  
+sourceFiles  
+importJobs  
+subjects  
+chapters  
+topics  
+subtopics  
+bookSections  
+qbankQuestions  
+pastPaperQuestions  
+generatedQuestions  
+questionAttempts  
+customTests  
+customTestItems  
+testSessions  
+testResults  
+notes  
+generatedNotes  
+generatedPdfAssets  
+flashcards  
+revisionPlans  
+revisionTasks  
+mistakeNotebook  
+studyTimetables  
+whatsappNotifications  
+websiteContent  
+globalFolders  
+mediaAssets  
+themeSettings  
+auditLogs
+
+Use appropriate indexes.
+
+Use pagination.
+
+Use server-side filtering.
+
+Use real-time listeners where appropriate.
+
+Ensure published Admin content becomes visible in the correct student website views without code changes.
+
+# PART 24 — REQUIRED END-TO-END TESTS
+
+Do not declare this correction complete without running these tests.
+
+## TEST 1 — STUDENT ACCOUNT
+
+Admin creates a student.
+
+Expected:
+
+Account becomes ACTIVE immediately.
+
+Student logs in successfully.
+
+Student logs out.
+
+Student logs in again.
+
+Account remains ACTIVE.
+
+No activation request.
+
+Admin suspends account.
+
+Student loses access.
+
+Admin reactivates the same account.
+
+Student logs in again successfully.
+
+## TEST 2 — CUSTOM TEST
+
+Open Question Bank.
+
+Select Past Papers.
+
+Select Customize Your Own Test.
+
+Complete all ten steps.
+
+Enter a custom question count manually.
+
+Select:
+
+Easy/Moderate/Difficult  
+Question Types  
+Timer  
+Tutor Mode or Exam Mode
+
+Press Start Test.
+
+Verify the actual test works.
+
+## TEST 3 — MCQ GENERATOR
+
+Select:
+
+Biology  
+Biotechnology  
+Whole Chapter  
+50 MCQs  
+Mixed Difficulty
+
+Generate.
+
+Verify:
+
+Actual Gemini backend call  
+MTS retrieval  
+Google Search fallback if required  
+50 valid question records or an accurate shortage report  
+Correct options  
+Explanations  
+No duplicates  
+Correct topic mapping
+
+## TEST 4 — MTS GUIDE
+
+Ask:
+
+"How are you?"
+
+Expected:
+
+A short natural conversational reply.
+
+Ask:
+
+"Explain Biotechnology."
+
+Expected:
+
+Actual Gemini response with MTS retrieval and research fallback if needed.
+
+Ensure there is no fake or canned answer.
+
+## TEST 5 — NOTES LAB
+
+Select:
+
+Biology  
+Chapter  
+Biotechnology  
+Detailed Notes  
+Emerald Theme  
+Flowcharts  
+Tables
+
+Generate.
+
+Verify:
+
+Actual note content  
+Actual designed PDF  
+PDF opens  
+Download works  
+Note is saved  
+MTS branding appears
+
+## TEST 6 — NOTE TEST
+
+Open the generated notes.
+
+Click:
+
+TEST YOURSELF
+
+Expected:
+
+10 related MCQs.
+
+Attempt and submit.
+
+Verify correct options and explanations appear after the selected test mode allows them.
+
+## TEST 7 — TIMETABLE
+
+Create a custom weekly schedule.
+
+Verify actual saved timetable.
+
+Complete a task.
+
+Miss a task.
+
+Reschedule.
+
+Verify the plan updates.
+
+## TEST 8 — GOOGLE DRIVE IMPORT
+
+Admin pastes an accessible Google Drive PDF URL.
+
+Verify:
+
+Access  
+Import job  
+Extraction  
+OCR if required  
+Question detection  
+Database draft  
+Review  
+Publication
+
+## TEST 9 — WHATSAPP PAYMENT MESSAGE
+
+Submit a test payment record in the configured staging environment.
+
+Verify:
+
+Payment record created  
+Status pending  
+WhatsApp job queued  
+Actual send attempted  
+Actual message status recorded  
+Admin notification delivered if API credentials are valid
+
+If unconfigured, report the exact missing credentials.
+
+Do not fake success.
+
+## TEST 10 — PROTECTED MTS BOOK
+
+Open:
+
+MDCAT BOOK DANISH MTS
+
+Expected:
+
+READ ONLINE
+
+No normal Download PDF button.
+
+## TEST 11 — NO GEMINI BRANDING
+
+Inspect:
+
+Homepage  
+Student dashboard  
+MTS Guide  
+Notes  
+PDFs  
+Generation screens  
+Question interface
+
+There must be no Gemini logo, Gemini badge or Gemini model label in student-facing areas.
+
+## TEST 12 — RESPONSIVENESS
+
+Inspect:
+
+1440 × 900  
+1280 × 800  
+1024 × 768  
+768 × 1024  
+390 × 844  
+375 × 812
+
+Fix all visible layout problems.
+
+# PART 25 — FINAL IMPLEMENTATION SEQUENCE
+
+1. Inspect existing website and database.
+2. Fix permanent student account activation.
+3. Implement Admin suspension/reactivation.
+4. Fix the Question Bank Custom Test entry.
+5. Implement the full ten-step Custom Test.
+6. Add manual question-count input.
+7. Implement Tutor, Practice, Timed and Exam Modes.
+8. Fix actual Gemini backend integration.
+9. Fix MTS Guide casual/educational intent routing.
+10. Implement background Google Search grounding.
+11. Fix Generate MCQs.
+12. Implement verified question generation and duplicate checks.
+13. Improve Chapter-wise Notes.
+14. Build Notes Lab.
+15. Implement actual PDF generation and download.
+16. Add ten-question Test Yourself.
+17. Build Learn Difficult Topics.
+18. Build Custom Study Timetable.
+19. Improve Revision Lab.
+20. Improve Flashcards.
+21. Add Admin PDF/Drive import.
+22. Implement Global Admin folders and publication.
+23. Implement WhatsApp payment notification integration.
+24. Improve the public and student website design.
+25. Test every critical workflow.
+26. Fix discovered failures.
+27. Run the tests again.
+
+# PART 26 — FINAL RESPONSE FROM GOOGLE AI STUDIO
+
+After completing the implementation, return a factual report:
+
+1. Existing features inspected.
+2. Features fixed.
+3. Features newly implemented.
+4. Student activation behavior.
+5. Admin suspension behavior.
+6. Custom Test workflow.
+7. Manual MCQ count input.
+8. Tutor/Practice/Timed/Exam modes.
+9. Gemini backend status.
+10. Google Search grounding status.
+11. MTS Guide test results.
+12. MCQ generation test results.
+13. Duplicate validation status.
+14. Notes Lab status.
+15. Actual PDF generation status.
+16. Ten-question Notes test status.
+17. Study timetable status.
+18. Revision Lab status.
+19. Flashcard status.
+20. Admin Drive/PDF import status.
+21. WhatsApp integration status.
+22. Database changes.
+23. Files changed.
+24. Build/test results.
+25. Remaining external configuration requirements.
+
+For every integration state:
+
+IMPLEMENTED AND TESTED  
+IMPLEMENTED BUT NOT CONFIGURED  
+FAILED  
+NOT IMPLEMENTED
+
+Never claim an external service is connected without successful testing.
+
+# FINAL COMMAND
+
+FOLLOW ALL PREVIOUS MTS INSTRUCTIONS.
+
+THIS IS THE EXISTING MTS WEBSITE.
+
+FIX IT.
+
+DO NOT CREATE ANOTHER GENERIC WEBSITE.
+
+DO NOT CREATE A MOBILE APP.
+
+DO NOT ONLY CHANGE THE DESIGN.
+
+MAKE THE STUDENT ACCOUNT STAY ACTIVE AFTER ADMIN CREATION.
+
+MAKE THE CUSTOM TEST FULLY CUSTOMIZABLE.
+
+MAKE THE STUDENT ABLE TO TYPE ANY VALID QUESTION COUNT.
+
+MAKE GEMINI GENERATE ACTUAL MCQs.
+
+MAKE MTS GUIDE WORK THROUGH THE REAL GEMINI BACKEND.
+
+USE GOOGLE SEARCH IN THE BACKGROUND WHEN REQUIRED.
+
+MAKE NOTES COLORFUL, CUSTOMIZABLE AND DOWNLOADABLE.
+
+MAKE THE NOTES LAB GENERATE A REAL PDF.
+
+ADD THE TEN-MCQ TEST AFTER NOTES.
+
+ADD THE CUSTOM STUDY TIMETABLE.
+
+MAKE REVISION LAB INTELLIGENT.
+
+MAKE ADMIN PDF AND GOOGLE DRIVE UPLOAD ACTUALLY WORK.
+
+MAKE WHATSAPP PAYMENT NOTIFICATIONS REAL.
+
+KEEP THE ORIGINAL MTS BOOK READ-ONLINE ONLY.
+
+DO NOT SHOW GEMINI BRANDING TO STUDENTS.
+
+DO NOT USE MOCK DATA.
+
+DO NOT SIMULATE SUCCESS.
+
+TEST EVERYTHING.
+
+FIX EVERYTHING THAT FAILS.
+
+BUILD A COMPLETE, REAL, PREMIUM MTS MDCAT MASTERY WEBSITE NOW.

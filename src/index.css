@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --mts-bg: #F5F8FC;
+  --mts-surface: #FFFFFF;
+  --mts-surface-alt: #EDF2F9;
+  --mts-navy: #101B33;
+  --mts-navy-dark: #142544;
+  --mts-text: #0F172A;
+  --mts-muted: #64748B;
+  --mts-border: #E2E8F0;
+  --mts-teal: #14B8A6;
+  --mts-emerald: #10B981;
+  --mts-cyan: #38BDF8;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+.dark,
+[data-theme="focus-dark"] {
+  --mts-bg: #0B1324;
+  --mts-surface: #101B33;
+  --mts-surface-alt: #162442;
+  --mts-navy: #0B1324;
+  --mts-navy-dark: #101B33;
+  --mts-text: #F8FAFC;
+  --mts-muted: #94A3B8;
+  --mts-border: #1E293B;
+}
+
+[data-theme="clean-light"] {
+  --mts-bg: #FAFAF9;
+  --mts-surface: #FFFFFF;
+  --mts-surface-alt: #F1F5F9;
+  --mts-navy: #0F172A;
+  --mts-navy-dark: #1E293B;
+  --mts-text: #0F172A;
+  --mts-muted: #475569;
+  --mts-border: #E2E8F0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--mts-bg);
+  color: var(--mts-text);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}

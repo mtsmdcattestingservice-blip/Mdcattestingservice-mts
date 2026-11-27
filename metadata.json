@@ -1,0 +1,6 @@
+{
+  "name": "MTS MDCAT Mastery",
+  "description": "Comprehensive MDCAT preparation platform by MDCAT Testing Service featuring the interactive MTS Digital Book, searchable Question Bank, 1998-2026 Solved Past Papers, 20 Full-Length Practice Papers, and MTS Guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

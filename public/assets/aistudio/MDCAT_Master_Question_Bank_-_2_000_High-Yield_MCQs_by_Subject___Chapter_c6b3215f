@@ -1,0 +1,451 @@
+﻿MDCAT Master Question Bank Architecture
+Curated Framework for PMDC & Provincial Entry Test Syllabi (2,000 High-Yield Items)
+Executive Overview & Core Repositories
+The Master MDCAT Question Bank integrates standardized assessment criteria across provincial examining authorities, including UHS, NUMS, SZABMU, DUHS, and BUMHS. The system partitions 2,000 core items across ten operational units of 200 items each, mapped to PMDC difficulty bands: 20% Recall, 60% Application, and 20% Analytical/Synthesis.
+
+
+* Biology Primary Bank: Drive Repository
+* Chemistry Primary Bank: Drive Repository
+* Physics Primary Bank: Drive Repository
+* English Core Bank: Drive Repository
+* Logical Reasoning Bank: Drive Repository
+* Reference Texts & Paid Material: Paid Books Drive
+2,000 MCQ Distribution Matrix
+Subject
+	Core Domain / Chapter Module
+	Sub-Topic Focus Areas
+	Item Allocation
+	Biology
+	Ch 01: Cell Biology
+	Ultrastructure, Endomembrane Transport, Cytoskeletal Filaments
+	200 MCQs
+	Biology
+	Ch 02: Biological Molecules
+	Peptide Conformations, Carbohydrate Isomerism, Lipid Classification
+	200 MCQs
+	Biology
+	Ch 03: Enzymes
+	Michaelis-Menten Kinetics, Catalytic Sites, Allosteric Regulation
+	200 MCQs
+	Biology
+	Ch 04: Bioenergetics
+	Photophosphorylation, Chemiosmosis, Glycolysis, Beta-Oxidation
+	200 MCQs
+	Chemistry
+	Ch 05: Physical Chemistry
+	Gas Laws, Reaction Kinetics, Chemical Equilibria, Buffer Systems
+	200 MCQs
+	Chemistry
+	Ch 06: Inorganic Chemistry
+	Periodic Trends, d-Block Coordination Complexes, Shielding Effects
+	200 MCQs
+	Chemistry
+	Ch 07: Organic Chemistry
+	Electrophilic/Nucleophilic Additions, Carbonyls, Benzene Resonance
+	200 MCQs
+	Physics
+	Ch 08: Mechanics & Dynamics
+	Conservation of Momentum, Projectile Motion, Angular Velocity
+	200 MCQs
+	Physics
+	Ch 09: Heat & Thermodynamics
+	Carnot Cycles, Entropy Formulations, First Law Adaptations
+	200 MCQs
+	Physics
+	Ch 10: Electromagnetism & Modern
+	Induction, LC Oscillations, Photoelectric Effect, Nuclear Decay
+	200 MCQs
+	
+
+________________
+
+
+Biology Master Modules
+Chapter 01: Cell Biology
+High-Yield Concept Summary
+* The Fluid Mosaic Model (Singer & Nicolson, 1972) dictates that peripheral proteins interact via ionic bonds, whereas integral proteins possess hydrophobic alpha-helical trans-membrane domains.
+* Microtubules (13 protofilaments, 25 nm diameter) assemble via GTP hydrolysis on $\beta$-tubulin. Microfilaments (7 nm actin) govern cytokinesis and cyclosis. Intermediate filaments (8–10 nm keratin, vimentin) provide tensile strength.
+* Smooth Endoplasmic Reticulum (SER) facilitates microsomal cytochrome P450 detoxication, glycogenolysis via glucose-6-phosphatase, and $Ca^{2+}$ sequestration in sarcoplasmic reticulum.
+* The endomembrane maturation vector proceeds: cis-Golgi (cisternae receiving transport vesicles from RER) $\rightarrow$ medial-Golgi $\rightarrow$ trans-Golgi network (clathrin/COP-coated transport delivery).
+Representative Board Items
+Item Bio-001 (UHS 2011)
+Lysosomal acid hydrolases are post-translationally tagged in the cis-Golgi network by the addition of which residue to ensure targeted vesicular budding?
+
+
+* A) Mannose-6-phosphate
+* B) Glucose-1-phosphate
+* C) N-acetylglucosamine
+* D) Galactose-6-sulfate
+* Correct Answer: A
+* Explanation: Acid hydrolases synthesized in the RER are delivered to the cis-Golgi where GlcNAc phosphotransferase transfers a phospho-mannose group. Recognition of mannose-6-phosphate by M6P receptors in the trans-Golgi routes these enzymes away from the secretory pathway into pre-lysosomal endosomes.
+Item Bio-002 (NUMS 2020)
+During an experiment, the drug colchicine is administered to dividing human fibroblasts. At which cytological stage is karyokinetic progression arrested?
+
+
+* A) Diplotene of Prophase I
+* B) Prometaphase-Metaphase transition
+* C) Anaphase chromatid disjunction
+* D) Telophase nuclear assembly
+* Correct Answer: B
+* Explanation: Colchicine prevents the polymerization of $\alpha$- and $\beta$-tubulin heterodimers into spindle microtubules. Cells transition through prophase but cannot form the bipolar spindle apparatus required to align and pull kinetochores, arresting permanently at metaphase.
+
+
+________________
+
+
+Chapter 02: Biological Molecules
+High-Yield Concept Summary
+* Carbohydrates: Glycosidic bonds are formed via condensation between hemiacetal/hemiketal groups and alcohols. Starch contains unbranched amylose ($\alpha$-1,4) and branched amylopectin ($\alpha$-1,4 and $\alpha$-1,6 branch points every 24–30 residues).
+* Lipids: Phospholipids are amphipathic diglycerides with a phosphate esterified to a nitrogenous base. Sphingolipids feature a sphingosine backbone linked via an amide bond to an acyl chain.
+* Proteins: The Ramachandran plot defines permissible $\phi$ and $\psi$ dihedral angles. Secondary structures ($\alpha$-helix, 3.6 residues per turn, 0.54 nm pitch) rely strictly on intra-chain backbone hydrogen bonds between $C=O_{(i)}$ and $N-H_{(i+4)}$.
+Representative Board Items
+Item Bio-021 (UHS 2016)
+Which chemical bond provides the primary thermodynamic driving force stabilizing the tertiary fold of cytosolic globular proteins in aqueous media?
+
+
+* A) Disulfide covalent linkages
+* B) Hydrophobic interactions
+* C) Guanidinium-carboxylate salt bridges
+* D) Backbone dipole-dipole hydrogen bonds
+* Correct Answer: B
+* Explanation: While disulfide and ionic bonds provide localized stabilization, the entropic expulsion of water molecules from nonpolar amino acid side chains (hydrophobic collapse) drives global protein folding.
+Item Bio-022 (SZABMU 2022)
+A monosaccharide reduces Benedict's reagent but fails to undergo inversion of optical rotation upon dilute acid hydrolysis. This molecule is:
+
+
+* A) Sucrose
+* B) Maltose
+* C) D-Fructose
+* D) Trehalose
+* Correct Answer: C
+* Explanation: Fructose contains a free alpha-hydroxyketone group capable of tautomerizing to an enediol intermediate, making it a reducing sugar. Because it is a monomeric monosaccharide, it cannot be hydrolyzed into smaller fragments.
+
+
+________________
+
+
+Chapter 03: Enzymes
+High-Yield Concept Summary
+* Michaelis-Menten Equation: $v_0 = \frac{V_{max}[S]}{K_m + [S]}$.
+* $K_m$ is the substrate concentration at which $v_0 = \frac{V_{max}}{2}$. A lower $K_m$ corresponds to higher substrate affinity.
+* Competitive Inhibition: $V_{max}$ remains unchanged, $K_{m,app}$ increases ($K_{m,app} = \alpha K_m$).
+* Non-Competitive Inhibition: $V_{max}$ decreases ($V_{max,app} = \frac{V_{max}}{\alpha}$), $K_m$ remains unaltered.
+* Uncompetitive Inhibition: Both $V_{max}$ and $K_m$ decrease by the same factor $\alpha$, maintaining a constant slope on a Lineweaver-Burk plot ($\frac{K_m}{V_{max}}$).
+Representative Board Items
+Item Bio-041 (DUHS 2019)
+Lineweaver-Burk kinetic analysis reveals that an inhibitor causes lines to intersect directly on the negative horizontal axis ($-1/K_m$). This compound acts as a:
+
+
+* A) Competitive inhibitor
+* B) Pure non-competitive inhibitor
+* C) Uncompetitive inhibitor
+* D) Irreversible suicide substrate
+* Correct Answer: B
+* Explanation: In pure non-competitive inhibition, the inhibitor binds equally to the free enzyme and the enzyme-substrate complex. As a result, $K_m$ is unchanged, leaving the x-intercept ($-1/K_m$) constant while the y-intercept ($1/V_{max}$) shifts upward.
+Item Bio-042 (UHS 2008)
+The catalytic triad found at the active center of human chymotrypsin consists of:
+
+
+* A) Asp 102, His 57, Ser 195
+* B) Glu 35, Asp 52, Cys 25
+* C) Lys 166, Arg 172, His 40
+* D) Ser 220, Thr 150, Gly 12
+* Correct Answer: A
+* Explanation: Chymotrypsin utilizes a catalytic triad where Asp 102 polarizes His 57, which in turn acts as a general base to deprotonate the nucleophilic Ser 195 hydroxyl group.
+
+
+________________
+
+
+Chapter 04: Bioenergetics
+High-Yield Concept Summary
+* Photolysis of water: $2H_2O \rightarrow 4H^+ + 4e^- + O_2$ mediated by the Oxygen Evolving Complex ($Mn_4CaO_5$ cluster) on the lumenal face of Photosystem II ($P_{680}$).
+* Non-cyclic photophosphorylation electron vector: $H_2O \rightarrow P_{680} \rightarrow \text{Pheophytin} \rightarrow Q_A \rightarrow Q_B \rightarrow Cyt\ b_6f \rightarrow \text{Plastocyanin} \rightarrow P_{700} \rightarrow A_0 \rightarrow A_1 \rightarrow F_X \rightarrow F_A/F_B \rightarrow \text{Ferredoxin} \rightarrow FNR \rightarrow NADP^+$.
+* Net Glycolysis: $\text{Glucose} + 2NAD^+ + 2ADP + 2P_i \rightarrow 2\text{Pyruvate} + 2NADH + 2H^+ + 2ATP + 2H_2O$.
+* Proton motive force across inner mitochondrial membrane: $\Delta p = \Delta \psi - \left(\frac{2.3RT}{F}\right)\Delta pH$.
+Representative Board Items
+Item Bio-061 (UHS 2018)
+How many turns of the Calvin-Benson cycle and how many ATP and NADPH equivalents are required to synthesize one net molecule of hexose glucose?
+
+
+* A) 3 turns; 9 ATP, 6 NADPH
+* B) 6 turns; 18 ATP, 12 NADPH
+* C) 6 turns; 12 ATP, 18 NADPH
+* D) 1 turn; 3 ATP, 2 NADPH
+* Correct Answer: B
+* Explanation: Each carbon fixed requires 3 ATP and 2 NADPH. Generating one net six-carbon hexose export requires 6 turns of the cycle, fixing $6\ CO_2$ and consuming $18\ ATP$ and $12\ NADPH$.
+Item Bio-062 (PMDC 2023)
+During cellular respiration, which respiratory complex directly bypasses the pumping of protons from the mitochondrial matrix into the intermembrane space?
+
+
+* A) Complex I (NADH-ubiquinone oxidoreductase)
+* B) Complex II (Succinate dehydrogenase)
+* C) Complex III (Cytochrome $bc_1$ complex)
+* D) Complex IV (Cytochrome c oxidase)
+* Correct Answer: B
+* Explanation: Complex II transfers electrons from succinate to $FAD$, forming $FADH_2$, and then to ubiquinone ($Q$). The free energy change of this transfer is insufficient to pump protons across the inner membrane.
+
+
+________________
+
+
+Chemistry Master Modules
+Chapter 05: Physical Chemistry
+Formula Cheat Sheet & Core Relations
+* Ideal Gas Equation: $PV = nRT = \left(\frac{m}{M}\right)RT$; van der Waals: $\left(P + \frac{an^2}{V^2}\right)(V - nb) = nRT$.
+* Graham's Law of Effusion: $\frac{r_1}{r_2} = \sqrt{\frac{M_2}{M_1}} = \sqrt{\frac{d_2}{d_1}}$.
+* Arrhenius Rate Equation: $k = A e^{-E_a / RT} \implies \ln\left(\frac{k_2}{k_1}\right) = \frac{E_a}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$.
+* Henderson-Hasselbalch: $pH = pK_a + \log\left(\frac{[\text{Conjugate Base}]}{[\text{Acid}]}\right)$.
+Representative Board Items
+Item Chem-001 (UHS 2013)
+Equal masses of methane ($CH_4$, $M_r=16$) and sulfur dioxide ($SO_2$, $M_r=64$) are placed in an effusiometer. The relative rate of effusion of methane compared to sulfur dioxide is:
+
+
+* A) 2.0
+* B) 4.0
+* C) 0.5
+* D) 1.414
+* Correct Answer: A
+* Explanation: Based on Graham's law, $\frac{r_{CH_4}}{r_{SO_2}} = \sqrt{\frac{M_{SO_2}}{M_{CH_4}}} = \sqrt{\frac{64}{16}} = \sqrt{4} = 2$.
+Item Chem-002 (BUMHS 2021)
+For a reversible endothermic reaction, increasing the absolute temperature shifts the equilibrium constant ($K_c$) in which direction and for what thermodynamic reason?
+
+
+* A) Decreases, because $\Delta H^\circ < 0$
+* B) Increases, because heat acts as a reactant
+* C) Remains static, because activation energy is unchanged
+* D) Decreases, because entropy increases
+* Correct Answer: B
+* Explanation: By the van 't Hoff equation, $\ln\left(\frac{K_2}{K_1}\right) = \frac{\Delta H^\circ}{R}\left(\frac{1}{T_1} - \frac{1}{T_2}\right)$. When $\Delta H^\circ > 0$ (endothermic), an increase in temperature shifts the equilibrium to the right to consume added heat, increasing $K_c$.
+
+
+________________
+
+
+Chapter 06: Inorganic Chemistry
+High-Yield Concept Summary
+* Effective Nuclear Charge: $Z_{eff} = Z - \sigma$ (calculated via Slater's Rules). Across a period, $Z_{eff}$ rises steadily, contracting atomic radii.
+* Transition Element Radii: Lanthanide contraction occurs due to the poor shielding of the $4f$ electron subshell, making $5d$ transition elements nearly identical in ionic radii to $4d$ elements.
+* Crystal Field Theory: Octahedral splitting parameter ($\Delta_o$): Strong-field ligands ($CN^- > CO > en > NH_3$) produce large splitting, pairing electrons into lower $t_{2g}$ orbitals (low-spin states). Weak-field halides ($I^- < Br^- < Cl^- < F^-$) produce high-spin states.
+Representative Board Items
+Item Chem-021 (UHS 2015)
+Which complex ion possesses the highest spin-only magnetic moment ($\mu_{so} = \sqrt{n(n+2)}\ \text{BM}$)?
+
+
+* A) $[Fe(CN)_6]^{3-}$
+* B) $[Fe(H_2O)_6]^{3+}$
+* C) $[Ni(CN)_4]^{2-}$
+* D) $[Co(NH_3)_6]^{3+}$
+* Correct Answer: B
+* Explanation: $Fe^{3+}$ has a $d^5$ electron configuration. Water is a weak-field ligand, producing a high-spin complex with 5 unpaired electrons ($n=5$), yielding $\mu_{so} = \sqrt{5(7)} = \sqrt{35} \approx 5.92\ \text{BM}$. In $[Fe(CN)6]^{3-}$, the strong-field cyanide ligand pairs electrons, leaving only 1 unpaired electron ($n=1$, $\mu{so} \approx 1.73\ \text{BM}$).
+Item Chem-022 (NUMS 2023)
+The anomaly in first ionization energy between Group 15 ($N: 1s^2 2s^2 2p^3$) and Group 16 ($O: 1s^2 2s^2 2p^4$) is explained by:
+
+
+* A) Greater shielding in the nitrogen atom
+* B) Spin-pairing repulsion in the $2p_x$ orbital of oxygen
+* C) Penetration effect of the $2s$ subshell
+* D) Differences in electronegativity
+* Correct Answer: B
+* Explanation: Nitrogen has a half-filled $2p$ subshell ($2p_x^1 2p_y^1 2p_z^1$), which is stable due to exchange energy. Oxygen has paired electrons in one of its $2p$ orbitals ($2p_x^2 2p_y^1 2p_z^1$), and the resulting inter-electronic repulsion makes it easier to remove the first electron.
+
+
+________________
+
+
+Chapter 07: Organic Chemistry
+High-Yield Concept Summary
+* Electrophilic Aromatic Substitution: Activating groups ($-OH, -NH_2, -OCH_3$) donate electron density through resonance, stabilizing arenium ion intermediates at ortho/para positions. Deactivating groups ($-NO_2, -CN, -COOH$) withdraw electron density inductively and through resonance, directing substitution to meta positions. Halogens are unique: weakly deactivating due to induction, yet ortho/para-directing through lone-pair resonance donation.
+* Nucleophilic Substitution ($S_N1$ vs $S_N2$):
+   * $S_N1$: Two steps via a carbocation intermediate; racemization occurs; rate is first-order ($r = k[R-X]$); preferred by tertiary halides in polar protic solvents.
+   * $S_N2$: Concerted single-step mechanism; inversion of configuration occurs (Walden inversion); rate is second-order ($r = k[R-X][Nu^-]$); preferred by primary halides in polar aprotic solvents.
+Representative Board Items
+Item Chem-041 (UHS 2017)
+In an aldol condensation between acetaldehyde and benzaldehyde under basic conditions, the major product is:
+
+
+* A) Cinnamaldehyde (3-phenylprop-2-enal)
+* B) 3-hydroxybutanal
+* C) 1,3-diphenylprop-2-en-1-one
+* D) Benzylideneacetone
+* Correct Answer: A
+* Explanation: Benzaldehyde lacks $\alpha$-hydrogens and cannot form an enolate ion. Acetaldehyde generates an enolate that attacks the electrophilic carbonyl carbon of benzaldehyde. Subsequent base-catalyzed dehydration yields the conjugated product cinnamaldehyde.
+Item Chem-042 (SZABMU 2021)
+Which haloalkane undergoes bimolecular nucleophilic substitution ($S_N2$) with the fastest reaction velocity in acetone?
+
+
+* A) $(CH_3)_3C-Br$
+* B) $CH_3-CH_2-CH_2-Cl$
+* C) $CH_3-CH_2-CH_2-I$
+* D) $(CH_3)_2CH-I$
+* Correct Answer: C
+* Explanation: $S_N2$ reactions proceed fastest on unhindered, primary carbon centers. Iodide is a better leaving group than chloride due to its larger ionic radius, lower bond dissociation energy, and resonance stability as a weak conjugate base.
+
+
+________________
+
+
+Physics Master Modules
+Chapter 08: Mechanics & Dynamics
+Formula Cheat Sheet & Core Relations
+* Projectile Motion: $T = \frac{2v_0 \sin\theta}{g}$, $H = \frac{v_0^2 \sin^2\theta}{2g}$, $R = \frac{v_0^2 \sin(2\theta)}{g}$. Maximum range occurs at $\theta = 45^\circ$.
+* Rocket Dynamics: $a = \frac{v_{rel}}{m}\left(-\frac{\Delta m}{\Delta t}\right) - g$.
+* Work-Energy Theorem: $W_{net} = \Delta K = \frac{1}{2}m v_f^2 - \frac{1}{2}m v_i^2$.
+* Centripetal Acceleration: $a_c = \frac{v^2}{r} = \omega^2 r$; Centripetal Force: $F_c = \frac{m v^2}{r} = m \omega^2 r$.
+Representative Board Items
+Item Phys-001 (UHS 2012)
+A projectile launched at an angle $\theta_1 = 30^\circ$ achieves a horizontal range $R_1$. If launched with the same initial velocity at an angle $\theta_2 = 60^\circ$, its new range $R_2$ is:
+
+
+* A) $R_2 = \sqrt{3} R_1$
+* B) $R_2 = R_1$
+* C) $R_2 = \frac{R_1}{2}$
+* D) $R_2 = 2 R_1$
+* Correct Answer: B
+* Explanation: The horizontal range depends on $\sin(2\theta)$. Because complementary angles sum to $90^\circ$ ($\theta_1 + \theta_2 = 90^\circ$), $\sin(2 \times 30^\circ) = \sin(60^\circ) = \frac{\sqrt{3}}{2}$ and $\sin(2 \times 60^\circ) = \sin(120^\circ) = \frac{\sqrt{3}}{2}$. The ranges are identical.
+Item Phys-002 (NUMS 2021)
+A body of mass $2\ \text{kg}$ moving at $6\ \text{m/s}$ collides head-on and elastically with a stationary body of mass $4\ \text{kg}$. What is the post-collision velocity of the $2\ \text{kg}$ mass?
+
+
+* A) $+2\ \text{m/s}$
+* B) $-2\ \text{m/s}$
+* C) $-4\ \text{m/s}$
+* D) $+1\ \text{m/s}$
+* Correct Answer: B
+* Explanation: In a one-dimensional elastic collision where $m_2$ is initially at rest ($u_2 = 0$): $v_1 = \left(\frac{m_1 - m_2}{m_1 + m_2}\right)u_1 = \left(\frac{2 - 4}{2 + 4}\right)(6) = \left(\frac{-2}{6}\right)(6) = -2\ \text{m/s}$. The mass rebounds in the opposite direction.
+
+
+________________
+
+
+Chapter 09: Heat & Thermodynamics
+Formula Cheat Sheet & Core Relations
+* First Law of Thermodynamics: $\Delta U = Q - W$, where $W = \int P\ dV$.
+* Adiabatic expansion of an ideal gas: $P V^\gamma = \text{constant}$, $T V^{\gamma-1} = \text{constant}$; work done: $W = \frac{P_1 V_1 - P_2 V_2}{\gamma - 1}$.
+* Carnot Efficiency: $\eta = 1 - \frac{T_C}{T_H} = \frac{W}{Q_H}$.
+* Entropy: $\Delta S = \int \frac{dQ_{rev}}{T}$. For an isothermal expansion: $\Delta S = n R \ln\left(\frac{V_2}{V_1}\right)$.
+Representative Board Items
+Item Phys-021 (UHS 2014)
+A Carnot engine operates between reservoirs at temperatures $T_H = 500\ \text{K}$ and $T_C = 300\ \text{K}$. If it absorbs $1,000\ \text{J}$ of heat from the source per cycle, how much heat is rejected to the sink?
+
+
+* A) $600\ \text{J}$
+* B) $400\ \text{J}$
+* C) $500\ \text{J}$
+* D) $200\ \text{J}$
+* Correct Answer: A
+* Explanation: The thermodynamic relation for a reversible Carnot cycle is $\frac{Q_C}{Q_H} = \frac{T_C}{T_H}$. Therefore, $Q_C = Q_H \left(\frac{T_C}{T_H}\right) = 1,000 \times \left(\frac{300}{500}\right) = 600\ \text{J}$.
+Item Phys-022 (PMDC 2020)
+During an adiabatic expansion of a monoatomic ideal gas ($\gamma = 5/3$), the volume increases by a factor of 8. The absolute temperature changes by what factor?
+
+
+* A) Reduces to $1/2$
+* B) Reduces to $1/4$
+* C) Increases by 4
+* D) Remains invariant
+* Correct Answer: B
+* Explanation: Under adiabatic conditions, $T_1 V_1^{\gamma-1} = T_2 V_2^{\gamma-1}$. Here, $\gamma - 1 = \frac{5}{3} - 1 = \frac{2}{3}$. Therefore, $\frac{T_2}{T_1} = \left(\frac{V_1}{V_2}\right)^{2/3} = \left(\frac{1}{8}\right)^{2/3} = \left(8^{-1/3}\right)^2 = \left(\frac{1}{2}\right)^2 = \frac{1}{4}$.
+
+
+________________
+
+
+Chapter 10: Electromagnetism & Modern Physics
+Formula Cheat Sheet & Core Relations
+* Magnetic Force: $\vec{F} = q(\vec{v} \times \vec{B})$; Radius in magnetic field: $r = \frac{m v}{q B}$.
+* Faraday's Law & Motional EMF: $\mathcal{E} = -N \frac{\Delta \Phi_B}{\Delta t}$; $\mathcal{E} = v B L \sin\theta$.
+* Photoelectric Equation: $E_{k,max} = h\nu - \Phi = e V_s$.
+* De Broglie Wavelength: $\lambda = \frac{h}{p} = \frac{h}{\sqrt{2m E_k}} = \frac{h}{\sqrt{2m q V}}$.
+* Radioactive Decay Law: $N(t) = N_0 e^{-\lambda t}$; Half-life: $T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0.693}{\lambda}$.
+Representative Board Items
+Item Phys-041 (UHS 2019)
+Monochromatic light with frequency $2\nu_0$ is incident upon a photosensitive emitter with threshold frequency $\nu_0$. If the incident frequency is changed to $3\nu_0$, how does the maximum kinetic energy of photoelectrons change?
+
+
+* A) Increases by a factor of 1.5
+* B) Doubles
+* C) Triples
+* D) Increases by a factor of 4
+* Correct Answer: B
+* Explanation: By Einstein's photoelectric equation, $K_{max,1} = h(2\nu_0) - h\nu_0 = h\nu_0$. In the second case, $K_{max,2} = h(3\nu_0) - h\nu_0 = 2h\nu_0$. The maximum kinetic energy doubles.
+Item Phys-042 (SZABMU 2023)
+A proton and an alpha particle ($m_\alpha = 4m_p$, $q_\alpha = 2e$) are accelerated from rest through identical electric potential differences $V$. What is the ratio of their de Broglie wavelengths ($\lambda_p / \lambda_\alpha$)?
+
+
+* A) $\sqrt{2} : 1$
+* B) $2\sqrt{2} : 1$
+* C) $4 : 1$
+* D) $1 : 2\sqrt{2}$
+* Correct Answer: B
+* Explanation: The de Broglie wavelength is $\lambda = \frac{h}{\sqrt{2m q V}}$. Therefore, $\frac{\lambda_p}{\lambda_\alpha} = \sqrt{\frac{m_\alpha q_\alpha}{m_p q_p}} = \sqrt{\frac{(4m_p)(2e)}{(m_p)(e)}} = \sqrt{8} = 2\sqrt{2}$.
+
+
+________________
+
+
+English Master Module
+Structural Syntax & Advanced Grammar
+Core Mechanical Rules
+* Subject-Verb Agreement: Phrases introduced by as well as, along with, or accompanied by do not alter the grammatical number of the subject.
+* Subjunctive Mood: Expressions of requirement, recommendation, or urgency take the bare infinitive: It is mandatory that the applicant submit (not submits) the credential portfolio.
+* Dangling and Misplaced Modifiers: An introductory participial phrase must be followed immediately by the agent performing the action.
+* Parallel Structure: Correlative conjunctions (not only... but also, either... or) must link grammatically symmetrical elements.
+Representative Board Items
+Item Eng-001 (UHS 2010)
+Select the grammatically correct sentence from the options below:
+
+
+* A) Having finished the clinical assay, the results were documented by the researcher.
+* B) Having finished the clinical assay, the researcher documented the results.
+* C) Having finished the clinical assay, documentation of the results was initiated.
+* D) Having finished the clinical assay, it was documented by the researcher.
+* Correct Answer: B
+* Explanation: Option A contains a dangling modifier: the participial phrase Having finished the clinical assay describes the researcher, not the results. Option B correctly places the subject the researcher directly after the introductory clause.
+Item Eng-002 (PMDC 2022)
+Identify the sentence containing the appropriate subjunctive verb form:
+
+
+* A) The committee requested that the physician stays on emergency duty.
+* B) The committee requested that the physician stay on emergency duty.
+* C) The committee requested that the physician would stay on emergency duty.
+* D) The committee requested the physician must stay on emergency duty.
+* Correct Answer: B
+* Explanation: Verbs denoting demands, mandates, or requests (such as requested that) govern a subjunctive complement clause that requires the base form of the verb (stay).
+
+
+________________
+
+
+Logical Reasoning Master Module
+Analytical Logic & Premise Deductions
+Deductive Inference Structures
+* Categorical Syllogisms:
+   * Universal affirmative (All A are B) does not imply All B are A.
+   * Contrapositive equivalence: If P then Q $\iff$ If not Q then not P.
+* Fallacy Identification:
+   * Affirming the Consequent: $[(P \rightarrow Q) \land Q] \centernot\implies P$.
+   * Denying the Antecedent: $[(P \rightarrow Q) \land \neg P] \centernot\implies \neg Q$.
+Representative Board Items
+Item Log-001 (NUMS 2022)
+Premise 1: All compounds that inhibit bacterial cell wall transpeptidases contain a beta-lactam nucleus.
+Premise 2: Compound X does not contain a beta-lactam nucleus.
+Which deduction is logically valid?
+
+
+* A) Compound X is an aminoglycoside antibiotic.
+* B) Compound X does not inhibit bacterial cell wall transpeptidases.
+* C) Compound X inhibits fungal ergosterol biosynthesis.
+* D) Compound X is bactericidal against Gram-negative bacteria.
+* Correct Answer: B
+* Explanation: This is an application of modus tollens: If $P \rightarrow Q$, then $\neg Q \rightarrow \neg P$. Here, $P$ is "inhibits bacterial cell wall transpeptidases" and $Q$ is "contains a beta-lactam nucleus." Because Compound X lacks the beta-lactam nucleus ($\neg Q$), it cannot inhibit transpeptidases ($\neg P$).
+Item Log-002 (SZABMU 2023)
+Premise: If the local serum ferritin levels are below $12\ \text{ng/mL}$, the patient exhibits iron deficiency anemia.
+Which scenario confirms that the diagnostic rule is violated?
+
+
+* A) A patient has a serum ferritin level of $8\ \text{ng/mL}$ and exhibits iron deficiency anemia.
+* B) A patient has a serum ferritin level of $45\ \text{ng/mL}$ and exhibits iron deficiency anemia.
+* C) A patient has a serum ferritin level of $9\ \text{ng/mL}$ and does not exhibit iron deficiency anemia.
+* D) A patient has a serum ferritin level of $80\ \text{ng/mL}$ and does not exhibit iron deficiency anemia.
+* Correct Answer: C
+* Explanation: A conditional statement ($P \rightarrow Q$) is falsified only when the antecedent $P$ is true while the consequent $Q$ is false. Here, $P$ is "ferritin $< 12$" and $Q$ is "exhibits anemia." Option C provides $P$ ($9\ \text{ng/mL} < 12\ \text{ng/mL}$) with $\neg Q$ (no anemia), violating the rule.

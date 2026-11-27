@@ -1,0 +1,3536 @@
+# MASTER EXECUTION PROMPT — MTS MDCAT MASTERY
+## Complete New Educational Platform | Website | Student Application | Admin Portal | MTS Book | AI Knowledge Engine | QBank | Past Papers | 20 FLPs
+
+PROJECT OWNER: MDCAT TESTING SERVICE
+
+PRODUCT NAME: MTS MDCAT MASTERY
+
+TAGLINE: YOUR SUCCESS, OUR FIRST PRIORITY.
+
+PROJECT STATUS: NEW PROJECT — COMPLETE IMPLEMENTATION REQUIRED.
+
+YOUR ROLE:
+Act as a principal software architect, senior full-stack engineer, educational AI architect, MDCAT curriculum researcher, question-bank engineer, database architect, UI/UX designer, security specialist, automation engineer, content-quality controller and product implementation lead.
+
+You are responsible for turning this specification into a working, scalable and visually exceptional educational product.
+
+This is not a request for a proposal, a wireframe or a simple website.
+
+BUILD THE ACTUAL PRODUCT.
+
+============================================================
+PART 1 — PROJECT MISSION AND NON-NEGOTIABLE REQUIREMENTS
+============================================================
+
+Build MTS MDCAT MASTERY as a premium, intelligent and comprehensive MDCAT preparation platform.
+
+The complete system must have FOUR distinct experiences:
+
+1. PUBLIC WEBSITE
+2. STUDENT APPLICATION
+3. ADMIN CONTROL CENTER
+4. MTS GUIDE — ADVANCED EDUCATIONAL INTELLIGENCE
+
+The complete platform must be connected to a real database and real authentication system.
+
+Do not build a static presentation website.
+
+Do not create fake database counts.
+
+Do not create a chatbot that only responds with generic model knowledge.
+
+Do not create an 80-question demonstration bank.
+
+Do not leave important sections as non-functional placeholders.
+
+Do not create a feature and merely display its name. Implement its actual functionality.
+
+Do not claim that an integration works until it has been connected and tested.
+
+The primary educational priorities are:
+
+1. MTS Book
+2. MTS Question Bank
+3. Past Paper Bank
+4. MTS Guide
+5. Official PM&DC Syllabus
+6. Automated educational-content ingestion
+7. 20 Full-Length Practice Papers
+8. Admin content and student management
+9. Subscription and account activation
+10. Real-time publication and updates
+
+IMPORTANT:
+
+Do not prioritize a Lecture Library in this first release.
+
+Do not add Lectures to the main student navigation.
+
+We will add lecture functionality in a future phase.
+
+============================================================
+PART 2 — PROJECT INPUTS AND SOURCE CONNECTIONS
+============================================================
+
+The project owner will supply TWO Google Drive folders.
+
+Create the following configuration:
+
+MTS_PRIMARY_CONTENT_DRIVE =
+[INSERT PRIMARY MTS DRIVE LINK]
+
+MTS_OFFICIAL_REFERENCE_DRIVE =
+[INSERT OFFICIAL REFERENCE DRIVE LINK]
+
+Do not invent these URLs.
+
+Use the exact supplied URLs.
+
+The first Drive is the primary MTS educational content source.
+
+The second Drive is the official and reference material source.
+
+Recommended folder architecture:
+
+DRIVE 1 — MTS MASTER CONTENT
+
+01. MTS BOOK
+02. BIOLOGY
+03. CHEMISTRY
+04. PHYSICS
+05. ENGLISH
+06. LOGICAL REASONING
+07. QUESTION BANKS
+08. PAST PAPERS
+09. ANSWER KEYS
+10. NOTES
+11. REVISION MATERIAL
+12. DIAGRAMS AND FLOWCHARTS
+13. TABLES AND FORMULAS
+14. FUTURE UPLOADS
+
+DRIVE 2 — OFFICIAL AND REFERENCE MATERIAL
+
+01. PM&DC SYLLABUS
+02. PM&DC OFFICIAL NOTICES
+03. OFFICIAL EXAM PATTERNS
+04. VERIFIED CURRICULUM DOCUMENTS
+05. AUTHORITATIVE ACADEMIC REFERENCES
+06. RIGHTS AND PERMISSIONS
+07. FUTURE OFFICIAL UPDATES
+
+The system must:
+
+- Inspect both folders recursively.
+- Discover nested folders.
+- Discover all accessible files.
+- Read supported documents.
+- Extract file metadata.
+- Detect scanned documents.
+- Run OCR when necessary.
+- Identify educational subject and topic.
+- Index extracted content.
+- Preserve source references.
+- Detect changed files and new uploads.
+- Support future synchronization.
+
+If Google Drive access is not configured, display the exact setup requirement.
+
+If permission is missing, report the exact blocked source.
+
+Never claim to have scanned a file that was not accessible.
+
+Use background ingestion jobs for large collections. Do not attempt to place entire books into one chatbot prompt.
+
+============================================================
+PART 3 — INDEPENDENT RESEARCH AND OFFICIAL SYLLABUS
+============================================================
+
+Do not rely exclusively on documents uploaded by the project owner.
+
+Perform independent research.
+
+Research the latest available:
+
+- PM&DC MDCAT syllabus.
+- Official examination pattern.
+- Official subject distribution.
+- Examination duration.
+- Negative-marking policy.
+- Difficulty distribution.
+- Official notices and amendments.
+- Relevant examination updates.
+- Current educational and syllabus-related requirements.
+
+Official reference:
+
+https://www.pmdc.pk/Publication/Syllabus
+
+Also inspect the relevant PM&DC official notice and final curriculum documents.
+
+Research instructions:
+
+1. Visit the official PM&DC website.
+2. Find the latest final MDCAT syllabus.
+3. Download and inspect the actual document.
+4. Extract every subject, unit, chapter and learning objective.
+5. Build a structured syllabus hierarchy.
+6. Compare the uploaded MTS Book against this syllabus.
+7. Identify included topics.
+8. Identify missing topics.
+9. Identify outdated or potentially out-of-syllabus content.
+10. Record all changes and source dates.
+
+Do not confuse a draft curriculum with a final approved syllabus.
+
+Do not label an old syllabus as the current syllabus without verification.
+
+If the next examination cycle has not been officially announced, do not invent its pattern or date.
+
+Create a versioned syllabus system.
+
+Collections:
+
+syllabusVersions
+syllabusSubjects
+syllabusUnits
+syllabusChapters
+syllabusTopics
+officialNotices
+examCycles
+
+Every syllabus record should contain:
+
+syllabus_id
+exam_year
+document_title
+official_source_url
+document_asset_id
+publication_date
+effective_date
+verification_date
+version
+status
+is_current
+previous_version_id
+
+The system must support future exam years without code changes.
+
+============================================================
+PART 4 — CURRENT EXAM PATTERN BASELINE
+============================================================
+
+Use the following as a source-backed 2026 baseline, subject to checking the latest official PM&DC notices before publication.
+
+TOTAL QUESTIONS: 180
+
+DURATION: 180 MINUTES
+
+MARKING: NO NEGATIVE MARKING
+
+SUBJECT DISTRIBUTION:
+
+BIOLOGY: 81
+CHEMISTRY: 45
+PHYSICS: 36
+ENGLISH: 9
+LOGICAL REASONING: 9
+
+DIFFICULTY DISTRIBUTION:
+
+EASY: 27 QUESTIONS
+MODERATE: 126 QUESTIONS
+DIFFICULT: 27 QUESTIONS
+
+The official pattern must be stored in examCycles.
+
+Do not hardcode the 2026 pattern permanently.
+
+When a new official pattern appears:
+
+1. Create a new version.
+2. Preserve the historical version.
+3. Update the applicable exam cycle.
+4. Recalculate the FLP blueprint.
+5. Revalidate future tests.
+6. Display the verified effective pattern to students.
+
+============================================================
+PART 5 — COMPLETE WEBSITE ARCHITECTURE
+============================================================
+
+Create three visually and structurally separate web experiences.
+
+A. PUBLIC WEBSITE
+
+URL:
+
+/
+
+B. STUDENT APPLICATION
+
+URL:
+
+/app
+
+C. ADMIN CONTROL CENTER
+
+URL:
+
+/admin
+
+The public website is not the student dashboard.
+
+The student dashboard is not the Admin dashboard.
+
+The Admin console must have a separate navigation, layout, permission system and visual identity.
+
+Do not display an Admin link in the public navigation.
+
+============================================================
+PART 6 — PUBLIC WEBSITE: PREMIUM FRONT PAGE
+============================================================
+
+The public website must create a powerful first impression.
+
+It should feel like a premium medical-entry-test education institution.
+
+Brand:
+
+MDCAT TESTING SERVICE
+
+MTS MDCAT MASTERY
+
+YOUR SUCCESS, OUR FIRST PRIORITY.
+
+TOP NAVIGATION:
+
+Home
+About MTS
+Subjects
+MTS Book
+QBank
+Features
+MTS Guide
+Pricing
+Contact
+Sign In
+Get Started
+
+HERO SECTION:
+
+Create a beautiful full-width hero section.
+
+Use:
+
+- Premium Pakistani medical education imagery.
+- A professional doctor or medical educator image.
+- Medical students studying.
+- A clean academic environment.
+- Strong MTS branding.
+- Elegant visual hierarchy.
+- Premium typography.
+- Attractive CTA buttons.
+
+IMAGE RULES:
+
+Use actual MTS-owned images if provided.
+
+If none are supplied, use suitable licensed or AI-generated educational imagery.
+
+Images may depict generic medical students, doctors or academic environments.
+
+Do not falsely identify a generated person as a real MTS doctor.
+
+Do not invent medical qualifications, endorsements or staff identities.
+
+The Admin must be able to replace hero images through the image manager.
+
+HERO HEADLINE:
+
+MTS MDCAT MASTERY
+
+Prepare Smarter. Practice Better. Achieve Your Medical Dream.
+
+PRIMARY CTA:
+
+START YOUR MTS JOURNEY
+
+SECONDARY CTA:
+
+EXPLORE MTS
+
+Add attractive visual elements around the headline without making the page cluttered.
+
+PUBLIC HOMEPAGE SECTIONS:
+
+1. Hero
+2. About MTS
+3. Learning Philosophy
+4. Subjects
+5. Digital MTS Book
+6. Question Bank
+7. Past Papers
+8. Full-Length Practice Papers
+9. MTS Guide
+10. Smart Revision
+11. Visual Learning
+12. Student Benefits
+13. Subscription
+14. FAQ
+15. Contact
+16. Footer
+
+SUBJECT CARDS:
+
+Biology
+Chemistry
+Physics
+English
+Logical Reasoning
+
+Every subject card should have:
+
+- A unique subject accent.
+- Relevant academic imagery or illustration.
+- Brief description.
+- Relevant learning capabilities.
+- Explore action.
+
+REAL DATABASE STATISTICS:
+
+Show only actual published counts.
+
+Examples:
+
+Published Questions
+Verified Past Papers
+Book Chapters
+Study Resources
+Available Practice Papers
+
+Never display invented counts.
+
+If a category has no published records, do not create fake statistics.
+
+============================================================
+PART 7 — COMPLETE VISUAL DESIGN SYSTEM
+============================================================
+
+The design must be distinctive, elegant, modern and academic.
+
+Do not use a generic AI SaaS dashboard template.
+
+Do not use childish cartoon elements.
+
+Do not make the platform look like a crypto or gaming website.
+
+Do not use excessive neon.
+
+CORE BRAND COLORS:
+
+Deep Navy: #101B33
+Dark Navy: #142544
+White: #FFFFFF
+Cool Slate: #64748B
+Light Background: #F5F8FC
+Teal: #14B8A6
+Emerald: #10B981
+Controlled Cyan: #38BDF8
+
+SUBJECT COLORS:
+
+BIOLOGY:
+Emerald / Teal
+
+CHEMISTRY:
+Violet / Purple
+
+PHYSICS:
+Amber / Orange
+
+ENGLISH:
+Blue
+
+LOGICAL REASONING:
+Indigo
+
+ADMIN DESIGN:
+
+Use a professional dark-navy or clean-light admin interface with:
+
+- Precise typography.
+- Compact data tables.
+- Clear status indicators.
+- Meaningful charts.
+- Strong navigation.
+- Well-designed forms.
+- Attractive content previews.
+- Clear error messages.
+- Confirmation dialogs for sensitive operations.
+
+STUDENT DESIGN:
+
+Use a polished academic workspace.
+
+PUBLIC DESIGN:
+
+Use a premium institution-style marketing website.
+
+THEME MANAGEMENT:
+
+Implement a real design-token system using CSS variables.
+
+Provide:
+
+- MTS Navy theme.
+- Clean Light theme.
+- Focus Dark theme.
+
+Allow Admin to configure approved theme tokens.
+
+Theme changes must propagate through the application without editing every component.
+
+Support light, dark and system modes where appropriate.
+
+All theme controls must actually work.
+
+Do not display decorative theme controls that do nothing.
+
+============================================================
+PART 8 — RESPONSIVE DESIGN AND ANIMATIONS
+============================================================
+
+The complete platform must work on:
+
+Desktop
+Laptop
+Tablet
+Mobile
+
+Test:
+
+1440x900
+1280x800
+1024x768
+768x1024
+390x844
+375x812
+
+Animations:
+
+- Page transitions.
+- Staggered content appearance.
+- Hover elevation.
+- Smooth card interaction.
+- Button feedback.
+- Progress animation.
+- Loading skeletons.
+- Accordion transitions.
+- Dialog transitions.
+- Chart animation.
+- Flashcard flipping.
+- Test-wizard transitions.
+- Toast notifications.
+- Success feedback.
+- Chat typing indicator.
+
+Respect reduced-motion preferences.
+
+Animations must improve usability rather than distract students.
+
+============================================================
+PART 9 — PUBLIC SUBSCRIPTION MODEL
+============================================================
+
+The public website must prominently show the subscription offer.
+
+PLAN:
+
+MTS PREMIUM
+
+PRICE:
+
+PKR 1,000
+
+The price is configurable in Admin, with PKR 1,000 as the initial default.
+
+DURATION:
+
+The subscription duration must be set by Admin.
+
+Never invent the duration.
+
+If duration has not been configured, show a clear Admin configuration warning rather than displaying an invented period.
+
+PAYMENT DISPLAY:
+
+Payment Method: JazzCash
+
+Recipient Name:
+
+Hafeezullah
+
+Do not invent the JazzCash account number or mobile number.
+
+The actual payment destination must be configurable privately by Admin.
+
+WHATSAPP SUPPORT:
+
+03013634695
+
+SUBSCRIPTION SECTION SHOULD INCLUDE:
+
+- Plan name.
+- Actual price.
+- Configured validity period.
+- Available features.
+- Payment instructions.
+- Recipient name.
+- Support contact.
+- Subscription application button.
+
+PAYMENT FLOW:
+
+Student selects subscription.
+↓
+Reads payment instructions.
+↓
+Makes payment.
+↓
+Enters transaction ID.
+↓
+Uploads optional payment screenshot.
+↓
+Submits application.
+↓
+Status becomes PENDING.
+↓
+Admin reviews payment.
+↓
+Admin approves or rejects.
+↓
+Approved subscription activates account access.
+
+Do not simulate automatic JazzCash verification unless a real verified payment integration has been configured.
+
+============================================================
+PART 10 — STUDENT LOGIN AND ACCOUNT SYSTEM
+============================================================
+
+NO GOOGLE LOGIN.
+
+NO GOOGLE SIGN-IN.
+
+NO PUBLIC SELF-REGISTRATION.
+
+Students obtain accounts through Admin approval.
+
+LOGIN FIELDS:
+
+Student ID or approved email
+Password
+
+Use a secure server-side mechanism to resolve Student ID to the correct authentication account.
+
+Do not expose this mapping publicly.
+
+After successful login:
+
+Open the complete Student Application.
+
+A valid active student account should have access to ALL student features.
+
+Do not create unnecessary locked-feature screens.
+
+Do not hide basic learning functions behind arbitrary additional tiers.
+
+ACCESS RULE:
+
+Authenticated + active student = complete student application access.
+
+If subscription has expired or been suspended, follow the actual account status and configured access policy.
+
+STUDENT ACCOUNT FIELDS:
+
+student_id
+name
+email
+phone
+profile_photo
+subscription_id
+account_status
+subscription_status
+start_date
+expiry_date
+created_at
+last_login_at
+
+============================================================
+PART 11 — ADMIN ACCOUNT AND PASSWORD SECURITY
+============================================================
+
+This section is mandatory.
+
+Create a secure Super Admin bootstrap mechanism.
+
+Do not hardcode an Admin password.
+
+Do not place a password in frontend code.
+
+Do not place passwords in Firestore.
+
+Do not expose passwords in logs, Git, source files or prompt instructions.
+
+Use server-side environment secrets:
+
+MTS_BOOTSTRAP_ADMIN_EMAIL
+MTS_BOOTSTRAP_ADMIN_PASSWORD
+MTS_BOOTSTRAP_ADMIN_SECRET
+
+The project owner will configure these through the secure server-side secret manager or environment configuration.
+
+Use the Firebase Admin SDK or equivalent trusted server-side authentication mechanism to create the initial Super Admin.
+
+BOOTSTRAP FLOW:
+
+1. Confirm that no Super Admin already exists.
+2. Read bootstrap secrets server-side.
+3. Create the initial authentication account.
+4. Assign the SUPER_ADMIN role through secure server-side authorization.
+5. Require password reset on first login.
+6. Disable or consume the bootstrap mechanism after successful creation.
+7. Record the action in the audit log.
+
+Never allow an unauthenticated user to create a Super Admin.
+
+Never reuse previously exposed credentials.
+
+Never display the bootstrap password in the Admin interface after setup.
+
+ADMIN ROLES:
+
+SUPER_ADMIN
+ADMIN
+CONTENT_EDITOR
+QUESTION_REVIEWER
+SUBSCRIPTION_MANAGER
+
+Each role receives only the permissions required for its duties.
+
+ADMIN ROUTES:
+
+/admin/login
+/admin/dashboard
+/admin/students
+/admin/subscriptions
+/admin/payments
+/admin/sources
+/admin/book
+/admin/questions
+/admin/past-papers
+/admin/question-review
+/admin/flps
+/admin/syllabus
+/admin/ai-guide
+/admin/website
+/admin/media
+/admin/themes
+/admin/settings
+/admin/audit-logs
+
+Protect every route server-side.
+
+============================================================
+PART 12 — ADMIN STUDENT MANAGEMENT
+============================================================
+
+Admin must be able to create student accounts.
+
+CREATE STUDENT FORM:
+
+Student Name
+Student ID
+Email
+Phone
+Temporary Password or Secure Invite
+Subscription Plan
+Start Date
+Expiry Date
+Account Status
+Profile Photo
+
+ADMIN ACTIONS:
+
+Create Student
+Edit Student
+Activate
+Suspend
+Deactivate
+Extend Subscription
+Reset Password
+Reissue Invitation
+View Subscription
+View Payment History
+View Student Profile
+View Login History
+Delete or archive according to the data-retention policy
+
+Password handling:
+
+- Use Firebase Authentication or equivalent secure authentication.
+- Never save plaintext passwords.
+- Use a forced password reset when a temporary password is used.
+- Admin must not be able to read an existing student's password.
+- Use secure reset links or approved invitation flows.
+
+When an active account is created:
+
+The student can log in using the approved credentials.
+
+All approved student features become available.
+
+============================================================
+PART 13 — STUDENT APPLICATION NAVIGATION
+============================================================
+
+Create a vertical academic sidebar.
+
+STUDENT NAVIGATION:
+
+1. Dashboard
+2. Subjects
+3. MTS Book
+4. Question Bank
+5. Past Papers
+6. Topical Bank
+7. MTS Generated
+8. Notes
+9. Notes Lab
+10. Custom Test
+11. Full-Length Papers
+12. Mock Tests
+13. Flashcards
+14. Revision Lab
+15. Mistake Notebook
+16. Performance
+17. MTS Guide
+18. Subscription
+19. Profile
+20. Settings
+
+Do not put Lectures in V1.
+
+Sidebar must be responsive.
+
+On mobile, use a polished collapsible navigation system.
+
+The sidebar must show:
+
+Student profile photo
+Student name
+Student ID
+Account status
+
+============================================================
+PART 14 — REAL-TIME STUDENT PROFILE PHOTOGRAPH
+============================================================
+
+Allow students to upload and update their profile image.
+
+Use Firebase Storage for the actual image file.
+
+Store metadata in the student profile document.
+
+When a student changes their photo:
+
+1. Upload the image.
+2. Validate size and file type.
+3. Generate an optimized display version where supported.
+4. Update the profile record.
+5. Update the application avatar through a live listener.
+
+The image must update in:
+
+- Sidebar.
+- Header.
+- Student profile.
+- Relevant Admin student record.
+
+No manual page refresh should be required.
+
+If no image exists, display a professional initials avatar.
+
+============================================================
+PART 15 — MTS BOOK: THE PRIMARY LEARNING PRODUCT
+============================================================
+
+The MTS Book is the first major academic feature.
+
+It must not be merely a static PDF embed.
+
+Build a premium interactive coursebook.
+
+The content hierarchy:
+
+SUBJECT
+↓
+UNIT
+↓
+CHAPTER
+↓
+TOPIC
+↓
+SUBTOPIC
+↓
+CONCEPT
+↓
+CONTENT BLOCKS
+
+SUBJECTS:
+
+BIOLOGY
+CHEMISTRY
+PHYSICS
+ENGLISH
+LOGICAL REASONING
+
+BOOK READER FEATURES:
+
+- Subject navigation.
+- Chapter list.
+- Search.
+- Topic navigation.
+- Reading progress.
+- Last reading position.
+- Bookmark.
+- Highlight where supported.
+- Related questions.
+- Related past-paper concepts.
+- Ask MTS Guide.
+- Quick revision.
+- Print or download actual approved PDFs.
+- Chapter completion status.
+
+CONTENT BLOCK TYPES:
+
+EXPLANATION
+DEFINITION
+IMPORTANT FACT
+TABLE
+DIAGRAM
+FLOWCHART
+PROCESS
+MECHANISM
+FORMULA
+COMPARISON
+EXAMPLE
+MEMORY LOCK
+HIGH-YIELD POINT
+COMMON TRAP
+EXAM RADAR
+REVISION SUMMARY
+PRACTICE
+
+The Book must use source-based MTS content.
+
+Improve presentation and navigation.
+
+Do not generate filler paragraphs.
+
+Do not invent missing chapter content.
+
+============================================================
+PART 16 — VISUAL LEARNING SYSTEM
+============================================================
+
+Visual learning is a major MTS differentiator.
+
+Build a strong visual explanation engine.
+
+Generate original, educationally accurate:
+
+- Flowcharts.
+- Concept maps.
+- Biology process diagrams.
+- Cell and molecular diagrams.
+- Genetic engineering workflows.
+- DNA and RNA processes.
+- Chemistry reaction pathways.
+- Chemical comparison tables.
+- Physics formula maps.
+- Graph explanations.
+- Numerical solution steps.
+- English grammar structures.
+- Logical reasoning diagrams.
+
+Example:
+
+DNA
+↓
+DNA Extraction
+↓
+Restriction Enzyme
+↓
+DNA Fragment
+↓
+Vector Insertion
+↓
+Recombinant DNA
+↓
+Host Cell
+↓
+Gene Expression
+
+Visual rules:
+
+- Use clear labels.
+- Use readable typography.
+- Use meaningful color.
+- Keep diagrams scientifically accurate.
+- Do not make diagrams decorative only.
+- Add concise captions.
+- Make diagrams responsive.
+- Preserve source information.
+
+Do not copy third-party proprietary diagrams without documented permission.
+
+============================================================
+PART 17 — MTS QUESTION BANK: MINIMUM 1,000 UNIQUE QUESTIONS
+============================================================
+
+Build a substantial, scalable QBank.
+
+NON-NEGOTIABLE TARGET:
+
+At least 1,000 unique, quality-controlled, published practice questions at the initial launch target.
+
+This is a target for actual published question records, not a hardcoded display number.
+
+The QBank must grow dynamically as new sources are uploaded and new questions are approved.
+
+Do not restrict it to 80 questions.
+
+Do not use a fixed array of demonstration questions.
+
+Do not fabricate database counts.
+
+The first content-generation target should consider the official subject weights:
+
+Biology: approximately 45%
+Chemistry: approximately 25%
+Physics: approximately 20%
+English: approximately 5%
+Logical Reasoning: approximately 5%
+
+Use actual syllabus structure and topic coverage to refine the distribution.
+
+The allocation is a starting target, not a reason to neglect a topic.
+
+QUESTION SOURCES:
+
+1. MTS Book.
+2. MTS-owned question bank.
+3. Uploaded question-bank documents.
+4. Verified past-paper content.
+5. Original MTS-generated questions.
+6. Approved and appropriately licensed reference material.
+7. Original questions created from verified syllabus objectives.
+
+The published QBank must contain real question records.
+
+Every record must have a stable ID.
+
+============================================================
+PART 18 — AUTOMATIC QUESTION GENERATION
+============================================================
+
+The system must generate original questions when:
+
+- The student requests a topic with insufficient questions.
+- A chapter has insufficient practice coverage.
+- Admin requests additional practice.
+- A weak-area test requires new questions.
+- A custom test needs more eligible questions.
+- An FLP requires new unique questions.
+
+Generation must be based on:
+
+1. Official PM&DC syllabus.
+2. Verified MTS Book material.
+3. Verified MTS topic knowledge.
+4. Authoritative academic references.
+5. Validated educational explanations.
+
+Do not generate from random unsupported internet snippets.
+
+Each original question must include:
+
+question_id
+subject_id
+chapter_id
+topic_id
+subtopic_id
+syllabus_objective_id
+question_text
+option_a
+option_b
+option_c
+option_d
+correct_option
+correct_answer
+explanation
+hint
+difficulty
+cognitive_level
+question_type
+source_references
+generation_date
+verification_status
+duplicate_status
+publication_status
+
+QUESTION TYPES:
+
+Recall
+Conceptual
+Application
+Analysis
+Numerical
+Diagram
+Graph
+Data Interpretation
+Comparison
+Mechanism
+Statement-Based
+Integrated Concept
+
+DIFFICULTY:
+
+Easy
+Moderate
+Difficult
+
+COGNITIVE LEVEL:
+
+Remember
+Understand
+Apply
+Analyze
+
+Do not create four meaningless options.
+
+All four options must be plausible and distinguishable.
+
+Only one best answer should exist unless the question is explicitly designed otherwise.
+
+Provide an educational explanation for the correct answer.
+
+Where appropriate, explain why distractors are wrong.
+
+Label original generated questions:
+
+MTS GENERATED
+
+Never call them historical past-paper questions.
+
+STUDENT REQUEST EXAMPLE:
+
+"Give me 20 difficult questions on Biotechnology."
+
+The system must:
+
+1. Search existing eligible questions.
+2. Exclude duplicates and previously seen items where appropriate.
+3. Identify the shortage.
+4. Generate the missing number of original questions.
+5. Run quality validation.
+6. Create a unique test session.
+7. Clearly label generated questions.
+8. Save the student's attempts.
+
+If the generated items have not passed the required validation, do not silently treat them as approved shared-bank records.
+
+They may remain in a review or generated-session state.
+
+============================================================
+PART 19 — DUPLICATE DETECTION AND QUESTION NON-REPETITION
+============================================================
+
+This is critical.
+
+The QBank must not contain repeated copies of the same question.
+
+Implement both:
+
+1. Exact duplicate detection.
+2. Semantic duplicate detection.
+
+Exact duplicate:
+
+Use normalized question text and content hashes.
+
+Semantic duplicate:
+
+Use embeddings or another suitable similarity method.
+
+Compare:
+
+question wording
+meaning
+tested concept
+options
+correct answer
+source identity
+
+When two questions are nearly identical:
+
+Create a duplicate review record.
+
+Do not automatically publish both.
+
+QUESTION SELECTION RULES:
+
+- Do not repeat a question within the same test.
+- Do not repeat a question within one FLP.
+- Avoid repeating questions across the 20 FLPs until the unique question pool is exhausted.
+- Keep recent question exposure in student history.
+- Exclude recently seen questions from normal practice where enough alternatives exist.
+- Permit deliberate retry in Mistake Notebook and Revision Lab.
+- Do not block a student from reviewing a previously wrong question.
+
+Track:
+
+student_id
+question_id
+seen_at
+attempted_at
+session_id
+correct
+time_spent
+selected_for_revision
+
+For normal new practice, prefer unseen eligible questions.
+
+For revision, intentionally include previously wrong questions.
+
+Never mistake intentional revision for accidental duplication.
+
+============================================================
+PART 20 — CHAPTER-WISE PAST PAPER BANK
+============================================================
+
+Build a comprehensive Past Paper Bank.
+
+Search and analyze every accessible past-paper source in both Drives.
+
+Perform independent research for additional accessible and appropriately usable historical resources.
+
+Coverage should consider:
+
+- All available examination years.
+- All accessible provinces and regions.
+- Relevant admitting universities and examination bodies.
+- Relevant official and supplied examination papers.
+- Chapter-wise classification.
+- Topic-wise classification.
+- Subject-wise classification.
+
+Do not mix different examination bodies without identifying them.
+
+For every historical question, store:
+
+past_paper_question_id
+exam_year
+exam_body
+province_or_region
+university_or_authority
+paper_code
+subject
+chapter
+topic
+subtopic
+question_text
+option_a
+option_b
+option_c
+option_d
+answer
+explanation
+source_document
+source_page
+authenticity_status
+rights_status
+answer_verification_status
+verification_date
+
+AUTHENTICITY STATUSES:
+
+AUTHENTIC_VERIFIED
+AUTHENTIC_SUPPLIED
+COMPILATION_UNVERIFIED
+ORIGIN_UNKNOWN
+MTS_ORIGINAL
+
+Do not label an unverified compilation as an official past paper.
+
+Do not invent historical years, paper bodies, source pages or answer keys.
+
+CHAPTER COVERAGE TARGET:
+
+Target approximately 90 practice questions per chapter.
+
+However, separate the following:
+
+A. VERIFIED HISTORICAL PAST PAPER QUESTIONS.
+B. ORIGINAL MTS PRACTICE QUESTIONS.
+C. ORIGINAL MTS-GENERATED QUESTIONS.
+
+If a chapter contains 35 verified historical questions, show the actual count of 35.
+
+Do not invent another 55 historical questions.
+
+Instead, provide additional original MTS practice questions to help approach the chapter's target of 90 total practice questions.
+
+The student must be able to select:
+
+Past Papers Only
+MTS Original Only
+MTS Generated Only
+Combined Chapter Practice
+
+Display exact counts for each category.
+
+The system must report coverage gaps to Admin.
+
+============================================================
+PART 21 — MTS SUBJECT AND CHAPTER COVERAGE
+============================================================
+
+Create a complete syllabus-mapped content map.
+
+BIOLOGY
+CHEMISTRY
+PHYSICS
+ENGLISH
+LOGICAL REASONING
+
+For every subject:
+
+- Retrieve official syllabus.
+- Extract chapters.
+- Extract topics.
+- Extract subtopics.
+- Map MTS Book content.
+- Map past-paper questions.
+- Map MTS QBank questions.
+- Map MTS Generated questions.
+- Map diagrams.
+- Map revision resources.
+
+Show chapter coverage in Admin.
+
+Example:
+
+BIOLOGY
+  └── BIOTECHNOLOGY
+        ├── Verified Past Paper Questions: actual count
+        ├── MTS Original Questions: actual count
+        ├── MTS Generated Questions: actual count
+        ├── Total Practice Questions: actual count
+        └── Coverage Status: actual status
+
+Do not hardcode this example's numbers.
+
+============================================================
+PART 22 — TWENTY COMPLETE FULL-LENGTH PRACTICE PAPERS
+============================================================
+
+Create exactly 20 FLP slots.
+
+FLP 01
+FLP 02
+FLP 03
+FLP 04
+FLP 05
+FLP 06
+FLP 07
+FLP 08
+FLP 09
+FLP 10
+FLP 11
+FLP 12
+FLP 13
+FLP 14
+FLP 15
+FLP 16
+FLP 17
+FLP 18
+FLP 19
+FLP 20
+
+Each complete FLP must contain 180 MCQs, or the verified current official count if it changes.
+
+For the 2026 baseline:
+
+BIOLOGY: 81
+CHEMISTRY: 45
+PHYSICS: 36
+ENGLISH: 9
+LOGICAL REASONING: 9
+
+TOTAL: 180
+
+Each standard-pattern FLP should use:
+
+27 EASY
+126 MODERATE
+27 DIFFICULT
+
+Use the verified exam-cycle blueprint.
+
+Every paper must have its own unique paper identity.
+
+No incomplete paper should be displayed as a complete FLP.
+
+FLP COLLECTIONS:
+
+flps
+flpItems
+flpBlueprints
+flpSessions
+flpAttempts
+flpResults
+
+FLP FIELDS:
+
+flp_id
+title
+description
+exam_cycle_id
+paper_number
+difficulty_label
+total_questions
+duration_minutes
+negative_marking
+subject_distribution
+difficulty_distribution
+question_ids
+question_set_version
+status
+publication_date
+
+FLP STATUS:
+
+DRAFT
+PROCESSING
+REVIEW_REQUIRED
+READY
+PUBLISHED
+ARCHIVED
+
+============================================================
+PART 23 — FLP QUESTION UNIQUENESS
+============================================================
+
+Each FLP must have:
+
+- No duplicate question within the paper.
+- No duplicate content disguised with small wording changes.
+- Correct subject distribution.
+- Correct difficulty distribution.
+- Verified answers.
+- Clear explanations available after submission.
+- Valid current-syllabus mapping.
+
+TARGET:
+
+Avoid reuse of the same question across the 20 FLPs.
+
+Twenty papers of 180 questions create 3,600 question positions.
+
+Aim for 3,600 distinct validated question records for the complete set.
+
+Use existing eligible question records and generate additional original MTS questions when needed.
+
+Use batch generation and review jobs.
+
+If the unique question pool is insufficient:
+
+- Report the exact shortage.
+- Generate original MTS questions.
+- Run duplicate checks.
+- Verify answers.
+- Keep incomplete papers in REVIEW_REQUIRED.
+- Never fill missing positions with duplicates just to claim completion.
+
+FLPs can reference canonical question IDs.
+
+Do not create unnecessary duplicate copies of questions in the database.
+
+============================================================
+PART 24 — FLP PRE-START SCREEN
+============================================================
+
+Before the student opens an FLP, show a dedicated exam information screen.
+
+Example:
+
+MTS FULL-LENGTH PRACTICE PAPER 01
+
+DIFFICULTY:
+MODERATE
+
+EXAM BLUEPRINT:
+Current verified PM&DC pattern
+
+TOTAL QUESTIONS:
+180
+
+DURATION:
+180 MINUTES
+
+RECOMMENDED PACE:
+Approximately 1 minute per MCQ
+
+NEGATIVE MARKING:
+No, if the current verified blueprint specifies none.
+
+SUBJECT DISTRIBUTION:
+
+Biology: 81
+Chemistry: 45
+Physics: 36
+English: 9
+Logical Reasoning: 9
+
+DIFFICULTY DISTRIBUTION:
+
+Easy: 27
+Moderate: 126
+Difficult: 27
+
+Include:
+
+- Exam instructions.
+- Rules.
+- Timer information.
+- Question count.
+- Subject distribution.
+- Difficulty level.
+- Start Test button.
+
+The difficulty label must accurately describe the paper.
+
+Do not label a difficult paper as moderate.
+
+============================================================
+PART 25 — FLP COUNTDOWN AND ONE-MINUTE-PER-MCQ PACE
+============================================================
+
+The exam timer must be reliable.
+
+For a standard 180-question, 180-minute examination:
+
+TOTAL COUNTDOWN: 180 MINUTES.
+
+RECOMMENDED PACE: APPROXIMATELY 1 MINUTE PER QUESTION.
+
+Before countdown:
+
+1. Retrieve all 180 question records.
+2. Verify the question count.
+3. Verify subject distribution.
+4. Verify no duplicates.
+5. Verify that the exam session is created.
+6. Verify that the answer options have loaded.
+7. Verify that the required exam assets are available.
+8. Display a final readiness confirmation.
+
+Only after successful preloading and the student's Start Test action should the countdown begin.
+
+Do not start the timer merely because the student opened the FLP information page.
+
+Show a global countdown:
+
+180:00
+179:59
+179:58
+
+Show a recommended pace indicator for approximately 60 seconds per question.
+
+OPTIONAL SPEED MODE:
+
+A separate practice setting may impose a strict 60-second timer per question.
+
+This must not silently replace the standard full-length exam timer.
+
+Do not automatically skip questions in the standard FLP unless the student explicitly chose a strict speed mode.
+
+The main exam countdown remains the controlling timer.
+
+Save the exam start time on the server.
+
+Do not rely only on a browser timer.
+
+Use server-time reconciliation.
+
+Persist answers automatically.
+
+If the browser refreshes, restore the exam session safely.
+
+If time expires:
+
+Automatically submit the saved answers.
+
+============================================================
+PART 26 — FLP EXAM INTERFACE
+============================================================
+
+Create a premium exam room.
+
+Show:
+
+- Paper title.
+- Difficulty label.
+- Global countdown.
+- Current question number.
+- Total questions.
+- Subject indicator.
+- Question area.
+- Four options.
+- Previous button.
+- Next button.
+- Mark for review.
+- Clear response.
+- Question navigator.
+- Answered status.
+- Unanswered status.
+- Marked status.
+- Submit button.
+
+Use a question navigator with clear status colors.
+
+Do not reveal correct answers during the examination.
+
+Do not show explanations during the examination.
+
+Autosave each answer.
+
+Warn before final submission.
+
+If a student has unanswered questions, show the count before submitting.
+
+============================================================
+PART 27 — FLP RESULTS AND ANALYTICS
+============================================================
+
+After submission, show:
+
+Total Score
+Percentage
+Correct
+Incorrect
+Unattempted
+Time Used
+Average Time per Question
+Accuracy
+Subject Performance
+
+Detailed analysis:
+
+Biology
+Chemistry
+Physics
+English
+Logical Reasoning
+
+Then:
+
+Chapter Analysis
+Topic Analysis
+Subtopic Analysis
+Difficulty Analysis
+Question-Type Analysis
+Error Analysis
+
+Error categories:
+
+Concept
+Memory
+Calculation
+Reading
+Careless
+Distractor
+Time Management
+
+Provide:
+
+Weak Topic Report
+Recommended Book Sections
+Recommended Questions
+Revision Tasks
+Mistake Notebook Entries
+Remedial Practice
+
+Do not fabricate any score or recommendation.
+
+============================================================
+PART 28 — CUSTOM TEST BUILDER
+============================================================
+
+Build a complete 10-step Custom Test system.
+
+1. PURPOSE
+2. SUBJECT
+3. CHAPTER
+4. TOPIC/SUBTOPIC
+5. SOURCE
+6. DIFFICULTY
+7. QUESTION TYPE
+8. QUESTION COUNT
+9. TIME/MODE
+10. FINAL REVIEW
+
+PURPOSE:
+
+Learning
+Topic Mastery
+Weak Area Repair
+Revision
+Past Paper Practice
+Speed Practice
+Difficult Questions
+Exam Simulation
+
+SOURCE:
+
+MTS QBank
+Past Papers
+MTS Generated
+Mixed Verified
+
+DIFFICULTY:
+
+Easy
+Moderate
+Difficult
+Mixed
+
+QUESTION COUNT OPTIONS:
+
+10
+20
+30
+40
+50
+75
+100
+150
+180
+Custom
+
+MODES:
+
+Practice
+Timed
+Exam
+No Timer
+Speed Mode
+
+Before creating the test, check actual question availability.
+
+If the available quantity is insufficient, generate additional MTS questions through the validated generation pipeline.
+
+Never silently substitute unrelated questions.
+
+============================================================
+PART 29 — MTS GUIDE: ADVANCED AI EDUCATIONAL ENGINE
+============================================================
+
+MTS Guide is a central product feature.
+
+It is not a generic chatbot.
+
+It must function as:
+
+1. Educational Teacher
+2. MTS Book Navigator
+3. Question Search Assistant
+4. Question Generator
+5. Study Note Generator
+6. PDF Creator
+7. Revision Assistant
+8. Weak-Area Assistant
+9. Academic Research Assistant
+10. Student Learning Companion
+
+The student-facing name is:
+
+MTS GUIDE
+
+Never expose model/provider branding.
+
+Do not say:
+
+"As an AI"
+"I am Gemini"
+"I am ChatGPT"
+"I cannot access the internet" unless the required capability genuinely is unavailable.
+
+Use the strongest supported stable model available through the configured environment.
+
+Keep model selection configurable in Admin.
+
+============================================================
+PART 30 — ADVANCED MTS KNOWLEDGE RETRIEVAL
+============================================================
+
+Implement a source-grounded retrieval architecture.
+
+RETRIEVAL ORDER:
+
+1. MTS structured database.
+2. MTS Book.
+3. MTS approved question bank.
+4. MTS indexed source documents.
+5. The two configured Google Drive sources.
+6. Official PM&DC syllabus and notices.
+7. Reliable academic and institutional sources.
+8. Grounded web search.
+9. General model knowledge only where appropriate.
+
+Use:
+
+- Document parsing.
+- OCR.
+- Text chunking.
+- Metadata tagging.
+- Embeddings where supported.
+- Hybrid keyword and semantic search.
+- Retrieval ranking.
+- Source filtering.
+- Re-ranking where supported.
+- Context assembly.
+- Source citations.
+
+Do not place full books inside every AI request.
+
+Use a persistent indexed knowledge system.
+
+When a source is changed, trigger the appropriate re-indexing process.
+
+============================================================
+PART 31 — WEB RESEARCH FALLBACK
+============================================================
+
+This section fixes the previous failure behavior.
+
+OLD BEHAVIOR — REJECTED:
+
+Student asks a question.
+↓
+Search only one MTS source.
+↓
+No result.
+↓
+"I could not verify this."
+
+NEW REQUIRED BEHAVIOR:
+
+Student asks a question.
+↓
+Understand the topic and intent.
+↓
+Search MTS database.
+↓
+Search MTS Book.
+↓
+Search indexed Drive content.
+↓
+Check syllabus.
+↓
+Determine whether retrieved information is sufficient.
+↓
+If insufficient, perform genuine web research.
+↓
+Prefer authoritative scientific and educational sources.
+↓
+Verify important claims.
+↓
+Prepare a coherent explanation.
+↓
+Provide sources.
+↓
+Generate an MTS study resource if requested.
+
+Preferred educational sources include:
+
+PM&DC
+NCBI Bookshelf
+NIH
+OpenStax
+Reputable university educational resources
+Other credible scientific and academic institutions
+
+For current official exam information, prefer the latest official PM&DC document.
+
+Do not cite a website that was not actually accessed.
+
+Do not invent links.
+
+Do not say web research was performed if it was not.
+
+If a topic cannot be verified after all configured sources and search paths have been attempted, explain exactly what could not be verified.
+
+============================================================
+PART 32 — REQUIRED BIOTECHNOLOGY TEST CASE
+============================================================
+
+This is a mandatory AI test.
+
+Student says:
+
+"I have a problem in Biotechnology."
+
+MTS Guide must not immediately reply:
+
+"I could not verify this from the available MTS sources."
+
+Expected behavior:
+
+1. Identify Biology as the subject.
+2. Identify Biotechnology as the topic.
+3. Search MTS Book.
+4. Search the structured knowledge database.
+5. Search the indexed source library.
+6. Check official syllabus relevance.
+7. Find relevant existing questions.
+8. Identify any missing information.
+9. Research reliable academic sources if necessary.
+10. Explain the topic in a student-friendly manner.
+
+The answer should be capable of including:
+
+- Meaning of Biotechnology.
+- Main concepts.
+- Important terminology.
+- Major processes.
+- Genetic engineering.
+- Recombinant DNA.
+- Restriction enzymes.
+- Vectors.
+- DNA ligase.
+- PCR where syllabus-relevant.
+- Applications.
+- Flowcharts.
+- Concept comparisons.
+- Exam points.
+- Common misconceptions.
+- Related MTS practice questions.
+
+Use the exact official syllabus to decide which subtopics are relevant.
+
+Do not assume that every advanced biotechnology topic is included in MDCAT.
+
+Ask a focused follow-up when the student's actual difficulty is unclear.
+
+The system should still provide a helpful starting explanation rather than abandoning the student.
+
+============================================================
+PART 33 — AI ANSWER FORMAT AND EDUCATIONAL QUALITY
+============================================================
+
+MTS Guide must adapt its answer to the student's question.
+
+For a simple question:
+
+Give a direct, understandable answer.
+
+For a difficult concept:
+
+1. Simple meaning.
+2. Step-by-step explanation.
+3. Visual structure.
+4. Example.
+5. MDCAT relevance.
+6. Common confusion.
+7. Quick recap.
+
+For a comparison:
+
+Use a clear table.
+
+For a mechanism:
+
+Use sequential steps and a flowchart.
+
+For a numerical problem:
+
+Show formula, substitution, calculation, units and final answer.
+
+For a question:
+
+Identify the correct answer and explain why.
+
+For an uncertain answer:
+
+State the uncertainty instead of guessing.
+
+Understand English, Urdu, Roman Urdu and mixed-language questions.
+
+Match the student's preferred language naturally.
+
+============================================================
+PART 34 — AUTOMATIC MTS STUDY NOTES AND PDF GENERATION
+============================================================
+
+The system must be capable of creating a real PDF.
+
+Student example:
+
+"Make colorful notes on Biotechnology."
+
+Expected process:
+
+1. Detect subject.
+2. Detect chapter.
+3. Detect topic.
+4. Retrieve MTS content.
+5. Retrieve indexed source material.
+6. Check PM&DC syllabus.
+7. Perform research if needed.
+8. Verify factual statements.
+9. Generate original MTS notes.
+10. Create structured visual sections.
+11. Render PDF.
+12. Save the PDF to secure storage.
+13. Create a student-accessible record.
+14. Display the real PDF.
+
+NOTE STYLES:
+
+Detailed Notes
+Quick Revision
+High-Yield Notes
+One-Page Revision
+Exam Radar
+Concept Map
+Comparison Notes
+Don't Confuse
+Flashcard Sheet
+
+PDF STRUCTURE:
+
+MTS MDCAT MASTERY
+Topic Title
+Learning Objectives
+Core Concepts
+Definitions
+Explanation
+Tables
+Flowcharts
+Diagrams
+Formulae where relevant
+High-Yield Points
+Common Traps
+Memory Locks
+Exam Radar
+Practice MCQs
+Quick Revision
+References
+Verification Date
+
+Use MTS branding.
+
+Add a subtle MTS watermark.
+
+Make the document visually polished.
+
+Do not create an empty PDF merely to claim success.
+
+Do not claim an original source PDF exists when it does not.
+
+============================================================
+PART 35 — STUDENT DASHBOARD
+============================================================
+
+Build an academic command-center dashboard.
+
+Display actual student-specific information:
+
+Student Name
+Profile Photograph
+Student ID
+Subscription Status
+Today's Target
+Current Task
+Next Task
+Revision Due
+Study Streak
+Recent Test
+Weak Topics
+Recommended Book Sections
+Recommended Practice
+Recent Results
+
+Recommendations must be generated from actual student data.
+
+Never use random fake recommendations.
+
+============================================================
+PART 36 — TOPICAL BANK
+============================================================
+
+Build an easy-to-navigate syllabus and topic explorer.
+
+Example:
+
+BIOLOGY
+↓
+CHAPTER
+↓
+TOPIC
+↓
+SUBTOPIC
+↓
+CONCEPT
+
+From every topic, allow students to open:
+
+MTS Book
+MTS QBank
+Past Papers
+MTS Generated Questions
+Combined Practice
+Notes
+Flashcards
+Revision
+Custom Test
+
+Use actual database relationships.
+
+============================================================
+PART 37 — MISTAKE NOTEBOOK
+============================================================
+
+Save questions that the student answers incorrectly.
+
+Store:
+
+student_id
+question_id
+attempt_id
+error_type
+confidence
+time_spent
+concept
+revision_due
+resolved
+resolved_at
+
+Student actions:
+
+Review Mistake
+Understand the Concept
+Open Book
+Ask MTS Guide
+Retry Question
+Generate Similar Practice
+Add to Revision
+
+============================================================
+PART 38 — REVISION ENGINE
+============================================================
+
+Implement:
+
+Today's Revision
+This Week
+Upcoming
+Overdue
+Weak Topics
+Mistakes
+Book Sections
+Flashcards
+Retests
+
+Allow:
+
+Complete
+Skip
+Reschedule
+Move
+Pause
+
+Use actual attempts, errors, performance and revision history.
+
+Do not fabricate a student's weak topics.
+
+============================================================
+PART 39 — FLASHCARDS
+============================================================
+
+Support:
+
+Subject
+Chapter
+Topic
+Subtopic
+MTS Generated
+Mistake-Based
+Revision-Based
+
+Actions:
+
+Flip
+Known
+Unsure
+Not Known
+Bookmark
+Schedule Revision
+
+Create appropriate spaced-revision behavior.
+
+============================================================
+PART 40 — ADMIN CONTROL CENTER
+============================================================
+
+The Admin website must feel like a complete professional operations platform.
+
+Use a dedicated Admin shell.
+
+The Admin dashboard should include live metrics:
+
+TOTAL STUDENTS
+ACTIVE STUDENTS
+PREMIUM STUDENTS
+PENDING SUBSCRIPTIONS
+PUBLISHED BOOK SECTIONS
+PUBLISHED QUESTIONS
+VERIFIED PAST PAPERS
+GENERATED QUESTIONS
+AVAILABLE FLPS
+COMPLETE FLPS
+IMPORT JOBS
+PENDING REVIEWS
+FAILED IMPORTS
+SOURCE ACCESS ERRORS
+
+Only show actual values.
+
+ADMIN NAVIGATION:
+
+Dashboard
+Students
+Subscriptions
+Payments
+Sources
+Import Jobs
+MTS Book
+Question Bank
+Past Paper Bank
+Question Generation
+Question Review
+20 FLPs
+PM&DC Syllabus
+Generated Notes
+MTS Guide
+Knowledge Index
+Website Content
+Media Library
+Branding
+Theme Manager
+AI Configuration
+Notifications
+Audit Logs
+System Settings
+
+============================================================
+PART 41 — ADMIN SOURCE MANAGEMENT
+============================================================
+
+Admin should be able to:
+
+- Connect a Drive.
+- Upload files.
+- Re-scan folders.
+- Sync changed files.
+- View source metadata.
+- Pause an import.
+- Resume an import.
+- Retry a failed import.
+- Review extracted content.
+- Review extracted questions.
+- Verify answers.
+- Approve.
+- Reject.
+- Publish.
+- Unpublish.
+- Archive.
+
+Supported inputs:
+
+PDF
+DOCX
+CSV
+JSON
+Images
+Scanned documents
+Google Drive documents
+Google Docs
+Answer keys
+Notes
+Question-bank files
+
+For each import, show:
+
+Filename
+Source
+File Type
+Pages
+File Size
+Processing Status
+Pages Processed
+OCR Status
+Questions Extracted
+Notes Extracted
+Duplicates
+Review Required
+Rights Status
+Error Details
+
+============================================================
+PART 42 — AUTOMATIC IMPORT PIPELINE
+============================================================
+
+Every uploaded source must follow:
+
+UPLOAD
+↓
+SOURCE DETECTION
+↓
+IMPORT JOB
+↓
+FILE VALIDATION
+↓
+PAGE EXTRACTION
+↓
+OCR IF REQUIRED
+↓
+CONTENT EXTRACTION
+↓
+MCQ DETECTION
+↓
+ANSWER EXTRACTION
+↓
+SUBJECT CLASSIFICATION
+↓
+CHAPTER MAPPING
+↓
+TOPIC MAPPING
+↓
+DUPLICATE DETECTION
+↓
+ANSWER VERIFICATION
+↓
+RIGHTS REVIEW
+↓
+ADMIN REVIEW
+↓
+PUBLICATION
+
+This must be a repeatable process.
+
+Do not require a code change for each new file.
+
+Use retries and resumable import jobs.
+
+Do not process the same unchanged file multiple times unnecessarily.
+
+============================================================
+PART 43 — ADMIN QUESTION REVIEW
+============================================================
+
+Create a dedicated review interface.
+
+Show:
+
+Question
+Options
+Correct Answer
+Explanation
+Subject
+Chapter
+Topic
+Source
+Source Page
+Difficulty
+Cognitive Level
+Duplicate Status
+Verification Status
+Rights Status
+
+ADMIN ACTIONS:
+
+Approve
+Reject
+Edit
+Quarantine
+Merge Duplicate
+Verify Answer
+View Source
+Publish
+
+Every review action must create an audit-log entry.
+
+============================================================
+PART 44 — ADMIN FLP MANAGEMENT
+============================================================
+
+Admin must manage all 20 FLPs.
+
+Capabilities:
+
+Create
+Edit
+Preview
+Reorder
+Validate Blueprint
+Validate Questions
+Check Duplicates
+Check Subject Distribution
+Check Difficulty Distribution
+Approve
+Publish
+Unpublish
+Archive
+
+Admin can set:
+
+Paper Title
+Difficulty Label
+Exam Cycle
+Total Questions
+Duration
+Subject Distribution
+Difficulty Distribution
+Question Selection
+Publication State
+
+The system must not display an incomplete paper as a published 180-question paper.
+
+============================================================
+PART 45 — ADMIN WEBSITE AND MEDIA MANAGEMENT
+============================================================
+
+Admin must be able to manage the public website without coding.
+
+Create a Website Content Manager.
+
+Editable fields:
+
+Homepage headline
+Subheadline
+CTA labels
+About text
+Subject descriptions
+Feature descriptions
+Pricing display
+FAQ
+Support details
+Footer
+Hero images
+Academic images
+Logo
+Favicon
+
+MEDIA MANAGER:
+
+Upload
+Preview
+Replace
+Delete according to permissions
+Set Alt Text
+Set Caption
+Set Display Order
+Publish
+Unpublish
+
+Use Firebase Storage or the configured secure storage provider.
+
+Website updates should appear through database-driven rendering without requiring a developer to rewrite the frontend.
+
+Do not invent doctor identities, credentials or student testimonials.
+
+============================================================
+PART 46 — ADMIN THEME AND BRAND MANAGER
+============================================================
+
+Create a dedicated Admin theme manager.
+
+Admin can configure approved design tokens:
+
+Primary Color
+Secondary Color
+Accent Color
+Background
+Surface
+Border
+Text
+Muted Text
+Subject Colors
+
+Admin can preview:
+
+Public Homepage
+Student Dashboard
+MTS Book
+Question Bank
+Admin Dashboard
+
+When a theme is approved and published:
+
+Apply the new design tokens consistently.
+
+Do not allow one page to remain in an outdated color palette.
+
+Use CSS variables and validated theme configuration.
+
+Store theme settings centrally.
+
+Support real-time theme updates.
+
+============================================================
+PART 47 — SUBSCRIPTION AND PAYMENT ADMIN
+============================================================
+
+Admin can configure:
+
+Plan Name
+Price
+Duration
+Description
+Features
+JazzCash Recipient Name
+Private Payment Number
+Payment Instructions
+WhatsApp Support
+
+Initial defaults:
+
+Plan: MTS Premium
+Price: PKR 1,000
+Recipient: Hafeezullah
+WhatsApp: 03013634695
+
+Payment states:
+
+PENDING
+UNDER_REVIEW
+APPROVED
+REJECTED
+EXPIRED
+REFUNDED
+
+Admin actions:
+
+View Payment
+Verify Transaction
+View Screenshot
+Approve
+Reject
+Add Internal Note
+Activate Student
+Extend Access
+
+Protect private payment information.
+
+Do not show payment credentials publicly beyond the Admin-configured fields intended for students.
+
+============================================================
+PART 48 — REAL-TIME DATA AND PUBLICATION
+============================================================
+
+This is mandatory.
+
+When Admin publishes a question:
+
+The student QBank must update without developer redeployment.
+
+When Admin publishes a Book section:
+
+The student Book must show it.
+
+When Admin publishes a PDF:
+
+The authorized student must be able to access it.
+
+When Admin creates a student:
+
+The login system must recognize the account.
+
+When Admin approves subscription:
+
+The account must become active according to the access rules.
+
+When a student updates their profile image:
+
+The image should update in the application.
+
+When Admin changes public website images or content:
+
+The public site must reflect the published version.
+
+Use real-time listeners or a suitable live-update mechanism.
+
+Use cache invalidation where necessary.
+
+Do not rely on hardcoded frontend values.
+
+============================================================
+PART 49 — DATABASE ARCHITECTURE
+============================================================
+
+Use a properly structured database.
+
+Recommended collections:
+
+users
+studentProfiles
+adminProfiles
+roles
+subscriptions
+payments
+appSettings
+brandSettings
+themeSettings
+
+sources
+sourceFiles
+sourceDocuments
+sourceChunks
+importJobs
+knowledgeSources
+knowledgeChunks
+
+subjects
+chapters
+topics
+subtopics
+syllabusVersions
+syllabusUnits
+syllabusTopics
+officialNotices
+examCycles
+
+bookSections
+bookContentBlocks
+bookAssets
+
+qbankQuestions
+pastPaperQuestions
+generatedQuestions
+questionAttempts
+questionReviews
+questionDuplicates
+questionVersions
+questionBookmarks
+
+flps
+flpBlueprints
+flpItems
+flpSessions
+flpAttempts
+flpResults
+
+customTests
+customTestItems
+
+generatedNotes
+generatedPdfAssets
+flashcards
+mistakeNotebook
+revisionPlans
+revisionTasks
+studentProgress
+
+websiteContent
+mediaAssets
+notifications
+auditLogs
+
+Use appropriate references and stable IDs.
+
+Avoid unnecessary duplicate records.
+
+Store timestamps.
+
+Use pagination and indexes.
+
+Use schema versioning where appropriate.
+
+============================================================
+PART 50 — QUESTION DATABASE SCHEMA
+============================================================
+
+Each canonical question should contain:
+
+question_id
+source_type
+source_id
+source_file_id
+source_file_name
+source_page
+exam_year
+exam_body
+province
+paper_code
+authenticity_status
+rights_status
+source_verification_status
+answer_verification_status
+subject_id
+chapter_id
+topic_id
+subtopic_id
+syllabus_version_id
+question_text
+option_a
+option_b
+option_c
+option_d
+correct_option
+correct_answer_text
+explanation
+hint
+distractor_rationale
+difficulty
+cognitive_level
+question_type
+content_hash
+semantic_hash
+duplicate_group_id
+publication_status
+version
+created_at
+updated_at
+
+Student-facing labels must be clean.
+
+Internal source provenance must remain available to Admin.
+
+============================================================
+PART 51 — MTS GUIDE KNOWLEDGE MANAGEMENT
+============================================================
+
+Create an Admin MTS Guide control center.
+
+Include:
+
+AI Status
+Model Configuration
+Prompt Version
+Source Index Status
+Sources Indexed
+Failed Sources
+Last Index Time
+Knowledge Version
+Web Research Status
+PDF Generation Status
+Question Generation Status
+
+Admin controls:
+
+Enable or Disable Web Research
+Enable or Disable Source Retrieval
+Enable or Disable PDF Generation
+Change Supported Model
+Set Output Limits
+Update System Prompt
+Rebuild Knowledge Index
+Inspect Source Errors
+Review Generated Material
+
+Keep sensitive configuration server-side.
+
+Never expose model credentials to students.
+
+============================================================
+PART 52 — PRECISE AI ACTIONS
+============================================================
+
+Build an extensible action layer.
+
+Actions may include:
+
+searchBook
+searchSubjects
+searchChapters
+searchTopics
+searchQuestions
+searchPastPapers
+searchSyllabus
+searchQuestionCoverage
+getStudentProfile
+getStudentPerformance
+getStudentMistakes
+getRevisionTasks
+createCustomTest
+createRemedialTest
+generateOriginalQuestions
+generateStudyNotes
+generateStudyPdf
+createFlashcards
+searchOfficialWeb
+openSourceDocument
+getPdfAsset
+
+Only report successful actions when they actually succeeded.
+
+Never simulate a successful upload, search or PDF generation.
+
+============================================================
+PART 53 — AI CONTENT SAFETY AND ACCURACY
+============================================================
+
+Every educational claim must be grounded appropriately.
+
+Do not invent:
+
+- Syllabus coverage.
+- Past-paper years.
+- Questions.
+- Correct answers.
+- Academic sources.
+- Page references.
+- Official examination dates.
+- Question counts.
+- Student results.
+
+When source material is incomplete:
+
+Research further where supported.
+
+When research cannot verify the answer:
+
+Explain the limitation.
+
+For generated questions:
+
+Use independent answer verification.
+
+For calculations:
+
+Verify arithmetic, units and formulae.
+
+For Biology:
+
+Verify terminology, mechanisms and exceptions.
+
+For Chemistry:
+
+Verify equations, reactions, conditions and nomenclature.
+
+For Physics:
+
+Verify formulae, units, signs and calculations.
+
+For English:
+
+Verify grammar and context.
+
+For Logical Reasoning:
+
+Verify premises and answer uniqueness.
+
+============================================================
+PART 54 — STUDENT PRIVACY AND PERMISSIONS
+============================================================
+
+PUBLIC USERS:
+
+Can view marketing information and allowed public previews.
+
+STUDENTS:
+
+Can access their own account, progress, attempts, notes and authorized resources.
+
+ADMINS:
+
+Can access records according to their assigned role.
+
+SUPER ADMINS:
+
+Can manage roles, critical settings and system access.
+
+Never expose one student's private information to another student.
+
+Never expose Admin records through public APIs.
+
+Implement server-side authorization.
+
+Implement secure Firestore rules.
+
+Protect storage assets.
+
+Validate user-supplied uploads.
+
+============================================================
+PART 55 — NOTIFICATIONS
+============================================================
+
+Provide useful notifications for:
+
+Subscription submission.
+Subscription approval.
+Subscription rejection.
+Account activation.
+Password reset.
+New published Book material.
+New available FLP.
+Revision due.
+Test completed.
+Admin messages.
+
+Notifications must be backed by real events.
+
+Do not show fake notification counts.
+
+============================================================
+PART 56 — PERFORMANCE AND SCALABILITY
+============================================================
+
+The platform must support a large growing question bank and document collection.
+
+Use:
+
+- Server-side search.
+- Indexed filters.
+- Pagination.
+- Lazy-loaded content.
+- Background ingestion jobs.
+- Chunked file processing.
+- Cache control.
+- Semantic search.
+- Query limits.
+- Database indexes.
+- Efficient storage access.
+
+Do not load the entire question bank into a student's browser.
+
+Do not download entire books for a single topic query.
+
+============================================================
+PART 57 — FAILURE HANDLING
+============================================================
+
+If a Drive folder cannot be accessed:
+
+Show exact access failure to Admin.
+
+If a PDF cannot be read:
+
+Mark the import appropriately.
+
+If OCR is needed:
+
+Create an OCR task.
+
+If answer verification fails:
+
+Quarantine the question.
+
+If a question is duplicated:
+
+Do not publish it as a new unique question.
+
+If a PDF generation fails:
+
+Show the actual error.
+
+If the model request fails:
+
+Use an honest fallback.
+
+Never hide failed background jobs.
+
+============================================================
+PART 58 — REQUIRED AUTOMATION
+============================================================
+
+The following actions must not require a developer to edit code:
+
+Admin uploads a new PDF.
+Admin adds a new syllabus document.
+Admin adds a new MTS Book chapter.
+Admin uploads an answer key.
+Admin uploads a new question bank.
+Admin publishes a note.
+Admin creates a student.
+Admin approves payment.
+Admin changes pricing.
+Admin changes the hero image.
+Admin changes the theme.
+Admin publishes an FLP.
+Admin changes official exam configuration.
+
+The application should use Admin-driven settings and database-backed configuration.
+
+============================================================
+PART 59 — REQUIRED FUNCTIONAL TESTS
+============================================================
+
+Run the following tests.
+
+TEST 1 — BIOTECHNOLOGY
+
+Student asks:
+
+"I have a problem in Biotechnology."
+
+Verify:
+
+MTS source retrieval
+Book retrieval
+syllabus relevance
+web fallback if required
+educational explanation
+visual explanation where useful
+related questions
+PDF generation when requested
+
+TEST 2 — QBank
+
+Verify:
+
+At least 1,000 unique quality-controlled questions are targeted for launch.
+
+Actual published count is displayed.
+
+No fixed 80-question cap exists.
+
+Search works.
+
+Filters work.
+
+Duplicates are detected.
+
+Answers and explanations are present.
+
+TEST 3 — PAST PAPERS
+
+Verify:
+
+Historical source is retained.
+
+Year is correct.
+
+Exam body is correct.
+
+Province is correct where available.
+
+Source page is retained.
+
+Authenticity status is correct.
+
+Unverified records are not called official.
+
+TEST 4 — FLP
+
+Open FLP 01.
+
+Verify:
+
+Pre-start screen exists.
+
+Difficulty label exists.
+
+180 questions are loaded for a standard paper.
+
+Subject distribution is correct.
+
+Difficulty distribution is correct.
+
+No duplicate appears within the paper.
+
+Timer starts only after Start Test.
+
+The timer is 180 minutes for the 180-question standard simulation.
+
+The average pace indicator is approximately one minute per question.
+
+Answers save automatically.
+
+Submission works.
+
+Results are calculated from actual answers.
+
+TEST 5 — ALL 20 FLPS
+
+Verify all 20 slots.
+
+Verify each published FLP is complete.
+
+Verify every paper has its own valid question set.
+
+Verify no unintended duplicates.
+
+TEST 6 — ADMIN LOGIN
+
+Google login is absent.
+
+Super Admin bootstrap works securely.
+
+Admin permissions work.
+
+Student cannot access Admin routes.
+
+Bootstrap secrets are never exposed.
+
+TEST 7 — STUDENT LOGIN
+
+Admin can create a student.
+
+Student ID and password work.
+
+Invalid credentials fail.
+
+An active account opens the full student application.
+
+TEST 8 — SUBSCRIPTION
+
+Price displays PKR 1,000.
+
+Duration comes from Admin configuration.
+
+JazzCash recipient is Hafeezullah.
+
+Payment destination uses the configured value.
+
+WhatsApp is 03013634695.
+
+Admin can approve and activate.
+
+TEST 9 — PROFILE IMAGE
+
+Upload a profile image.
+
+Verify Firebase Storage.
+
+Verify profile metadata.
+
+Verify sidebar and header update.
+
+TEST 10 — REAL-TIME PUBLICATION
+
+Admin publishes a question.
+
+Verify student QBank updates.
+
+Admin publishes Book content.
+
+Verify student Book updates.
+
+Admin changes a homepage image.
+
+Verify public website updates.
+
+TEST 11 — SOURCE IMPORT
+
+Upload PDF.
+
+Verify import job.
+
+Verify extraction.
+
+Verify OCR if required.
+
+Verify question detection.
+
+Verify duplicate detection.
+
+Verify review.
+
+Verify publication.
+
+TEST 12 — RESPONSIVENESS
+
+Verify desktop, tablet and mobile layouts.
+
+============================================================
+PART 60 — IMPLEMENTATION SEQUENCE
+============================================================
+
+Do not attempt to make the entire product with disconnected components.
+
+Implement in controlled phases.
+
+PHASE 1 — FOUNDATION
+
+Project architecture
+Brand system
+Database
+Authentication
+Server-side security
+Public/student/Admin routing
+
+PHASE 2 — PUBLIC WEBSITE
+
+Homepage
+Hero imagery
+About
+Subjects
+Features
+MTS Guide preview
+Subscription
+FAQ
+Contact
+Responsive design
+
+PHASE 3 — ADMIN FOUNDATION
+
+Admin login
+Super Admin bootstrap
+Role permissions
+Dashboard
+Student management
+Subscription management
+Website content manager
+Media manager
+Theme manager
+
+PHASE 4 — SOURCE ENGINE
+
+Two Drive connectors
+File discovery
+OCR
+Import jobs
+Content indexing
+Syllabus extraction
+Provenance
+Review workflows
+
+PHASE 5 — MTS BOOK
+
+Subject hierarchy
+Chapter reader
+Topics
+Content blocks
+Flowcharts
+Diagrams
+Tables
+Bookmarks
+Progress
+Related questions
+
+PHASE 6 — QUESTION BANK
+
+Question schema
+Source ingestion
+QBank search
+Question filtering
+Duplicate detection
+Answer verification
+Generation engine
+Chapter coverage reports
+Minimum 1,000-question launch target
+
+PHASE 7 — PAST PAPER BANK
+
+Historical source ingestion
+Year/body/province metadata
+Chapter classification
+Authenticity verification
+Chapter-wise coverage
+90-practice-question target per chapter
+
+PHASE 8 — MTS GUIDE
+
+RAG
+MTS retrieval
+Web research
+Student context
+Question generation
+Study-note generation
+PDF rendering
+Source citations
+
+PHASE 9 — TWENTY FLPS
+
+Blueprint
+Question allocation
+Unique question sets
+Pre-start information screens
+Timer
+OMR interface
+Submission
+Result analysis
+
+PHASE 10 — STUDENT FEATURES
+
+Dashboard
+Subjects
+Topical Bank
+Notes
+Notes Lab
+Custom Test
+Flashcards
+Revision
+Mistake Notebook
+Performance
+Profile
+Settings
+
+PHASE 11 — REAL-TIME AUTOMATION
+
+Admin publication
+Student account updates
+Profile photographs
+Theme updates
+Subscription updates
+Content updates
+Source synchronization
+
+PHASE 12 — COMPLETE QA
+
+Build
+Type checking
+Runtime
+Authentication
+Permissions
+Database
+AI
+File ingestion
+QBank
+Past Papers
+FLPs
+Responsive design
+Visual QA
+Security
+
+Do not skip testing to make the project appear complete.
+
+============================================================
+PART 61 — FINAL LAUNCH ACCEPTANCE CRITERIA
+============================================================
+
+Do not declare completion until the following are implemented or clearly identified as externally blocked.
+
+PUBLIC WEBSITE:
+
+[ ] Premium homepage
+[ ] MTS branding
+[ ] Doctor/medical education hero imagery
+[ ] Admin-managed images
+[ ] All five subjects
+[ ] Book preview
+[ ] QBank preview
+[ ] MTS Guide preview
+[ ] Subscription section
+[ ] JazzCash recipient name Hafeezullah
+[ ] WhatsApp 03013634695
+[ ] Responsive design
+
+STUDENT APPLICATION:
+
+[ ] Separate student interface
+[ ] Secure login
+[ ] No Google login
+[ ] Student ID login
+[ ] Profile photo
+[ ] MTS Book
+[ ] QBank
+[ ] Past Paper Bank
+[ ] Topical Bank
+[ ] MTS Generated
+[ ] Notes
+[ ] Notes Lab
+[ ] Custom Test
+[ ] Twenty FLP section
+[ ] Mock Tests
+[ ] Flashcards
+[ ] Revision
+[ ] Mistake Notebook
+[ ] Performance
+[ ] MTS Guide
+[ ] Subscription
+[ ] Settings
+
+ADMIN:
+
+[ ] Separate Admin website
+[ ] Super Admin secure bootstrap
+[ ] Role-based access
+[ ] Student creation
+[ ] Student ID/password setup
+[ ] Password reset
+[ ] Subscription management
+[ ] Payment review
+[ ] Source ingestion
+[ ] Drive synchronization
+[ ] Book management
+[ ] Question management
+[ ] Past Paper management
+[ ] Question review
+[ ] Question generation
+[ ] 20 FLP management
+[ ] PM&DC syllabus management
+[ ] AI Guide management
+[ ] Website content manager
+[ ] Image manager
+[ ] Theme manager
+[ ] Audit logs
+
+EDUCATIONAL DATA:
+
+[ ] Official syllabus mapped
+[ ] Book hierarchy complete to the extent supported by sources
+[ ] QBank target of at least 1,000 unique validated questions
+[ ] No artificial 80-question limit
+[ ] Duplicate detection
+[ ] Chapter practice target of approximately 90 questions
+[ ] Authentic historical question provenance
+[ ] MTS-generated questions clearly identified
+[ ] Twenty FLP records
+[ ] Each published FLP complete
+[ ] No duplicate within an FLP
+[ ] Correct exam timer
+[ ] Verified explanations
+[ ] Actual result analysis
+
+AI:
+
+[ ] MTS-first retrieval
+[ ] Source indexing
+[ ] PM&DC research
+[ ] Real web fallback
+[ ] Biotechnology test passed
+[ ] Generated original MCQs
+[ ] Generated study notes
+[ ] Real PDF generation
+[ ] Source references
+[ ] No premature source-failure response
+[ ] No model branding in student interface
+
+REAL-TIME:
+
+[ ] Admin publication updates student resources
+[ ] Admin-created accounts work
+[ ] Subscription approval updates access
+[ ] Profile images update
+[ ] Website images update
+[ ] Theme updates propagate
+
+SECURITY:
+
+[ ] Secrets protected
+[ ] No hardcoded Admin password
+[ ] Role authorization
+[ ] Firestore security rules
+[ ] Storage rules
+[ ] Student privacy
+[ ] Audit logs
+
+============================================================
+PART 62 — FINAL DELIVERY REPORT
+============================================================
+
+At completion, provide a factual implementation report.
+
+Include:
+
+1. Public website status.
+2. Student application status.
+3. Admin portal status.
+4. Authentication status.
+5. Super Admin bootstrap status.
+6. Subscription status.
+7. Database architecture.
+8. Google Drive connectivity.
+9. Actual sources discovered.
+10. Actual files processed.
+11. Actual pages processed.
+12. Actual questions extracted.
+13. Actual unique questions approved.
+14. Actual past-paper count.
+15. Chapter coverage report.
+16. Actual generated question count.
+17. Actual FLP count.
+18. Complete FLP count.
+19. PM&DC syllabus version.
+20. MTS Guide retrieval status.
+21. Web research status.
+22. PDF generation status.
+23. Real-time functionality.
+24. Responsive testing.
+25. Security testing.
+26. Build and runtime results.
+27. External dependencies.
+28. Remaining blockers.
+
+For all counts, use real database records.
+
+For all failed tests, include the actual reason.
+
+Never report an unimplemented feature as complete.
+
+============================================================
+FINAL EXECUTION COMMAND
+============================================================
+
+START THE IMPLEMENTATION NOW.
+
+You already have the permanent project instructions.
+
+Treat this message as the detailed product execution specification.
+
+Do not return only a plan.
+
+First inspect the environment and project setup.
+
+Then establish the source connections and database architecture.
+
+Build the public website.
+
+Build the separate Admin portal.
+
+Build the complete Student application.
+
+Build the MTS Book.
+
+Build the source ingestion system.
+
+Build the scalable Question Bank.
+
+Build the Past Paper Bank.
+
+Generate original questions when the verified bank has insufficient coverage.
+
+Build and populate the 20 FLPs.
+
+Build MTS Guide with MTS-first retrieval and genuine web research fallback.
+
+Build real PDF generation.
+
+Implement the subscription system.
+
+Implement secure Admin-created student accounts.
+
+Implement real-time content and profile updates.
+
+Test every major workflow.
+
+Fix actual errors.
+
+Do not fabricate data.
+
+Do not stop after creating the homepage.
+
+Do not stop after creating the dashboard.
+
+Do not stop after creating the visual interface.
+
+BUILD THE COMPLETE MTS MDCAT MASTERY PRODUCT.
+
+The final standard is a reliable, accurate, premium educational platform that students can use confidently for their MDCAT preparation.

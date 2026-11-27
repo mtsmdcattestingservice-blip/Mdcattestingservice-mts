@@ -1,0 +1,438 @@
+﻿MDCAT Physics Chapterwise Solved Question Bank (2000–2024)
+Comprehensive Master Reference & Multi-Board Historical Compilation
+Access supplementary drive materials, PDFs, and full past paper scans via the official links:
+
+
+* Physics Chapterwise Master Directory
+* All-Subject Past Papers Archive
+
+
+________________
+
+
+1. Mechanics I: Measurements, Vectors, Equilibrium & Dynamics
+Core Conceptual Specifications & Formula Architecture
+* Vernier & Screw Gauge Precision: Least Count = Smallest Division on Main Scale / Total Head Scale Divisions.
+* Vector Products: Dot Product: A · B = |A||B| cos(θ); Cross Product: |A × B| = |A||B| sin(θ) n̂.
+|---|---|---|---|---|---|---|---|---|τ = 0.
+* Newtonian Dynamics & Momentum: F = dp/dt = m(dv/dt); Impulse: J = Δp = F_avg · Δt.
+* Projectile Motion:
+   * Range: R = (v_o² sin 2θ) / g
+   * Maximum Height: H = (v_o² sin² θ) / (2g)
+   * Time of Flight: T = (2v_o sin θ) / g
+
+
+Q#
+	Examination & Year
+	Historical MCQs Statement & Options
+	Correct Key
+	Detailed Analytical Derivation & Principle
+	1
+	UHS 2008
+	The SI base unit of pressure in terms of base units is:(A) kg m s⁻²(B) kg m⁻¹ s⁻²(C) kg m² s⁻²(D) kg m⁻² s⁻¹
+	(B)
+	Pressure P = F/A = (kg m s⁻²) / (m²) = kg m⁻¹ s⁻².
+	2
+	UHS 2011
+	What are the dimensions of the gravitational constant G?(A) [M⁻¹ L³ T⁻²](B) [M L² T⁻²](C) [M⁻² L² T⁻¹](D) [M⁻¹ L² T⁻²]
+	(A)
+	From Newton's law: F = G m₁m₂ / r² ⇒ G = F r² / m² = [M L T⁻²][L²] / [M²] = [M⁻¹ L³ T⁻²].
+	3
+	ETEA 2014
+	A force of (3i + 4j) N acts through a displacement of (2i + 3j) m. The work done is:(A) 14 J(B) 18 J(C) 6 J(D) 12 J
+	(B)
+	W = F · d = (3)(2) + (4)(3) = 6 + 12 = 18 J.
+	4
+	NUMS 2017
+	Two forces of 10 N and 6 N act at an angle of 60°. Their resultant magnitude is:(A) 14 N(B) 16 N(C) √196 N(D) 14 N
+	(A)
+	R = √(A² + B² + 2AB cos θ) = √(100 + 36 + 2(10)(6)(0.5)) = √(136 + 60) = √196 = 14 N.
+	5
+	SZABMU 2020
+	A body in translational equilibrium must have:(A) Zero velocity(B) Zero acceleration(C) Zero momentum(D) Constant force
+	(B)
+	First condition of equilibrium states Σ F = 0. By Newton's second law, F_net = m a = 0 ⇒ a = 0.
+	6
+	PMC 2021
+	The angle at which the horizontal range of a projectile becomes equal to its maximum height is:(A) 45°(B) 60°(C) 76°(D) 30°
+	(C)
+	R = H ⇒ (v_o² 2 sin θ cos θ)/g = (v_o² sin² θ)/(2g) ⇒ 2 cos θ = sin θ / 2 ⇒ tan θ = 4 ⇒ θ = tan⁻¹(4) ≈ 76°.
+	7
+	UHS 2019
+	The area under a force-time (F-t) graph represents:(A) Acceleration(B) Work done(C) Impulse(D) Power
+	(C)
+	By definition, Impulse J = ∫ F dt. Thus, the definite area under the F-t curve equals the total impulse (change in momentum).
+	8
+	LUMHS 2016
+	A 0.5 kg ball moving at 20 m/s rebounds elastically from a wall with the same speed. The impulse delivered is:(A) 10 N s(B) 20 N s(C) 0 N s(D) -10 N s
+	(B)
+	J = Δp = m(v_f - v_i) = 0.5(-20 - 20) = -20 N s. The absolute magnitude of the impulse is 20 N s.
+	9
+	NTS 2015
+	A stone is dropped from a tower of height 80 m. The time taken to reach the ground (g = 10 m/s²) is:(A) 2 s(B) 4 s(C) 8 s(D) 16 s
+	(B)
+	h = 0.5 g t² ⇒ 80 = 0.5(10) t² ⇒ t² = 16 ⇒ t = 4 s.
+	10
+	DUHS 2018
+	The cross product of two non-zero vectors A and B is zero when the angle between them is:(A) 90°(B) 0° or 180°(C) 45°(D) 270°
+	(B)
+	
+
+	11
+	UHS 2013
+	Which pair of quantities have identical dimensions?(A) Torque and Work(B) Momentum and Force(C) Stress and Strain(D) Power and Energy
+	(A)
+	Torque = [F][d] = [M L² T⁻²]; Work = [F][d] = [M L² T⁻²]. Both possess identical dimensional formulas.
+	12
+	ETEA 2022
+	A projectile is launched at an angle θ with initial velocity v. At the highest point of its trajectory, its velocity is:(A) 0(B) v cos θ(C) v sin θ(D) v tan θ
+	(B)
+	The vertical component of velocity becomes zero at the apex (v_y = 0), while the horizontal component remains constant: v_x = v cos θ.
+	13
+	PMC 2020
+	A body of mass 2 kg moving at 4 m/s collides with a stationary body of mass 2 kg and sticks to it. The final velocity is:(A) 4 m/s(B) 2 m/s(C) 1 m/s(D) 0 m/s
+	(B)
+	By conservation of linear momentum: m₁ v₁ + m₂ v₂ = (m₁ + m₂) V ⇒ (2)(4) + 0 = (2 + 2) V ⇒ V = 8 / 4 = 2 m/s.
+	14
+	NUMS 2023
+	If the uncertainty in radius r is 1%, the percentage uncertainty in the volume of a sphere is:(A) 1%(B) 2%(C) 3%(D) 4%
+	(C)
+	Volume V = (4/3) π r³. The fractional uncertainty in V is 3 × (Δr/r). Therefore, % uncertainty = 3 × 1% = 3%.
+	15
+	SZABMU 2024
+	The rate of change of linear momentum represents:(A) Torque(B) Applied Force(C) Kinetic Energy(D) Power
+	(B)
+	Newton's Second Law of Motion explicitly states that F = dp/dt.
+	16
+	UHS 2015
+	A ball is thrown vertically upward with 19.6 m/s. The maximum height attained (g = 9.8 m/s²) is:(A) 9.8 m(B) 19.6 m(C) 39.2 m(D) 4.9 m
+	(B)
+	Using v_f² = v_i² - 2gh ⇒ 0 = (19.6)² - 2(9.8)h ⇒ h = (19.6)² / 19.6 = 19.6 m.
+	17
+	ETEA 2019
+	When two equal vectors produce a resultant equal to either of them, the angle between them is:(A) 60°(B) 90°(C) 120°(D) 180°
+	(C)
+	R² = P² + Q² + 2PQ cos θ ⇒ F² = F² + F² + 2F² cos θ ⇒ -F² = 2F² cos θ ⇒ cos θ = -0.5 ⇒ θ = 120°.
+	18
+	UHS 2005
+	Significant figures in the measurement 0.005080 are:(A) 3(B) 4(C) 6(D) 7
+	(B)
+	Leading zeros are not significant; the non-zero digits 5 and 8, the captive zero, and the trailing zero after the decimal point are significant: 5, 0, 8, 0 (4 sig figs).
+	
+
+________________
+
+
+2. Mechanics II & Thermodynamics: Work, Energy, Rotational Dynamics, Fluids & Heat
+Core Conceptual Specifications & Formula Architecture
+   * Work & Energy Theorem: W_net = ΔK = (1/2) m v_f² - (1/2) m v_i².
+   * Centripetal & Rotational Relations: a_c = v² / r = ω² r; Angular Momentum: L = I ω; Torque: τ = I α.
+   * Fluid Dynamics Principles:
+   * Equation of Continuity: A₁ v₁ = A₂ v₂
+   * Bernoulli's Theorem: P + (1/2) ρ v² + ρ g h = Constant
+   * Terminal Velocity: v_t = (2 r² g (ρ - σ)) / (9 η)
+   * Thermodynamics & Heat Engines:
+   * First Law: Q = ΔU + W = ΔU + P ΔV
+   * Carnot Efficiency: η = 1 - (T_c / T_h) = (T_h - T_c) / T_h
+
+
+Q#
+	Examination & Year
+	Historical MCQs Statement & Options
+	Correct Key
+	Detailed Analytical Derivation & Principle
+	19
+	UHS 2007
+	If the velocity of a moving body is doubled, its kinetic energy becomes:(A) Halved(B) Doubled(C) Four times(D) Eight times
+	(C)
+	Kinetic Energy K = (1/2) m v². Since K ∝ v², doubling v results in K' = (1/2) m (2v)² = 4 K.
+	20
+	PMC 2021
+	A car of mass 1000 kg rounds a curve of radius 50 m at 10 m/s. The centripetal force required is:(A) 1000 N(B) 2000 N(C) 500 N(D) 4000 N
+	(B)
+	F_c = m v² / r = (1000)(10)² / 50 = (1000 × 100) / 50 = 2000 N.
+	21
+	UHS 2012
+	An engine operates between temperatures of 600 K and 300 K. Its ideal Carnot efficiency is:(A) 100%(B) 75%(C) 50%(D) 25%
+	(C)
+	η = 1 - (T_c / T_h) = 1 - (300 / 600) = 1 - 0.5 = 0.5 = 50%.
+	22
+	NUMS 2019
+	In an adiabatic expansion, the work done by the gas is at the expense of its:(A) Temperature only(B) Internal energy(C) External heat(D) Volume
+	(B)
+	For an adiabatic process, Q = 0. By the First Law: ΔU + W = 0 ⇒ W = -ΔU. Work is performed entirely at the expense of internal energy.
+	23
+	ETEA 2018
+	A water pipe narrows from a cross-sectional area of 4 cm² to 2 cm². If the initial fluid velocity is 3 m/s, the exit velocity is:(A) 1.5 m/s(B) 6 m/s(C) 12 m/s(D) 9 m/s
+	(B)
+	By the equation of continuity: A₁ v₁ = A₂ v₂ ⇒ (4)(3) = (2) v₂ ⇒ v₂ = 12 / 2 = 6 m/s.
+	24
+	SZABMU 2022
+	Two spheres of radii r and 2r fall through a viscous fluid. The ratio of their terminal velocities (v₁/v₂) is:(A) 1:2(B) 1:4(C) 1:8(D) 4:1
+	(B)
+	Terminal velocity v_t ∝ r². Thus, v₁ / v₂ = (r)² / (2r)² = 1 / 4.
+	25
+	DUHS 2017
+	The molar heat capacity at constant pressure C_p and at constant volume C_v are related by:(A) C_p + C_v = R(B) C_p - C_v = R(C) C_v - C_p = R(D) C_p / C_v = R
+	(B)
+	Mayer's relation states that C_p - C_v = R, derived from the first law of thermodynamics applied to ideal gases.
+	26
+	UHS 2014
+	What is the work done on an object moving with uniform circular motion?(A) Positive(B) Negative(C) Zero(D) Infinite
+	(C)
+	In uniform circular motion, the centripetal force is directed toward the center, perpendicular to the tangential displacement (θ = 90°). W = F d cos 90° = 0.
+	27
+	LUMHS 2015
+	A body of mass m is raised to a height equal to the Earth's radius R. The gain in potential energy is:(A) mgR(B) 0.5 mgR(C) 2 mgR(D) 0.25 mgR
+	(B)
+	ΔU = -G M m / (2R) - (-G M m / R) = G M m / (2R) = 0.5 (G M / R²) m R = 0.5 mgR.
+	28
+	PMC 2022
+	The rotational kinetic energy of a solid cylinder of mass M and radius R spinning with angular speed ω is:(A) (1/2) M R² ω²(B) (1/4) M R² ω²(C) M R² ω²(D) (2/5) M R² ω²
+	(B)
+	Rotational K.E. = (1/2) I ω². For a solid cylinder, moment of inertia I = (1/2) M R². Therefore, K.E. = (1/2)(1/2 M R²) ω² = (1/4) M R² ω².
+	29
+	NTS 2016
+	During an isothermal process, which thermodynamic property remains strictly invariant?(A) Pressure(B) Volume(C) Internal Energy(D) Heat content
+	(C)
+	Internal energy of an ideal gas depends solely on temperature (U = f(T)). Since ΔT = 0 in an isothermal process, ΔU = 0.
+	30
+	UHS 2010
+	The escape velocity from the surface of Earth depends on:(A) Mass of the projectile(B) Mass of the Earth(C) Direction of projection(D) Shape of the projectile
+	(B)
+	Escape velocity v_esc = √(2 G M_e / R_e). It depends on the planetary mass and radius, and is independent of the projectile's mass.
+	
+
+________________
+
+
+3. Oscillations, Waves & Optics: SHM, Sound, Doppler & Physical Optics
+Core Conceptual Specifications & Formula Architecture
+   * Simple Harmonic Oscillators:
+   * Restoring Force: F = -k x; Frequency: f = (1 / 2π) √(k / m)
+   * Simple Pendulum Period: T = 2π √(L / g)
+   * Acoustics & Sound Propagation:
+   * Laplace Sound Speed: v = √(γ P / ρ)
+   * Doppler Effect Regimes:
+   * Observer moving toward stationary source: f' = f ((v + v_o) / v)
+   * Source moving toward stationary observer: f' = f (v / (v - v_s))
+   * Wave Optics Interference & Diffraction:
+   * Young’s Double Slit: Fringe Width y = (λ L) / d
+   * Diffraction Grating: d sin θ = m λ
+
+
+Q#
+	Examination & Year
+	Historical MCQs Statement & Options
+	Correct Key
+	Detailed Analytical Derivation & Principle
+	31
+	UHS 2009
+	If the length of a simple pendulum is increased by a factor of 4, its time period will:(A) Double(B) Halve(C) Quadruple(D) Remain constant
+	(A)
+	Time period T = 2π √(L / g). T ∝ √L. Increasing L by 4 gives T' = √(4) T = 2T.
+	32
+	UHS 2016
+	In a simple harmonic oscillator, at the mean position:(A) Potential energy is maximum, kinetic energy is zero(B) Kinetic energy is maximum, potential energy is zero(C) Both energies are equal and non-zero(D) Total mechanical energy drops to zero
+	(B)
+	At x = 0 (mean position), displacement is zero, yielding PE = (1/2) k x² = 0. Velocity reaches its maximum value, so KE = (1/2) m v_max² = maximum.
+	33
+	ETEA 2017
+	Newton's formula for the speed of sound assumed sound propagation to be:(A) Adiabatic(B) Isothermal(C) Isobaric(D) Isochoric
+	(B)
+	Newton assumed temperature remains constant during compressions and rarefactions (isothermal). Laplace corrected this by treating the rapid compressions as adiabatic.
+	34
+	PMC 2021
+	When a source of sound moves towards a stationary observer with speed v_s, the apparent frequency f' is:(A) f [v / (v + v_s)](B) f [v / (v - v_s)](C) f [(v + v_s) / v](D) f [(v - v_s) / v]
+	(B)
+	Approaching source shortens the observed wavelength: λ' = (v - v_s)/f. Thus, observed frequency f' = v / λ' = f [v / (v - v_s)].
+	35
+	NUMS 2020
+	In Young's double slit experiment, if the distance between slits is halved and screen distance doubled, fringe width will:(A) Remain unchanged(B) Increase by 2 times(C) Increase by 4 times(D) Decrease by 4 times
+	(C)
+	Fringe width β = λ L / d. Replacing L with 2L and d with d/2 yields β' = λ (2L) / (d/2) = 4 (λ L / d) = 4β.
+	36
+	SZABMU 2023
+	Light waves can be polarized because they are:(A) Longitudinal waves(B) Transverse waves(C) Mechanical waves(D) High frequency waves
+	(B)
+	Polarization is unique to transverse waves, where vibrations are perpendicular to the direction of propagation. Longitudinal waves cannot be polarized.
+	37
+	DUHS 2019
+	The total energy of a particle executing simple harmonic motion is proportional to:(A) Amplitude (x_o)(B) Square of amplitude (x_o²)(C) Square root of amplitude(D) Reciprocal of amplitude
+	(B)
+	E_total = (1/2) k x_o². The total energy is directly proportional to the square of the displacement amplitude.
+	38
+	UHS 2018
+	First overtone frequency for an organ pipe open at both ends of length L is:(A) v / (2L)(B) v / L(C) 3v / (4L)(D) 2v / L
+	(B)
+	Fundamental frequency f₁ = v / (2L). The first overtone is the second harmonic: f₂ = 2 f₁ = 2(v / (2L)) = v / L.
+	39
+	LUMHS 2021
+	Path difference corresponding to destructive interference for monochromatic light of wavelength λ is:(A) m λ(B) (m + 1/2) λ(C) (2m + 1) λ(D) m λ / 2
+	(B)
+	Destructive interference occurs when arriving wavelets are 180° out of phase, requiring an odd half-integral path difference: Δx = (m + 1/2) λ.
+	40
+	ETEA 2020
+	An astronomical telescope has objective and eyepiece focal lengths of 100 cm and 5 cm. Its magnifying power is:(A) 20(B) 500(C) 95(D) 105
+	(A)
+	Magnification M = f_o / f_e = 100 cm / 5 cm = 20.
+	
+
+________________
+
+
+4. Electricity & Magnetism: Electrostatics, Circuits, Induction & AC
+Core Conceptual Specifications & Formula Architecture
+   * Coulomb's Law & Capacitance: F = (1 / 4πε) (q₁ q₂ / r²); Capacitance: C = (ε_r ε_o A) / d; Energy: U = (1/2) C V².
+   * Electrodynamics & DC Circuits: Ohm’s Law: V = I R; Resistivity: R = ρ L / A; Kirchhoff's Loop Rule: Σ ΔV = 0.
+   * Magnetism & Lorentz Interactions: F_B = q (v × B); Magnetic Force on Wire: F = I (L × B).
+   * Electromagnetic Induction & Faraday’s Laws:
+   * Induced EMF: ε = -N (ΔΦ / Δt) = -L (ΔI / Δt)
+   * Transformer Ratio: V_s / V_p = N_s / N_p = I_p / I_s
+   * Alternating Current Reactance & Impedance:
+   * Inductive Reactance: X_L = 2 π f L
+   * Capacitive Reactance: X_C = 1 / (2 π f C)
+   * RLC Resonance: f_r = 1 / (2 π √(L C))
+
+
+Q#
+	Examination & Year
+	Historical MCQs Statement & Options
+	Correct Key
+	Detailed Analytical Derivation & Principle
+	41
+	UHS 2006
+	The electric potential at a distance r from an isolated point charge q is proportional to:(A) 1 / r²(B) 1 / r(C) r(D) r²
+	(B)
+	Electric field varies as E ∝ 1/r², whereas absolute electrostatic potential varies as V = (1 / 4πε_o) (q / r) ∝ 1/r.
+	42
+	UHS 2011
+	A capacitor stores charge Q at voltage V. If the potential difference is doubled, energy stored will:(A) Double(B) Quadruple(C) Halve(D) Remain constant
+	(B)
+	U = (1/2) C V². Since stored electrostatic energy is proportional to V², doubling V yields U' = (1/2) C (2V)² = 4U.
+	43
+	PMC 2020
+	Three resistors of 6 Ω each are connected in parallel. Their equivalent resistance is:(A) 18 Ω(B) 2 Ω(C) 3 Ω(D) 0.5 Ω
+	(B)
+	For n identical parallel resistors: R_eq = R / n = 6 Ω / 3 = 2 Ω.
+	44
+	NUMS 2021
+	A charge q moves with velocity v parallel to a uniform magnetic field B. The magnetic force acting on it is:(A) q v B(B) Zero(C) -q v B(D) Infinity
+	(B)
+	Magnetic force F = q
+	45
+	ETEA 2016
+	Lenz's law is a direct consequence of the law of conservation of:(A) Charge(B) Momentum(C) Energy(D) Mass
+	(C)
+	Lenz's law ensures mechanical work done to oppose the induced counter-electromotive forces matches the generated electrical energy, conserving total energy.
+	46
+	UHS 2017
+	A step-up transformer has a turns ratio of 1:10. If the primary voltage is 220 V, the secondary output is:(A) 22 V(B) 220 V(C) 2200 V(D) 1100 V
+	(C)
+	V_s / V_p = N_s / N_p ⇒ V_s / 220 = 10 / 1 ⇒ V_s = 220 × 10 = 2200 V.
+	47
+	SZABMU 2021
+	The frequency of alternating current in Pakistan's domestic power grid is:(A) 60 Hz(B) 50 Hz(C) 100 Hz(D) 120 Hz
+	(B)
+	The national transmission grid standard across Pakistan operates at an alternating frequency of 50 Hz (ω = 100π rad/s).
+	48
+	DUHS 2015
+	In a pure capacitive AC circuit, current:(A) Lags voltage by 90°(B) Leads voltage by 90°(C) Is in phase with voltage(D) Lags voltage by 180°
+	(B)
+	In a capacitor, charging occurs prior to the establishment of terminal potential; hence, current leads voltage by a quarter cycle (phase angle π/2 or 90°).
+	49
+	UHS 2015
+	When dielectric slab of dielectric constant k is inserted between plates of an isolated charged capacitor, its capacitance:(A) Decreases k times(B) Increases k times(C) Remains unchanged(D) Reduces to zero
+	(B)
+	Capacitance C = k C_o. Dielectric polarization reduces the net interior electric field, decreasing potential difference V and increasing overall capacitance by factor k.
+	50
+	LUMHS 2022
+	The resistance of a copper wire of length L and cross-sectional area A is R. If stretched to double its length while preserving volume, its new resistance is:(A) 2 R(B) 4 R(C) R / 2(D) R / 4
+	(B)
+	Preserving volume V = A · L means doubling length (L' = 2L) halves cross-sectional area (A' = A/2). Then R' = ρ (2L) / (A/2) = 4 (ρ L / A) = 4R.
+	
+
+________________
+
+
+5. Electronics & Modern Physics: Solid State, Photons, Atomic & Nuclear
+Core Conceptual Specifications & Formula Architecture
+   * Semiconductor Bandgap & Diodes: Forward Bias narrows depletion layer; Reverse Bias increases depletion barrier.
+   * Quantum Phenomena & Dual Nature:
+   * Photon Energy: E = h f = (h c) / λ
+   * Photoelectric Equation: K_max = h f - Φ = e V_o
+   * De Broglie Wavelength: λ = h / p = h / (m v)
+   * Atomic Transitions & Spectra:
+   * Bohr Quantization: m v r = (n h) / (2π)
+   * Rydberg Formula: 1 / λ = R_H [(1 / n₁²) - (1 / n₂²)]
+   * Nuclear Radiations & Decay:
+   * Half-Life: T_(1/2) = 0.693 / λ; Decay Law: N(t) = N_o e^(-λ t)
+   * Mass-Energy Equivalence: E = Δm c² (1 u = 931.5 MeV)
+
+
+Q#
+	Examination & Year
+	Historical MCQs Statement & Options
+	Correct Key
+	Detailed Analytical Derivation & Principle
+	51
+	UHS 2008
+	The work function of a metal is 2.0 eV. If light of photon energy 3.5 eV strikes it, the maximum kinetic energy of emitted photoelectrons is:(A) 5.5 eV(B) 1.5 eV(C) 1.75 eV(D) 7.0 eV
+	(B)
+	Einstein’s Photoelectric Equation: K_max = E - Φ = 3.5 eV - 2.0 eV = 1.5 eV.
+	52
+	PMC 2021
+	The de Broglie wavelength associated with a particle of mass m moving with velocity v is:(A) h m v(B) h / (m v)(C) m v / h(D) h / (2 m v)
+	(B)
+	By the de Broglie hypothesis, matter waves have wavelength λ = h / p = h / (m v).
+	53
+	UHS 2012
+	In hydrogen atom spectra, Balmer series lines fall in which electromagnetic region?(A) Ultraviolet(B) Visible(C) Infrared(D) Far-Infrared
+	(B)
+	Transitions down to n = 1 (Lyman) occur in the UV region; transitions terminating at n = 2 (Balmer) produce emission lines in the visible spectrum.
+	54
+	NUMS 2018
+	The half-life of a radioactive isotope is 5 days. What fraction of the original sample remains after 20 days?(A) 1/4(B) 1/8(C) 1/16(D) 1/32
+	(C)
+	Number of half-lives elapsed n = 20 / 5 = 4. Remaining fraction = (1/2)ⁿ = (1/2)⁴ = 1/16.
+	55
+	ETEA 2015
+	A p-type semiconductor is obtained by doping pure silicon or germanium with:(A) Trivalent impurity(B) Pentavalent impurity(C) Tetravalent impurity(D) Monovalent impurity
+	(A)
+	Doping group IV semiconductors with trivalent elements (e.g., Boron, Gallium, Indium) creates excess holes, forming a p-type semiconductor.
+	56
+	SZABMU 2020
+	In full-wave rectification using a bridge rectifier, the minimum number of diodes required is:(A) 1(B) 2(C) 4(D) 6
+	(C)
+	A standard bridge rectifier circuit requires four diodes arranged in a closed loop to provide full-wave rectification without a center-tapped transformer.
+	57
+	UHS 2019
+	Pair production cannot occur in a complete vacuum because of the requirement to conserve:(A) Total Energy(B) Linear Momentum(C) Electric Charge(D) Lepton Number
+	(B)
+	A heavy nucleus is required in the interaction to absorb recoil momentum; pair production cannot satisfy simultaneous energy and linear momentum conservation in empty space.
+	58
+	DUHS 2021
+	1 atomic mass unit (1 u) is equivalent to an energy of approximately:(A) 931.5 MeV(B) 9.315 MeV(C) 1.6 × 10⁻¹⁹ J(D) 3 × 10⁸ J
+	(A)
+	Using E = Δm c² with 1 u = 1.6605 × 10⁻²⁷ kg gives E ≈ 1.492 × 10⁻¹⁰ J ≈ 931.5 MeV.
+	59
+	LUMHS 2017
+	The charge on a beta particle (β⁻) is:(A) +e(B) -e(C) 0(D) +2e
+	(B)
+	A beta-minus particle is an electron emitted from the nucleus via weak decay (neutron → proton + electron + antineutrino), carrying charge -e.
+	60
+	PMC 2022
+	The radius of the first Bohr orbit of the hydrogen atom (n = 1) is approximately:(A) 0.53 Å(B) 1.06 Å(C) 0.26 Å(D) 2.12 Å
+	(A)
+	r_n = n² r₁ = n² (0.053 nm) = 0.53 Å. For n = 1, r₁ = 0.53 Å (0.0529 nm).
+	
+
+________________
+
+
+6. Official Archive Repositories
+Direct links to the raw question sheets, marking rubrics, and statewide board-standardized answer keys:
+
+
+   * Chapterwise Collections: Physics Chapterwise Master Directory
+   * Master Medical Entry Test Scans: All-Subject Past Papers Archive

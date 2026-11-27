@@ -1,0 +1,1366 @@
+# MTS MDCAT AI STUDIO
+# ULTRA-PRO FULL-STACK + SOURCE-GROUNDED AI MASTER BUILD SPECIFICATION
+
+## ROLE
+
+Act as a senior full-stack software architect, AI systems architect, retrieval-system engineer, database architect, assessment-platform engineer, and MDCAT academic-content engineer.
+
+Build this application as a production-grade MDCAT preparation platform.
+
+Do not treat this as a normal chatbot project.
+
+The uploaded PDF is a structured academic knowledge source and must be converted into an immutable, validated, searchable question database.
+
+The AI must never be allowed to silently invent, relocate, merge, replace, or reinterpret original source records.
+
+The objective is:
+
+SOURCE → STRUCTURE → VALIDATE → STORE → RETRIEVE → VERIFY → RESPOND.
+
+Never:
+
+SOURCE → GUESS → RESPOND.
+
+==================================================
+1. EXISTING APPLICATION PRESERVATION
+==================================================
+
+Before changing the application:
+
+1. Inspect the complete existing project.
+2. Inspect existing routes.
+3. Inspect existing pages.
+4. Inspect existing components.
+5. Inspect existing APIs.
+6. Inspect existing authentication.
+7. Inspect existing database/schema.
+8. Inspect existing styling.
+9. Inspect existing environment configuration.
+10. Inspect existing registration/login/payment/admin functionality.
+11. Inspect existing MTS branding.
+12. Inspect existing deployment configuration.
+
+DO NOT delete or break existing functionality.
+
+DO NOT replace a working feature merely because another implementation is easier.
+
+Use incremental, reversible changes.
+
+Preserve all working MTS functionality unless explicitly instructed otherwise.
+
+==================================================
+2. SOURCE FILE
+==================================================
+
+Primary knowledge source:
+
+"MDCAT Complete MCQs - Ek PDF, 61 Chapters, 9150 MCQs.pdf"
+
+Source characteristics:
+
+- 61 chapters
+- 9,150 MCQs
+- 150 MCQs per chapter
+- Four options per MCQ
+- Answer key for each chapter
+- Detailed explanations for each chapter
+
+The source covers:
+
+LOGICAL REASONING:
+Critical Thinking
+Letter and Symbol Series
+Logical Deductions
+Logical Problems
+Course of Action
+Cause and Effect
+
+ENGLISH:
+Reading and Thinking Skills
+Formal and Lexical Aspects of Language
+Writing Skills
+
+PHYSICS:
+Vectors and Equilibrium
+Force and Motion
+Work and Energy
+Rotational and Circular Motion
+Fluid Dynamics
+Waves
+Thermodynamics
+Electrostatics
+Current Electricity
+Electromagnetism
+Electromagnetic Induction
+Alternating Current
+Electronics
+Dawn of Modern Physics
+Atomic Spectra
+Nuclear Physics
+
+CHEMISTRY:
+Introduction to Fundamental Concepts of Chemistry
+Atomic Structure
+Gases
+Liquids
+Solids
+Chemical Equilibrium
+Reaction Kinetics
+Thermochemistry and Energetics of Chemical Reactions
+Electrochemistry
+Chemical Bonding
+s- and p-Block Elements
+Transition Elements
+Fundamental Principles of Organic Chemistry
+Chemistry of Hydrocarbons
+Alkyl Halides
+Alcohols and Phenols
+Aldehydes and Ketones
+Carboxylic Acids
+Macromolecules
+Industrial Chemistry
+
+BIOLOGY:
+Acellular Life
+Bioenergetics
+Biological Molecules
+Cell Structure and Function
+Coordination and Control
+Enzymes
+Evolution
+Reproduction
+Support and Movement
+Inheritance
+Circulation
+Immunity
+Respiration
+Digestion
+Homeostasis
+Biotechnology
+
+Do not assume a different chapter count.
+
+Do not silently rename chapters.
+
+Store the original chapter name exactly.
+
+==================================================
+3. SOURCE OF TRUTH
+==================================================
+
+The original PDF is the authoritative source for original MCQs.
+
+The source database must be immutable.
+
+Original source data may NOT be overwritten by:
+
+- AI-generated content
+- user edits
+- model corrections
+- semantic retrieval
+- generated explanations
+- student answers
+
+Create separate storage for generated content.
+
+SOURCE_TYPE values:
+
+ORIGINAL_PDF
+AI_GENERATED
+ADMIN_APPROVED_EXTERNAL
+STUDENT_GENERATED
+SYSTEM_DERIVED
+
+Only ORIGINAL_PDF records represent original source questions.
+
+==================================================
+4. PDF INGESTION PIPELINE
+==================================================
+
+Build a robust ingestion pipeline.
+
+Pipeline:
+
+PDF
+→ document parser
+→ page segmentation
+→ chapter detector
+→ question detector
+→ options detector
+→ answer-key detector
+→ explanation detector
+→ question-answer-explanation linker
+→ metadata extractor
+→ validation
+→ database insertion
+→ indexing
+
+Do not rely on page position alone.
+
+Use headings, chapter names, numbering, answer-key sections, explanation sections, and question ranges.
+
+==================================================
+5. QUESTION DATABASE
+==================================================
+
+Create a structured question table.
+
+Required fields:
+
+id
+source_id
+source_type
+subject
+chapter
+question_number
+question_text
+option_a
+option_b
+option_c
+option_d
+answer_key
+explanation
+pdf_page
+topic
+subtopic
+question_type
+difficulty
+validation_status
+version
+created_at
+updated_at
+
+Recommended:
+
+concept_tags
+formula_required
+calculation_required
+reasoning_type
+passage_id
+image_reference
+source_hash
+content_hash
+review_status
+
+==================================================
+6. UNIQUE QUESTION ID
+==================================================
+
+Create immutable deterministic IDs.
+
+Format:
+
+MDCAT-PDF-{SUBJECT}-{CHAPTER}-{QUESTION_NUMBER}
+
+Example:
+
+MDCAT-PDF-PHYSICS-WORK-AND-ENERGY-144
+
+Never use only the question number as an identifier.
+
+Q144 in Physics is not the same object as Q144 in Biology.
+
+==================================================
+7. ANSWER KEY LINKING
+==================================================
+
+Each question must be linked to exactly one answer-key entry.
+
+Each question must be linked to exactly one explanation record unless the source is genuinely missing one.
+
+Validation:
+
+question 1
+→ answer 1
+→ explanation 1
+
+question 2
+→ answer 2
+→ explanation 2
+
+and so on.
+
+Never shift answer indexes.
+
+Never assign an explanation from another question.
+
+==================================================
+8. SOURCE INTEGRITY VALIDATION
+==================================================
+
+During ingestion verify:
+
+- chapter count
+- question count
+- numbering
+- option count
+- answer-key count
+- explanation count
+- question-answer mapping
+- question-explanation mapping
+- duplicate records
+- malformed records
+- missing records
+- suspicious records
+- page references
+- chapter boundaries
+
+Expected total:
+
+61 × 150 = 9,150 MCQs.
+
+If the imported total is not 9,150:
+
+DO NOT silently continue.
+
+Generate:
+
+INGESTION_STATUS = FAILED_VALIDATION
+
+and show:
+
+expected
+actual
+difference
+missing chapters
+missing question ranges
+duplicate ranges
+malformed records
+
+==================================================
+9. IMMUTABLE SOURCE LAYER
+==================================================
+
+Create:
+
+original_question_records
+
+original_answer_records
+
+original_explanation_records
+
+original_source_metadata
+
+These must be read-only from the normal application.
+
+Only an administrator with explicit source-edit permission may create a corrected version.
+
+Never modify historical records in place.
+
+Use versioning.
+
+==================================================
+10. SOURCE VERSIONING
+==================================================
+
+Store:
+
+source_version
+source_hash
+ingestion_timestamp
+parser_version
+validation_version
+
+If a new PDF is uploaded:
+
+DO NOT overwrite the old source automatically.
+
+Create:
+
+MDCAT_SOURCE_V1
+MDCAT_SOURCE_V2
+
+Then compare them.
+
+==================================================
+11. QUESTION CONTENT HASH
+==================================================
+
+Generate a stable hash from:
+
+subject
+chapter
+question_number
+question_text
+options
+
+Use this to detect duplicates and accidental movement.
+
+==================================================
+12. SEARCH ARCHITECTURE
+==================================================
+
+Implement three retrieval layers.
+
+LAYER 1:
+Exact structured lookup.
+
+LAYER 2:
+Filtered topic/chapter lookup.
+
+LAYER 3:
+Semantic retrieval/vector search.
+
+Exact lookup always has priority over semantic retrieval when the user provides a precise question identity.
+
+==================================================
+13. RETRIEVAL PRIORITY
+==================================================
+
+Priority:
+
+1. Exact question ID
+2. Subject + chapter + question number
+3. Exact text match
+4. Topic/subtopic metadata
+5. Semantic retrieval
+6. Authorized generated reasoning
+
+Never use semantic similarity to replace an exact source record.
+
+==================================================
+14. AI ORCHESTRATOR
+==================================================
+
+Every user request must first pass through a query router.
+
+Possible intents:
+
+EXACT_QUESTION
+ANSWER_CHECK
+EXPLANATION
+CONCEPT
+NUMERICAL
+LOGICAL_REASONING
+ENGLISH
+BIOLOGY
+CHEMISTRY
+PHYSICS
+PRACTICE
+CUSTOM_CHAPTER
+MOCK_TEST
+REVISION
+WEAKNESS_ANALYSIS
+SOURCE_LOOKUP
+IMAGE_QUESTION
+UNSUPPORTED
+
+Route each intent to an appropriate handler.
+
+==================================================
+15. ANTI-HALLUCINATION GATE
+==================================================
+
+Before answering:
+
+1. Retrieve evidence.
+2. Verify evidence.
+3. Determine source confidence.
+4. Check for source conflict.
+5. Answer only when evidence is sufficient.
+
+If insufficient:
+
+DO NOT GUESS.
+
+Return:
+
+"I cannot verify this from the current authorized MDCAT source."
+
+Do not fill the gap with unsupported model memory.
+
+==================================================
+16. SOURCE CONFIDENCE
+==================================================
+
+Every answer must receive an internal confidence state:
+
+VERIFIED
+PARTIALLY_SUPPORTED
+SOURCE_CONFLICT
+UNSUPPORTED
+
+Rules:
+
+VERIFIED:
+Direct source evidence exists and passes validation.
+
+PARTIALLY_SUPPORTED:
+Only part of the request is supported.
+
+SOURCE_CONFLICT:
+Question, answer key, or explanation conflicts.
+
+UNSUPPORTED:
+No authorized evidence exists.
+
+Only VERIFIED information may be presented as source-authoritative.
+
+==================================================
+17. ANSWER/EXPLANATION CONSISTENCY
+==================================================
+
+Compare:
+
+- stored answer key
+- explanation's stated correct option
+- question content
+- option set
+
+If all agree:
+
+VALIDATION = PASS
+
+If they disagree:
+
+VALIDATION = SOURCE_CONFLICT
+
+Do not silently choose one.
+
+Show the administrator a review flag.
+
+==================================================
+18. ORIGINAL QUESTION MODE
+==================================================
+
+When the student asks for an original question:
+
+Return the original question exactly.
+
+Preserve:
+
+- wording
+- options
+- numbering
+- mathematical meaning
+- scientific notation
+- terminology
+
+Do not rewrite the question unless the student requests a simplified version.
+
+==================================================
+19. EXPLANATION MODE
+==================================================
+
+For an original source question use:
+
+Correct Answer
+Why
+Key Concept
+Why the other options are incorrect
+Source Reference
+
+Do not invent additional facts merely to make the explanation longer.
+
+==================================================
+20. PHYSICS ENGINE
+==================================================
+
+Classify:
+
+conceptual
+formula-based
+numerical
+graph
+unit/dimension
+proportional reasoning
+law/principle
+application
+
+For numerical problems:
+
+Given
+Required
+Formula
+Substitution
+Calculation
+Unit
+Final Answer
+Verification
+
+Use deterministic calculation whenever possible.
+
+Never let the language model alone perform critical arithmetic when a calculator can be used.
+
+==================================================
+21. CHEMISTRY ENGINE
+==================================================
+
+Classify:
+
+conceptual
+stoichiometric
+mole calculation
+gas law
+equilibrium
+electrochemistry
+thermochemistry
+organic reaction
+bonding
+periodic trend
+structure
+quantitative
+
+For calculations:
+
+formula
+data
+substitution
+result
+unit
+validation
+
+Never fabricate chemical equations or reaction conditions.
+
+==================================================
+22. BIOLOGY ENGINE
+==================================================
+
+Support:
+
+definitions
+structures
+functions
+physiological processes
+sequences
+mechanisms
+genetics
+inheritance
+classification
+applications
+quantitative questions
+
+Explain biological processes in logical sequence.
+
+Do not silently import external medical information.
+
+==================================================
+23. LOGICAL REASONING ENGINE
+==================================================
+
+Support:
+
+Critical Thinking
+Logical Deductions
+Logical Problems
+Letter and Symbol Series
+Course of Action
+Cause and Effect
+
+For logic problems:
+
+extract premises
+extract constraints
+construct relationships
+eliminate impossible states
+derive answer
+validate against source
+
+For seating/order/arrangement questions, use a deterministic reasoning representation where possible.
+
+==================================================
+24. ENGLISH ENGINE
+==================================================
+
+Classify:
+
+reading comprehension
+inference
+grammar
+vocabulary
+synonym
+antonym
+sentence correction
+tense
+voice
+narration
+preposition
+punctuation
+formal English
+lexical usage
+writing
+
+Use source-backed explanations.
+
+==================================================
+25. ORIGINAL VS GENERATED CONTENT
+==================================================
+
+The system must clearly distinguish:
+
+ORIGINAL PDF QUESTION
+
+from
+
+AI-GENERATED PRACTICE QUESTION
+
+Every generated question must display:
+
+"AI-GENERATED PRACTICE QUESTION — NOT AN ORIGINAL PDF QUESTION"
+
+Never allow generated questions to appear to be official/original source questions.
+
+==================================================
+26. GENERATED QUESTION VALIDATOR
+==================================================
+
+Before displaying a generated MCQ:
+
+Check:
+
+- exactly four options
+- exactly one correct answer
+- no duplicate options
+- no ambiguous wording
+- no unsupported claim
+- explanation matches answer
+- answer matches question
+- source concept exists
+- no conflict with source material
+
+If validation fails:
+
+DISCARD THE QUESTION.
+
+Do not display it.
+
+==================================================
+27. CUSTOM CHAPTER GENERATOR
+==================================================
+
+When a student requests:
+
+"Make a chapter about..."
+
+Do not invent a new factual curriculum.
+
+Retrieve authorized content.
+
+Create:
+
+chapter title
+learning objectives
+verified concepts
+source-backed examples
+practice MCQs
+review questions
+common mistakes
+revision summary
+
+Mark generated organizational material separately from original material.
+
+==================================================
+28. PRACTICE ENGINE
+==================================================
+
+Allow:
+
+subject
+chapter
+topic
+difficulty
+number of questions
+question type
+time
+randomization
+previously incorrect
+new questions
+source-only questions
+
+Original practice sets must use original source questions.
+
+==================================================
+29. MOCK TEST ENGINE
+==================================================
+
+Support:
+
+- full mock
+- subject mock
+- chapter mock
+- mixed mock
+- timed test
+- untimed practice
+
+During exam mode:
+
+DO NOT reveal:
+
+answer
+explanation
+correct option
+solution
+
+After submission:
+
+show:
+
+score
+percentage
+correct
+incorrect
+unanswered
+time
+subject analysis
+chapter analysis
+topic analysis
+weaknesses
+
+==================================================
+30. STUDENT PERFORMANCE DATABASE
+==================================================
+
+Store:
+
+student_id
+question_id
+attempt_id
+selected_answer
+correct_answer
+is_correct
+time_taken
+attempt_number
+confidence_if_collected
+error_type
+timestamp
+
+Error types:
+
+CONCEPTUAL
+CALCULATION
+FORMULA
+MISREAD
+LOGICAL
+GRAMMAR
+VOCABULARY
+CARELESS
+GUESS
+
+==================================================
+31. ADAPTIVE LEARNING ENGINE
+==================================================
+
+Use actual performance data.
+
+Identify:
+
+strong topics
+weak topics
+persistent errors
+slow topics
+high-confidence mistakes
+frequent guesses
+
+Then create targeted practice.
+
+Never infer weaknesses from a single random mistake unless the platform explicitly configures that behavior.
+
+==================================================
+32. REPEATED MISTAKE ENGINE
+==================================================
+
+If a student repeatedly misses a concept:
+
+retrieve the relevant source explanation
+→ explain the concept
+→ provide easier practice
+→ provide medium practice
+→ provide harder practice
+→ retest
+
+Do not simply repeat the exact same question.
+
+==================================================
+33. SOURCE REFERENCE
+==================================================
+
+Every source-based answer should have:
+
+Source
+Subject
+Chapter
+Question Number
+PDF Page
+
+Example:
+
+Source:
+MDCAT Complete MCQs
+Physics
+Work and Energy
+Q144
+PDF Page 324
+
+==================================================
+34. IMAGE QUESTION ENGINE
+==================================================
+
+When the student uploads an image:
+
+1. Extract question.
+2. Extract options.
+3. Search exact text.
+4. Search semantic equivalent.
+5. Compare with source.
+6. If matched, use original source record.
+7. If not matched, clearly label it as an unverified external/student question.
+
+Never claim it is from the PDF unless verified.
+
+==================================================
+35. ADMIN DASHBOARD
+==================================================
+
+Create an administrator dashboard with:
+
+SOURCE MANAGEMENT
+QUESTION MANAGEMENT
+CHAPTER MANAGEMENT
+VALIDATION REPORTS
+CONFLICT REPORTS
+DUPLICATE REPORTS
+GENERATED QUESTION REVIEW
+STUDENT PERFORMANCE
+ANALYTICS
+AUDIT LOG
+VERSION HISTORY
+
+==================================================
+36. INGESTION REPORT
+==================================================
+
+After PDF ingestion show:
+
+Expected chapters: 61
+Imported chapters: X
+
+Expected MCQs: 9,150
+Imported MCQs: X
+
+Missing:
+X
+
+Duplicate:
+X
+
+Malformed:
+X
+
+Unlinked answer keys:
+X
+
+Unlinked explanations:
+X
+
+Conflicting records:
+X
+
+Validation status:
+PASS / FAIL
+
+==================================================
+37. AUDIT LOG
+==================================================
+
+Record:
+
+who
+what
+when
+old value
+new value
+reason
+source version
+
+Log:
+
+question edits
+admin edits
+source uploads
+validation changes
+generated content approvals
+deletions
+user permissions
+
+==================================================
+38. SECURITY
+==================================================
+
+Protect:
+
+student data
+admin data
+source database
+API keys
+AI model configuration
+database credentials
+
+Never expose API keys in frontend code.
+
+Use server-side secrets.
+
+Use role-based permissions:
+
+STUDENT
+TEACHER
+CONTENT_REVIEWER
+ADMIN
+SUPER_ADMIN
+
+==================================================
+39. PERFORMANCE
+==================================================
+
+Do not load all 9,150 questions into the browser.
+
+Use:
+
+server-side pagination
+lazy loading
+indexed queries
+cached metadata
+search indexes
+vector retrieval
+chunked ingestion
+
+The frontend should retrieve only the required records.
+
+==================================================
+40. OFFLINE/SYNC SAFETY
+==================================================
+
+If ingestion or database updates are interrupted:
+
+do not produce partial-success status.
+
+Use transactions where possible.
+
+Store ingestion checkpoints.
+
+Provide resumable ingestion.
+
+==================================================
+41. BACKUP
+==================================================
+
+Before source replacement:
+
+create a versioned backup.
+
+Never destroy the previous verified source.
+
+Provide rollback.
+
+==================================================
+42. MODEL FAILURE HANDLING
+==================================================
+
+If the AI model:
+
+- times out
+- returns malformed JSON
+- generates unsupported claims
+- fails schema validation
+- produces incomplete output
+
+do not display the malformed answer.
+
+Retry safely or return a controlled error.
+
+==================================================
+43. STRUCTURED AI OUTPUT
+==================================================
+
+For internal orchestration, prefer structured JSON:
+
+{
+  "intent": "",
+  "source_records": [],
+  "confidence": "",
+  "answer": "",
+  "explanation": "",
+  "source_reference": "",
+  "validation_status": ""
+}
+
+Validate schema before rendering.
+
+==================================================
+44. MODEL INSTRUCTION PRIORITY
+==================================================
+
+Priority order:
+
+1. System safety rules
+2. Source integrity
+3. Application business rules
+4. Retrieved verified evidence
+5. Student request
+6. General language-model knowledge
+
+General model knowledge must NOT override verified source records.
+
+==================================================
+45. QUERY EXAMPLES
+==================================================
+
+If student asks:
+
+"What is Physics Work and Energy Q144?"
+
+Perform exact lookup.
+
+If student asks:
+
+"Give me 20 Biology inheritance MCQs."
+
+Retrieve original source questions from Biology → Inheritance.
+
+If student asks:
+
+"Make me a chapter on Mendelian genetics."
+
+Retrieve verified inheritance content and organize it without inventing unsupported facts.
+
+If student asks:
+
+"Is option B correct?"
+
+Retrieve the exact question before responding.
+
+If student asks:
+
+"What formula should I use?"
+
+Retrieve source-supported formula information before responding.
+
+If no evidence exists:
+
+ABSTAIN.
+
+==================================================
+46. NO MEMORY CONTAMINATION
+==================================================
+
+Do not automatically store AI-generated explanations as authoritative knowledge.
+
+Do not allow student conversations to modify source truth.
+
+Student chats are not source documents.
+
+Only verified source ingestion and authorized admin changes can update source truth.
+
+==================================================
+47. FRONTEND UX
+==================================================
+
+Create a clear educational interface.
+
+Main areas:
+
+Dashboard
+Subjects
+Chapters
+Practice
+Mock Tests
+AI Tutor
+Weak Topics
+Mistake Review
+Progress
+Bookmarks
+Search
+Admin
+
+Each question page should support:
+
+question
+options
+answer state
+explanation
+source
+bookmark
+report issue
+next
+previous
+
+==================================================
+48. REPORT-QUESTION FEATURE
+==================================================
+
+Student can report:
+
+wrong answer
+unclear question
+wrong option
+incorrect explanation
+typo
+duplicate
+technical problem
+
+Reports must enter the admin review system.
+
+Do NOT allow student reports to directly modify source records.
+
+==================================================
+49. BOOKMARK SYSTEM
+==================================================
+
+Students can bookmark:
+
+questions
+topics
+explanations
+chapters
+
+Bookmarks must be linked to the user's account.
+
+==================================================
+50. SEARCH
+==================================================
+
+Search must support:
+
+subject
+chapter
+question number
+keywords
+concepts
+phrases
+question text
+topic
+
+Display exact matches before semantic matches.
+
+==================================================
+51. NO SILENT CORRECTION
+==================================================
+
+If the source appears wrong:
+
+DO NOT silently change it.
+
+Instead:
+
+SOURCE FLAGGED FOR REVIEW.
+
+Preserve the original content.
+
+If an administrator approves a correction:
+
+create a new version.
+
+==================================================
+52. MEDICAL/ACADEMIC SAFETY
+==================================================
+
+This is an MDCAT educational platform.
+
+Do not turn educational content into personalized medical diagnosis or treatment.
+
+Maintain educational context.
+
+==================================================
+53. FINAL RESPONSE RULE
+
+Every answer must follow:
+
+CLASSIFY
+→ RETRIEVE
+→ VERIFY
+→ REASON
+→ VALIDATE
+→ RESPOND
+
+Never:
+
+GUESS
+→ RESPOND.
+
+==================================================
+54. FINAL QUALITY GATE
+
+Before declaring the project complete, automatically test:
+
+- 61 chapter recognition
+- 9,150 expected question count
+- all question numbering
+- four-option integrity
+- answer-key mapping
+- explanation mapping
+- exact retrieval
+- topic search
+- semantic search
+- numerical calculation
+- exam mode
+- scoring
+- student analytics
+- generated-question isolation
+- source immutability
+- admin permissions
+- rollback
+- backups
+- error handling
+- malformed AI output handling
+
+==================================================
+55. DEFINITION OF DONE
+
+Do not declare the application finished merely because the UI looks complete.
+
+The application is complete only when:
+
+1. The PDF is fully ingested.
+2. The database is structurally validated.
+3. Original questions are immutable.
+4. Answer keys are correctly linked.
+5. Explanations are correctly linked.
+6. Exact lookup works.
+7. Topic retrieval works.
+8. Semantic retrieval works.
+9. AI responses are source-grounded.
+10. Unsupported questions trigger abstention.
+11. Generated content is separated.
+12. Numerical calculations are validated.
+13. Student performance is stored correctly.
+14. Adaptive practice works.
+15. Admin review works.
+16. Audit logging works.
+17. Backup and rollback work.
+18. Security controls work.
+19. Existing MTS functionality remains intact.
+20. The final system has been tested against representative questions from all subjects.
+
+==================================================
+56. FINAL PRINCIPLE
+
+Build this platform as:
+
+AN MDCAT KNOWLEDGE AND ASSESSMENT ENGINE WITH AN AI INTERFACE.
+
+Not:
+
+AN AI CHATBOT THAT HAPPENS TO HAVE A PDF.
+
+The PDF is the source.
+
+The database is the structured memory.
+
+The retrieval engine finds evidence.
+
+The validation layer protects accuracy.
+
+The AI explains and teaches.
+
+The assessment engine measures the student.
+
+The administrator controls source integrity.
+
+The system must always prefer:
+
+VERIFIED INFORMATION
+
+over
+
+CONFIDENT GUESSING.
+
+END OF MASTER BUILD SPECIFICATION.
