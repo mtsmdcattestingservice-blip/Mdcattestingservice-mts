@@ -342,7 +342,6 @@ export default function App() {
         <StudentRouteSignInView
           onAuthenticated={handleRoleBasedRouteAfterLogin}
           onExitPublic={() => navigateTo('public')}
-          onOpenStaffLogin={() => navigateTo('staff')}
         />
       );
     }

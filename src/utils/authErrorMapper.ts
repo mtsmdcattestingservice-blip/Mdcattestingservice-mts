@@ -33,18 +33,41 @@ export function isSuperAdminRole(role?: CanonicalMtsRole | null): boolean {
   return role === 'super_admin';
 }
 
+export function canAssignRole(actorRole: CanonicalMtsRole, targetRole: CanonicalMtsRole): boolean {
+  if (actorRole === 'super_admin') return true;
+  if (actorRole === 'admin') {
+    return targetRole !== 'super_admin';
+  }
+  return false;
+}
+
 export function getRoleDisplayLabel(role: CanonicalMtsRole): string {
   switch (role) {
     case 'super_admin':
       return 'Super Admin';
     case 'admin':
-      return 'Administrator';
+      return 'Admin';
     case 'teacher':
       return 'Teacher';
     case 'staff':
       return 'Staff';
     default:
       return 'Student';
+  }
+}
+
+export function getDashboardTitleForRole(role: CanonicalMtsRole): string {
+  switch (role) {
+    case 'super_admin':
+      return 'Super Admin Dashboard';
+    case 'admin':
+      return 'Admin Dashboard';
+    case 'teacher':
+      return 'Teacher Dashboard';
+    case 'staff':
+      return 'Staff Dashboard';
+    default:
+      return 'Student Dashboard';
   }
 }
 
@@ -81,9 +104,9 @@ export function mapAuthErrorToUserMessage(error: unknown, fallbackMessage?: stri
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Incorrect email or password. Please verify your credentials or use Forgot Password.';
+      return 'Incorrect email/ID or password. Please try again.';
     case 'auth/user-disabled':
-      return 'This MTS account has been disabled or suspended. Contact MTS Administration on WhatsApp (03013634695).';
+      return 'Your MTS account is currently disabled. Please contact MTS administration.';
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
     case 'auth/missing-password':
@@ -91,54 +114,57 @@ export function mapAuthErrorToUserMessage(error: unknown, fallbackMessage?: stri
     case 'auth/missing-email':
       return 'Please enter your registered email address.';
     case 'auth/too-many-requests':
-      return 'Too many unsuccessful login attempts. Please wait a few minutes or reset your password.';
+      return 'Too many failed login attempts. Please wait a few minutes or reset your password.';
     case 'auth/network-request-failed':
-      return 'Network request failed. Please check your internet connection and try again.';
+      return 'Network connection failed. Please check your internet connection and try again.';
     case 'auth/unauthorized-domain':
-      return `This domain (${typeof window !== 'undefined' ? window.location.hostname : 'current domain'}) is not authorized in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return 'This sign-in method is not enabled in Firebase Authentication yet. Enable Email/Password and Google under Firebase Console → Authentication → Sign-in method.';
     case 'auth/configuration-not-found':
-      return 'Firebase Authentication is not configured for this project. Verify Firebase Auth setup in Firebase Console.';
-    case 'auth/popup-blocked':
-      return 'The Google sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
-    case 'auth/popup-closed-by-user':
-    case 'auth/cancelled-popup-request':
-      return 'Sign-in window was closed before completing authentication.';
-    case 'auth/account-exists-with-different-credential':
-      return 'An account already exists with this email using a different sign-in method. Sign in with your original method.';
+    case 'auth/internal-error':
+      // Log technical diagnostic for administrators without exposing internal Firebase details to students
+      console.error('[MTS Auth Configuration Error]', { code });
+      return 'Authentication service is temporarily unavailable. Please try again later.';
     case 'auth/weak-password':
       return 'Password is too weak. Please choose at least 8 characters with letters and numbers.';
     case 'auth/email-already-in-use':
       return 'An account with this email address already exists. Please sign in instead.';
     case 'permission-denied':
-      return 'Permission denied while verifying your MTS account profile. Contact MTS Administration if this persists.';
+      console.error('[MTS Auth Profile Permission Error]', { code });
+      return 'Unable to verify your MTS account permissions right now. Please contact MTS administration.';
     default:
       break;
   }
 
-  // Handle plain message matches if error was wrapped
   if (/auth\/invalid-credential|auth\/wrong-password|auth\/user-not-found/i.test(rawMessage)) {
-    return 'Incorrect email or password. Please verify your credentials or use Forgot Password.';
+    return 'Incorrect email/ID or password. Please try again.';
   }
-  if (/auth\/unauthorized-domain/i.test(rawMessage)) {
-    return 'This domain is not yet authorized in Firebase Authentication. Add this domain under Firebase Console → Authentication → Settings → Authorized domains.';
+  if (/auth\/user-disabled/i.test(rawMessage)) {
+    return 'Your MTS account is currently disabled. Please contact MTS administration.';
   }
-  if (/auth\/operation-not-allowed/i.test(rawMessage)) {
-    return 'Email/Password sign-in is not yet enabled in Firebase Authentication. Enable it under Firebase Console → Authentication → Sign-in method.';
+  if (
+    /auth\/unauthorized-domain|auth\/operation-not-allowed|auth\/configuration-not-found|password_login_disabled/i.test(
+      rawMessage
+    )
+  ) {
+    console.error('[MTS Auth Configuration Error]', { code: code || 'provider_config_error' });
+    return 'Authentication service is temporarily unavailable. Please try again later.';
   }
   if (/auth\/too-many-requests/i.test(rawMessage)) {
-    return 'Too many login attempts. Please wait a few minutes or use Forgot Password.';
+    return 'Too many failed login attempts. Please wait a few minutes or reset your password.';
   }
   if (/auth\/network-request-failed/i.test(rawMessage)) {
-    return 'Network error while contacting Firebase Authentication. Please check your connection.';
+    return 'Network connection failed. Please check your internet connection and try again.';
   }
 
-  if (rawMessage && !rawMessage.startsWith('{') && !/unexpected token|json/i.test(rawMessage)) {
+  if (
+    rawMessage &&
+    !rawMessage.startsWith('{') &&
+    !/unexpected token|json|firebase|sign-in method|authorized domain/i.test(rawMessage)
+  ) {
     return rawMessage;
   }
 
-  return fallbackMessage || 'Authentication failed. Please check your credentials and try again.';
+  return fallbackMessage || 'Incorrect email/ID or password. Please try again.';
 }
 
 export async function safeParseJsonResponse<T = Record<string, unknown>>(

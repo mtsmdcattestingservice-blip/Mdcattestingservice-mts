@@ -5,7 +5,6 @@ import {
   buildStudentAccountFromProfile,
   loginStaffOrAdminWithCredentials,
   loginStudentWithCredentials,
-  loginWithGoogleAccount,
   logoutMtsSession,
   resolveFirestoreUserProfile,
   syncFirebaseSessionWithBackend,
@@ -28,7 +27,6 @@ interface AuthContextValue {
   authError: string | null;
   signInStudent: (identifier: string, password: string) => Promise<MtsUserProfile>;
   signInStaffOrAdmin: (email: string, password: string) => Promise<MtsUserProfile>;
-  signInGoogle: (scope: 'student' | 'staff_or_admin') => Promise<MtsUserProfile>;
   updateStudentAccount: (updated: StudentAccount) => void;
   logout: () => Promise<void>;
   clearAuthError: () => void;
@@ -67,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (profile.status !== 'active') {
             setUser(null);
             setStudentAccount(null);
-            setAuthError(`Account is ${profile.status.toUpperCase()}. Please contact MTS Support.`);
+            setAuthError('Your MTS account is currently disabled. Please contact MTS administration.');
             setStatus('UNAUTHENTICATED');
             return;
           }
@@ -176,15 +174,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return profile;
   }, []);
 
-  const signInGoogle = useCallback(async (scope: 'student' | 'staff_or_admin') => {
-    setAuthError(null);
-    const { profile, studentAccount: stu } = await loginWithGoogleAccount(scope);
-    setUser(profile);
-    setStudentAccount(normalizeStudentAccount(stu || buildStudentAccountFromProfile(profile)));
-    setStatus('AUTHENTICATED');
-    return profile;
-  }, []);
-
   const updateStudentAccount = useCallback((updated: StudentAccount) => {
     setStudentAccount(normalizeStudentAccount(updated));
   }, []);
@@ -192,7 +181,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(async () => {
     await logoutMtsSession();
     try {
-      // Remove any stale legacy localStorage key from earlier builds
       localStorage.removeItem('mts_active_student_session');
     } catch {
       // ignore storage errors
@@ -214,7 +202,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authError,
         signInStudent,
         signInStaffOrAdmin,
-        signInGoogle,
         updateStudentAccount,
         logout,
         clearAuthError,

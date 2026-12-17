@@ -37,11 +37,20 @@ service cloud.firestore {
         request.auth.token.email == 'mtsmdcattestingservice@gmail.com';
     }
 
-    function isAdmin() {
+    function isSuperAdmin() {
       return isBootstrapSuperAdmin() || (
         isEmailVerified() &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin'] &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+      );
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
       );
     }
@@ -71,19 +80,21 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      // Pillar 6: PII Isolation — only owner or verified Admin can read a user document
+      // Pillar 6: PII Isolation — only owner or verified Admin/Super Admin can read a user document
       allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
 
-      // Pillar 8: Secure List Queries — only verified Admins can enumerate users
+      // Pillar 8: Secure List Queries — only verified Admins/Super Admins can enumerate users
       allow list: if isAdmin();
 
-      // Pillar 2 & 3: Verified self-registration strictly locked to 'student' + 'active' (unless verified Bootstrap Super Admin or Admin)
+      // Pillar 2 & 3: Verified self-registration strictly locked to 'student' + 'active'; only Super Admin can create 'super_admin'
       allow create: if isEmailVerified() &&
         isValidId(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time && (
-          isAdmin() || (
+          isSuperAdmin() ||
+          (isAdmin() && incoming().role != 'super_admin') ||
+          (
             isOwner(userId) &&
             incoming().uid == request.auth.uid &&
             incoming().email == request.auth.token.email &&
@@ -92,16 +103,23 @@ service cloud.firestore {
           )
         );
 
-      // Pillar 4 & Action-Based Update Pattern: Validation blueprint wraps entire update block
+      // Pillar 4 & Action-Based Update Pattern: Admin cannot escalate to or modify Super Admin
       allow update: if isEmailVerified() &&
         isValidId(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().uid == existing().uid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          // Tier 1: Verified Admin can update role, status, studentId, displayName, phone
+          // Tier 1A: Verified Super Admin can update any user's role, status, studentId, displayName, phone
+          (
+            isSuperAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'studentId', 'displayName', 'phone', 'updatedAt'])
+          ) ||
+          // Tier 1B: Verified Admin can manage non-super_admin roles only (cannot promote to or alter super_admin)
           (
             isAdmin() &&
+            existing().role != 'super_admin' &&
+            incoming().role != 'super_admin' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'studentId', 'displayName', 'phone', 'updatedAt'])
           ) ||
           // Tier 2: Active owner can ONLY edit non-privileged profile fields (cannot self-promote or unsuspend)
@@ -115,8 +133,11 @@ service cloud.firestore {
           )
         );
 
-      // Only verified Admins can delete user profile docs
-      allow delete: if isValidId(userId) && isAdmin();
+      // Only verified Super Admin can delete super_admin docs; Admin can delete non-super_admin docs
+      allow delete: if isValidId(userId) && (
+        isSuperAdmin() ||
+        (isAdmin() && existing().role != 'super_admin')
+      );
     }
   }
 }

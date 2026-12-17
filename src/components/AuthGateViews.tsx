@@ -9,7 +9,6 @@ import {
   Lock,
   LogIn,
   LogOut,
-  Mail,
   MessageCircle,
   RefreshCw,
   ShieldAlert,
@@ -26,8 +25,11 @@ import {
   type MtsUserProfile,
 } from '../services/mtsAuthService';
 import {
+  canAssignRole,
+  getDashboardTitleForRole,
   getDefaultRouteForRole,
   getRoleDisplayLabel,
+  isSuperAdminRole,
   type AccountLifecycleStatus,
   type CanonicalMtsRole,
 } from '../utils/authErrorMapper';
@@ -115,10 +117,10 @@ export const AccessDeniedScreen: React.FC<{
   const defaultRoute = getDefaultRouteForRole(user.role);
   const portalLabel =
     defaultRoute === 'admin'
-      ? 'Open Admin Control Center'
+      ? `Open ${getDashboardTitleForRole(user.role)}`
       : defaultRoute === 'staff'
-        ? 'Open Staff & Teacher Portal'
-        : 'Open Student Portal';
+        ? `Open ${getDashboardTitleForRole(user.role)}`
+        : 'Open Student Dashboard';
 
   return (
     <div className="min-h-screen bg-[#0B1324] text-white flex items-center justify-center p-6">
@@ -128,7 +130,7 @@ export const AccessDeniedScreen: React.FC<{
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-white">Role Access Restricted</h1>
+            <h1 className="text-base font-bold text-white">Access Denied</h1>
             <p className="text-xs text-slate-400">
               Signed in as {user.email} ({getRoleDisplayLabel(user.role)})
             </p>
@@ -136,8 +138,8 @@ export const AccessDeniedScreen: React.FC<{
         </div>
 
         <p className="text-xs text-slate-300 leading-relaxed">
-          Your current account role (<strong>{getRoleDisplayLabel(user.role)}</strong>) does not have permission to access the{' '}
-          <strong>{attemptedArea}</strong>. Access is enforced through verified MTS role controls.
+          Your current MTS account role (<strong>{getRoleDisplayLabel(user.role)}</strong>) does not have permission to access the{' '}
+          <strong>{attemptedArea}</strong>. Access is enforced through verified MTS authorization controls.
         </p>
 
         <div className="flex flex-col gap-2.5">
@@ -174,12 +176,11 @@ export const StaffAdminLoginView: React.FC<{
   onAuthenticated: (profile: MtsUserProfile) => void;
   onExit: () => void;
 }> = ({ mode, onAuthenticated, onExit }) => {
-  const { signInStaffOrAdmin, signInGoogle } = useMtsAuth();
+  const { signInStaffOrAdmin } = useMtsAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const [showReset, setShowReset] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
@@ -190,7 +191,7 @@ export const StaffAdminLoginView: React.FC<{
     e.preventDefault();
     setError(null);
     if (!email.trim() || !password.trim()) {
-      setError('Please enter both your Staff/Administrator email and password.');
+      setError('Please enter both your MTS email/ID and password.');
       return;
     }
     setSubmitting(true);
@@ -198,22 +199,9 @@ export const StaffAdminLoginView: React.FC<{
       const profile = await signInStaffOrAdmin(email, password);
       onAuthenticated(profile);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to authenticate account.');
+      setError(err instanceof Error ? err.message : 'Incorrect email/ID or password. Please try again.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setError(null);
-    setGoogleSubmitting(true);
-    try {
-      const profile = await signInGoogle('staff_or_admin');
-      onAuthenticated(profile);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
-    } finally {
-      setGoogleSubmitting(false);
     }
   };
 
@@ -227,7 +215,7 @@ export const StaffAdminLoginView: React.FC<{
     } catch (err) {
       setResetStatus({
         ok: false,
-        text: err instanceof Error ? err.message : 'Unable to send password reset email.',
+        text: err instanceof Error ? err.message : 'Unable to send password reset email right now.',
       });
     } finally {
       setResetLoading(false);
@@ -246,10 +234,10 @@ export const StaffAdminLoginView: React.FC<{
             />
             <div>
               <h1 className="text-base sm:text-lg font-bold text-white">
-                {mode === 'staff' ? 'MTS Staff & Teacher Sign In' : 'MTS Admin & Staff Control Center'}
+                {mode === 'staff' ? 'MTS Staff Login' : 'MTS Administration Login'}
               </h1>
               <p className="text-xs text-slate-400">
-                Verified Firebase Role Authentication · Staff, Teachers & Admins
+                Sign in with your authorized MTS account credentials
               </p>
             </div>
           </div>
@@ -259,7 +247,7 @@ export const StaffAdminLoginView: React.FC<{
             className="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1 cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Public
+            Home
           </button>
         </div>
 
@@ -275,12 +263,12 @@ export const StaffAdminLoginView: React.FC<{
         <form onSubmit={handlePasswordSignIn} className="space-y-4">
           <div>
             <label htmlFor="staff-adm-email" className="block text-xs font-medium text-slate-300 mb-1">
-              Staff / Teacher / Admin Email
+              {mode === 'staff' ? 'Staff Email / Staff ID' : 'Administrator Email / ID'}
             </label>
             <input
               id="staff-adm-email"
-              type="email"
-              autoComplete="email"
+              type="text"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@domain.com"
@@ -297,12 +285,12 @@ export const StaffAdminLoginView: React.FC<{
                 type="button"
                 onClick={() => {
                   setShowReset((p) => !p);
-                  setResetEmail(email);
+                  if (email.includes('@')) setResetEmail(email);
                   setResetStatus(null);
                 }}
                 className="text-[11px] font-semibold text-teal-400 hover:underline cursor-pointer"
               >
-                {showReset ? 'Hide Reset' : 'Forgot Password?'}
+                {showReset ? 'Hide Reset' : 'Forgot Password'}
               </button>
             </div>
             <input
@@ -318,32 +306,13 @@ export const StaffAdminLoginView: React.FC<{
 
           <button
             type="submit"
-            disabled={submitting || googleSubmitting}
+            disabled={submitting}
             className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-60 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
-            {submitting ? 'Verifying Credentials…' : 'Sign In with Email & Password'}
+            {submitting ? 'Signing In…' : 'Sign In'}
           </button>
         </form>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-800" />
-          </div>
-          <div className="relative flex justify-center text-[11px]">
-            <span className="bg-[#101B33] px-2.5 text-slate-400">or continue with verified Google account</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={submitting || googleSubmitting}
-          onClick={handleGoogleSignIn}
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-900 text-xs font-bold transition-colors cursor-pointer"
-        >
-          <ShieldCheck className="w-4 h-4 text-[#0D47C9]" />
-          {googleSubmitting ? 'Connecting Google Account…' : 'Sign In with Google (Staff / Admin)'}
-        </button>
 
         {showReset && (
           <form
@@ -352,13 +321,13 @@ export const StaffAdminLoginView: React.FC<{
           >
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <KeyRound className="w-3.5 h-3.5 text-teal-400" />
-              Firebase Password Reset
+              Reset MTS Password
             </div>
             <input
               type="email"
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
-              placeholder="Enter registered staff/admin email"
+              placeholder="Enter your registered MTS email"
               className="w-full px-3 py-2 text-xs rounded-md border border-slate-700 bg-slate-950 text-white"
             />
             <button
@@ -366,7 +335,7 @@ export const StaffAdminLoginView: React.FC<{
               disabled={resetLoading}
               className="w-full py-2 rounded-md bg-[#0D47C9] hover:bg-[#0A3BA8] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
             >
-              {resetLoading ? 'Sending Reset Email…' : 'Send Password Reset Link'}
+              {resetLoading ? 'Sending Reset Link…' : 'Send Password Reset Link'}
             </button>
             {resetStatus && (
               <div
@@ -383,7 +352,7 @@ export const StaffAdminLoginView: React.FC<{
         )}
 
         <div className="border-t border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Students must sign in via the Student Portal.</span>
+          <span>Your role is verified automatically on sign-in.</span>
           <a
             href={OFFICIAL_WHATSAPP_URL}
             target="_blank"
@@ -401,14 +370,12 @@ export const StaffAdminLoginView: React.FC<{
 export const StudentRouteSignInView: React.FC<{
   onAuthenticated: (profile: MtsUserProfile) => void;
   onExitPublic: () => void;
-  onOpenStaffLogin: () => void;
-}> = ({ onAuthenticated, onExitPublic, onOpenStaffLogin }) => {
-  const { signInStudent, signInGoogle } = useMtsAuth();
+}> = ({ onAuthenticated, onExitPublic }) => {
+  const { signInStudent } = useMtsAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   const [showReset, setShowReset] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
@@ -423,22 +390,9 @@ export const StudentRouteSignInView: React.FC<{
       const profile = await signInStudent(identifier, password);
       onAuthenticated(profile);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setError(err instanceof Error ? err.message : 'Incorrect email/ID or password. Please try again.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleGoogle = async () => {
-    setError(null);
-    setGoogleLoading(true);
-    try {
-      const profile = await signInGoogle('student');
-      onAuthenticated(profile);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
-    } finally {
-      setGoogleLoading(false);
     }
   };
 
@@ -452,7 +406,7 @@ export const StudentRouteSignInView: React.FC<{
     } catch (err) {
       setResetStatus({
         ok: false,
-        text: err instanceof Error ? err.message : 'Password reset failed.',
+        text: err instanceof Error ? err.message : 'Unable to send password reset email right now.',
       });
     } finally {
       setResetLoading(false);
@@ -470,9 +424,9 @@ export const StudentRouteSignInView: React.FC<{
               className="w-9 h-9 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
             />
             <div>
-              <h1 className="text-base font-bold">MTS Student Portal Sign In</h1>
+              <h1 className="text-base font-bold">MTS Student Login</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sign in with your MTS Email, Student ID, or Google account
+                Sign in with your MTS Student account
               </p>
             </div>
           </div>
@@ -497,7 +451,7 @@ export const StudentRouteSignInView: React.FC<{
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="route-stu-id" className="block text-xs font-medium mb-1">
-              Registered Email or MTS Student ID
+              Student Email / Student ID
             </label>
             <input
               id="route-stu-id"
@@ -524,7 +478,7 @@ export const StudentRouteSignInView: React.FC<{
                 }}
                 className="text-[11px] font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
               >
-                {showReset ? 'Hide Reset' : 'Forgot Password?'}
+                {showReset ? 'Hide Reset' : 'Forgot Password'}
               </button>
             </div>
             <input
@@ -540,23 +494,13 @@ export const StudentRouteSignInView: React.FC<{
 
           <button
             type="submit"
-            disabled={submitting || googleLoading}
+            disabled={submitting}
             className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#0D47C9] hover:bg-[#0A3BA8] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
-            {submitting ? 'Signing In…' : 'Sign In to Student Portal'}
+            {submitting ? 'Signing In…' : 'Sign In'}
           </button>
         </form>
-
-        <button
-          type="button"
-          disabled={submitting || googleLoading}
-          onClick={handleGoogle}
-          className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
-        >
-          <Mail className="w-3.5 h-3.5 text-[#0D47C9] dark:text-teal-400" />
-          {googleLoading ? 'Connecting Google…' : 'Continue with Google'}
-        </button>
 
         {showReset && (
           <form
@@ -568,7 +512,7 @@ export const StudentRouteSignInView: React.FC<{
               type="email"
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
-              placeholder="Enter your registered email address"
+              placeholder="Enter your registered MTS email"
               className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             />
             <button
@@ -592,21 +536,15 @@ export const StudentRouteSignInView: React.FC<{
           </form>
         )}
 
-        <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex items-center justify-between text-xs">
-          <button
-            type="button"
-            onClick={onOpenStaffLogin}
-            className="font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0D47C9] cursor-pointer"
-          >
-            Staff / Teacher / Admin Login →
-          </button>
+        <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Need account help?</span>
           <a
             href={OFFICIAL_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
           >
-            WhatsApp Support
+            WhatsApp Support: {OFFICIAL_WHATSAPP_NUMBER}
           </a>
         </div>
       </div>
@@ -622,6 +560,12 @@ export const StaffTeacherPortal: React.FC<{
   onLogout: () => Promise<void>;
 }> = ({ user, onOpenStudentPortal, onOpenAdminPortal, onExitPublic, onLogout }) => {
   const [activeTab, setActiveTab] = useState<'classroom' | 'overview'>('classroom');
+  const dashboardHeading =
+    user.role === 'teacher'
+      ? 'Teacher Dashboard'
+      : user.role === 'staff'
+        ? 'Staff Dashboard'
+        : 'Staff & Teacher Workspace';
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#0B1324] text-slate-100">
@@ -636,7 +580,7 @@ export const StaffTeacherPortal: React.FC<{
             <div className="min-w-0">
               <div className="text-xs font-bold text-white truncate">MDCAT TESTING SERVICE</div>
               <div className="text-[10px] text-teal-400 font-mono-tabular uppercase">
-                {getRoleDisplayLabel(user.role)} Portal
+                {dashboardHeading}
               </div>
             </div>
           </div>
@@ -686,7 +630,7 @@ export const StaffTeacherPortal: React.FC<{
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
-                <span>Admin Control Center</span>
+                <span>{getDashboardTitleForRole(user.role)}</span>
               </button>
             )}
           </nav>
@@ -723,9 +667,9 @@ export const StaffTeacherPortal: React.FC<{
         ) : (
           <div className="space-y-6 max-w-4xl">
             <div>
-              <h1 className="text-xl font-bold text-white">MTS Staff & Teacher Workspace</h1>
+              <h1 className="text-xl font-bold text-white">MTS {dashboardHeading}</h1>
               <p className="text-xs text-slate-400 mt-1">
-                Authorized academic tools for verified MTS Teachers and Staff. System configuration and role administration remain restricted to Super Administrators.
+                Authorized academic tools for verified MTS Teachers and Staff. System configuration and role administration remain restricted to authorized Administrators.
               </p>
             </div>
 
@@ -787,6 +731,8 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
     Record<string, { role: CanonicalMtsRole; status: AccountLifecycleStatus; studentId: string }>
   >({});
 
+  const actorIsSuperAdmin = isSuperAdminRole(currentAdmin.role);
+
   const loadUsers = async () => {
     setLoading(true);
     setError(null);
@@ -809,7 +755,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to load Firestore user directory. Verify you are signed in with a verified Firebase Admin account.'
+          : 'Unable to load MTS user directory. Verify your MTS Administrator session is active.'
       );
     } finally {
       setLoading(false);
@@ -820,14 +766,18 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
     void loadUsers();
   }, []);
 
-  const handleSave = async (uid: string) => {
-    const draft = drafts[uid];
+  const handleSave = async (u: ManagedFirestoreUserRecord) => {
+    const draft = drafts[u.uid];
     if (!draft) return;
-    setSavingUid(uid);
+    if (!canAssignRole(currentAdmin.role, draft.role) || (u.role === 'super_admin' && !actorIsSuperAdmin)) {
+      setError('Only a Super Admin can assign or modify Super Admin privileges.');
+      return;
+    }
+    setSavingUid(u.uid);
     setStatusMsg(null);
     setError(null);
     try {
-      await updateFirestoreUserRoleAndStatus(uid, {
+      await updateFirestoreUserRoleAndStatus(u.uid, {
         role: draft.role,
         status: draft.status,
         studentId: draft.studentId || undefined,
@@ -845,9 +795,9 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Firebase Authentication & Role Management</h2>
+          <h2 className="text-xl font-bold text-white">MTS User Accounts & Role Management</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Live Firestore <code className="text-teal-300">users/&#123;uid&#125;</code> directory enforced by production Firestore Security Rules. Assign <code className="text-teal-300">teacher</code>, <code className="text-teal-300">staff</code>, <code className="text-teal-300">admin</code>, or <code className="text-teal-300">student</code> roles here.
+            Live Firestore <code className="text-teal-300">users/&#123;uid&#125;</code> directory enforced by production Firestore Security Rules. Assign authorized <code className="text-teal-300">student</code>, <code className="text-teal-300">teacher</code>, <code className="text-teal-300">staff</code>, or <code className="text-teal-300">admin</code> roles here.
           </p>
         </div>
         <button
@@ -862,7 +812,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
 
       {currentAdmin.authProvider === 'backend_legacy' && (
         <div className="p-3.5 rounded-lg bg-amber-950/60 border border-amber-700 text-xs text-amber-200">
-          You are currently signed in through the legacy server admin session. Sign in with your verified Firebase Admin Google/Email account to manage live Firestore user roles directly.
+          You are currently signed in through the legacy server admin session. Sign in with your verified MTS Administrator email/password account to manage live Firestore user roles directly.
         </div>
       )}
 
@@ -895,13 +845,13 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
               {loading ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
-                    Loading Firestore user profiles…
+                    Loading MTS user profiles…
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
-                    No Firestore user profiles recorded yet. Profiles are automatically created when verified Firebase users sign in.
+                    No Firestore user profiles recorded yet. Profiles synchronize automatically when verified MTS accounts sign in.
                   </td>
                 </tr>
               ) : (
@@ -911,6 +861,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                     status: u.status,
                     studentId: u.studentId || '',
                   };
+                  const lockedSuperAdminRow = u.role === 'super_admin' && !actorIsSuperAdmin;
                   return (
                     <tr key={u.uid} className="hover:bg-slate-900/40">
                       <td className="px-4 py-3">
@@ -921,6 +872,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                       <td className="px-4 py-3">
                         <input
                           type="text"
+                          disabled={lockedSuperAdminRow}
                           value={draft.studentId}
                           onChange={(e) =>
                             setDrafts((prev) => ({
@@ -929,11 +881,12 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                             }))
                           }
                           placeholder="MTS-2026-..."
-                          className="w-32 px-2 py-1 rounded border border-slate-700 bg-slate-900 text-xs font-mono-tabular text-white"
+                          className="w-32 px-2 py-1 rounded border border-slate-700 bg-slate-900 text-xs font-mono-tabular text-white disabled:opacity-50"
                         />
                       </td>
                       <td className="px-4 py-3">
                         <select
+                          disabled={lockedSuperAdminRow}
                           value={draft.role}
                           onChange={(e) =>
                             setDrafts((prev) => ({
@@ -941,17 +894,18 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                               [u.uid]: { ...draft, role: e.target.value as CanonicalMtsRole },
                             }))
                           }
-                          className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+                          className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-xs text-white disabled:opacity-50"
                         >
                           <option value="student">student</option>
                           <option value="teacher">teacher</option>
                           <option value="staff">staff</option>
                           <option value="admin">admin</option>
-                          <option value="super_admin">super_admin</option>
+                          {actorIsSuperAdmin && <option value="super_admin">super_admin</option>}
                         </select>
                       </td>
                       <td className="px-4 py-3">
                         <select
+                          disabled={lockedSuperAdminRow}
                           value={draft.status}
                           onChange={(e) =>
                             setDrafts((prev) => ({
@@ -959,7 +913,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                               [u.uid]: { ...draft, status: e.target.value as AccountLifecycleStatus },
                             }))
                           }
-                          className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+                          className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-xs text-white disabled:opacity-50"
                         >
                           <option value="active">active</option>
                           <option value="pending">pending</option>
@@ -970,9 +924,9 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
-                          disabled={savingUid === u.uid}
-                          onClick={() => void handleSave(u.uid)}
-                          className="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-60 text-slate-950 text-xs font-bold cursor-pointer"
+                          disabled={savingUid === u.uid || lockedSuperAdminRow}
+                          onClick={() => void handleSave(u)}
+                          className="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-slate-950 text-xs font-bold cursor-pointer"
                         >
                           {savingUid === u.uid ? 'Saving…' : 'Save Role'}
                         </button>

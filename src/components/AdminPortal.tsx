@@ -30,7 +30,7 @@ import { AdminPdfTestFlpUploader } from './AdminPdfTestFlpUploader';
 import { FirestoreUserRoleManager } from './AuthGateViews';
 import { OFFICIAL_MTS_LOGO_PATH } from './NotesReaderModal';
 import type { MtsUserProfile } from '../services/mtsAuthService';
-import { getRoleDisplayLabel, safeParseJsonResponse } from '../utils/authErrorMapper';
+import { getDashboardTitleForRole, safeParseJsonResponse } from '../utils/authErrorMapper';
 import type {
   AdminBackupSnapshotRecord,
   AdminImportJob,
@@ -510,7 +510,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
             <div className="min-w-0">
               <div className="text-xs font-bold text-white truncate">MDCAT TESTING SERVICE</div>
               <div className="text-[10px] text-teal-400 font-mono-tabular truncate">
-                {getRoleDisplayLabel(currentAdmin.role)} · {currentAdmin.email}
+                {getDashboardTitleForRole(currentAdmin.role)} · {currentAdmin.email}
               </div>
             </div>
           </div>

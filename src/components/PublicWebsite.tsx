@@ -77,7 +77,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   onOpenStaffLogin,
   onOpenAdminLogin,
 }) => {
-  const { signInStudent, signInGoogle } = useMtsAuth();
+  const { signInStudent } = useMtsAuth();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [premiumGateOpen, setPremiumGateOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -87,7 +87,6 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
-  const [googleSigningIn, setGoogleSigningIn] = useState(false);
 
   // Firebase Password Reset inside Login Modal
   const [showPasswordReset, setShowPasswordReset] = useState(false);
@@ -119,7 +118,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
     e.preventDefault();
     setLoginError(null);
     if (!identifier.trim() || !password.trim()) {
-      setLoginError('Please enter both your Email (or Student ID) and Password.');
+      setLoginError('Please enter both your Student Email / Student ID and Password.');
       return;
     }
     setLoggingIn(true);
@@ -128,23 +127,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       setLoginModalOpen(false);
       onStudentAuthenticated(profile);
     } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Authentication failed. Please check your credentials.');
+      setLoginError(err instanceof Error ? err.message : 'Incorrect email/ID or password. Please try again.');
     } finally {
       setLoggingIn(false);
-    }
-  };
-
-  const handleStudentGoogleSignIn = async () => {
-    setLoginError(null);
-    setGoogleSigningIn(true);
-    try {
-      const profile = await signInGoogle('student');
-      setLoginModalOpen(false);
-      onStudentAuthenticated(profile);
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Google sign-in failed.');
-    } finally {
-      setGoogleSigningIn(false);
     }
   };
 
@@ -160,7 +145,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
     } catch (err) {
       setResetFeedback({
         ok: false,
-        message: err instanceof Error ? err.message : 'Unable to send password reset email.',
+        message: err instanceof Error ? err.message : 'Unable to send password reset email right now.',
       });
     } finally {
       setSendingReset(false);
@@ -1158,7 +1143,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         </div>
       </footer>
 
-      {/* Student Sign In Modal (Real Firebase Auth + Existing MTS Student ID Support) */}
+      {/* Student Sign In Modal (MTS Email/Password & Student ID — No Google Sign-In) */}
       {loginModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
           <div
@@ -1171,7 +1156,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
               <div className="flex items-center gap-2">
                 <Lock className="w-4 h-4 text-teal-600" />
                 <h2 id="student-login-title" className="text-base font-bold text-slate-900 dark:text-white">
-                  MTS Student Portal Sign In
+                  MTS Student Login
                 </h2>
               </div>
               <button
@@ -1185,7 +1170,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Sign in with your registered <strong>Email</strong> (or MTS Student ID) and password, or continue with your verified Google account.
+              Sign in with your authorized <strong>MTS Student Email / Student ID</strong> and password.
             </p>
 
             {loginError && (
@@ -1200,7 +1185,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             <form onSubmit={handleStudentLogin} className="space-y-4">
               <div>
                 <label htmlFor="login-id" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Registered Email or MTS Student ID
+                  Student Email / Student ID
                 </label>
                 <input
                   id="login-id"
@@ -1227,7 +1212,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                     }}
                     className="text-[11px] font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
                   >
-                    {showPasswordReset ? 'Hide Reset' : 'Forgot Password?'}
+                    {showPasswordReset ? 'Hide Reset' : 'Forgot Password'}
                   </button>
                 </div>
                 <input
@@ -1241,23 +1226,14 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 />
               </div>
 
-              <div className="space-y-2.5 pt-1">
+              <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={loggingIn || googleSigningIn}
+                  disabled={loggingIn}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#101B33] dark:bg-teal-600 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  {loggingIn ? 'Signing In…' : 'Sign In to Student Portal'}
-                </button>
-                <button
-                  type="button"
-                  disabled={loggingIn || googleSigningIn}
-                  onClick={handleStudentGoogleSignIn}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0D47C9] dark:text-teal-400" />
-                  {googleSigningIn ? 'Connecting Google…' : 'Continue with Google'}
+                  {loggingIn ? 'Signing In…' : 'Sign In'}
                 </button>
               </div>
             </form>
@@ -1274,7 +1250,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="Enter your registered email address"
+                  placeholder="Enter your registered MTS email"
                   className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
                 />
                 <button
@@ -1310,16 +1286,14 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 >
                   {showIdRecovery ? 'Hide Student ID Lookup' : 'Recover Permanent Student ID'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginModalOpen(false);
-                    onOpenStaffLogin();
-                  }}
-                  className="font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0D47C9] cursor-pointer"
+                <a
+                  href={OFFICIAL_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
-                  Staff / Admin Login →
-                </button>
+                  WhatsApp: {OFFICIAL_WHATSAPP_NUMBER}
+                </a>
               </div>
 
               {showIdRecovery && (

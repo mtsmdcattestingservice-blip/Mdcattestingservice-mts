@@ -48,4 +48,8 @@ test('Dirty Dozen Invariants: PII isolation, no blanket list, no self-escalation
   assert.match(rulesSource, /incoming\(\)\.createdAt\s*==\s*request\.time/);
   assert.match(rulesSource, /incoming\(\)\.updatedAt\s*==\s*request\.time/);
   assert.match(rulesSource, /incoming\(\)\.createdAt\s*==\s*existing\(\)\.createdAt/);
+  // 13. Admin cannot automatically become or alter Super Admin
+  assert.match(rulesSource, /function\s+isSuperAdmin\(\)/);
+  assert.match(rulesSource, /existing\(\)\.role\s*!=\s*'super_admin'/);
+  assert.match(rulesSource, /incoming\(\)\.role\s*!=\s*'super_admin'/);
 });

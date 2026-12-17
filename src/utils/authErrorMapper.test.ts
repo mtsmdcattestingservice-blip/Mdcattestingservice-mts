@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   canAccessRouteForRole,
+  canAssignRole,
+  getDashboardTitleForRole,
   getDefaultRouteForRole,
   isAdminRole,
   isStaffOrAdminRole,
@@ -25,8 +29,7 @@ test('Role normalization maps canonical roles and defaults unknown values safely
   assert.equal(normalizeMtsRole(null), 'student');
 });
 
-test('Route guards strictly separate Student, Teacher/Staff, and Admin/Super Admin roles', () => {
-  // Unauthenticated blocked from all protected routes
+test('Route guards strictly separate Student, Teacher/Staff, Admin, and Super Admin roles', () => {
   assert.equal(canAccessRouteForRole('public', null), true);
   assert.equal(canAccessRouteForRole('student', null), false);
   assert.equal(canAccessRouteForRole('staff', null), false);
@@ -43,9 +46,14 @@ test('Route guards strictly separate Student, Teacher/Staff, and Admin/Super Adm
   assert.equal(canAccessRouteForRole('staff', 'staff'), true);
   assert.equal(canAccessRouteForRole('admin', 'staff'), false);
 
-  // Admin / Super Admin allowed all routes
+  // Admin vs Super Admin separation
   assert.equal(canAccessRouteForRole('admin', 'admin'), true);
   assert.equal(canAccessRouteForRole('admin', 'super_admin'), true);
+  assert.equal(canAssignRole('admin', 'teacher'), true);
+  assert.equal(canAssignRole('admin', 'super_admin'), false);
+  assert.equal(canAssignRole('super_admin', 'super_admin'), true);
+  assert.equal(canAssignRole('student', 'admin'), false);
+
   assert.equal(isAdminRole('teacher'), false);
   assert.equal(isStaffOrAdminRole('teacher'), true);
   assert.equal(isStaffOrAdminRole('student'), false);
@@ -55,6 +63,12 @@ test('Route guards strictly separate Student, Teacher/Staff, and Admin/Super Adm
   assert.equal(getDefaultRouteForRole('staff'), 'staff');
   assert.equal(getDefaultRouteForRole('admin'), 'admin');
   assert.equal(getDefaultRouteForRole('super_admin'), 'admin');
+
+  assert.equal(getDashboardTitleForRole('student'), 'Student Dashboard');
+  assert.equal(getDashboardTitleForRole('teacher'), 'Teacher Dashboard');
+  assert.equal(getDashboardTitleForRole('staff'), 'Staff Dashboard');
+  assert.equal(getDashboardTitleForRole('admin'), 'Admin Dashboard');
+  assert.equal(getDashboardTitleForRole('super_admin'), 'Super Admin Dashboard');
 });
 
 test('Account status normalization detects suspended, disabled, pending, and active states', () => {
@@ -65,18 +79,51 @@ test('Account status normalization detects suspended, disabled, pending, and act
   assert.equal(normalizeAccountStatus('PENDING_APPROVAL'), 'pending');
 });
 
-test('Firebase Auth error codes map cleanly to human-readable messages without stack traces', () => {
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/invalid-credential' }), /Incorrect email or password/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/wrong-password' }), /Incorrect email or password/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/user-not-found' }), /Incorrect email or password/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/user-disabled' }), /disabled or suspended/i);
+test('Auth errors map to exact sanitized user-facing messages with zero internal Firebase leaks', () => {
+  assert.equal(
+    mapAuthErrorToUserMessage({ code: 'auth/invalid-credential' }),
+    'Incorrect email/ID or password. Please try again.'
+  );
+  assert.equal(
+    mapAuthErrorToUserMessage({ code: 'auth/wrong-password' }),
+    'Incorrect email/ID or password. Please try again.'
+  );
+  assert.equal(
+    mapAuthErrorToUserMessage({ code: 'auth/user-not-found' }),
+    'Incorrect email/ID or password. Please try again.'
+  );
+  assert.equal(
+    mapAuthErrorToUserMessage({ code: 'auth/user-disabled' }),
+    'Your MTS account is currently disabled. Please contact MTS administration.'
+  );
+  // Configuration errors must never expose Firebase Console details to students
+  for (const cfgCode of ['auth/operation-not-allowed', 'auth/unauthorized-domain', 'auth/configuration-not-found']) {
+    const msg = mapAuthErrorToUserMessage({ code: cfgCode });
+    assert.equal(msg, 'Authentication service is temporarily unavailable. Please try again later.');
+    assert.doesNotMatch(msg, /firebase|console|sign-in method|google/i);
+  }
   assert.match(mapAuthErrorToUserMessage({ code: 'auth/invalid-email' }), /valid email/i);
   assert.match(mapAuthErrorToUserMessage({ code: 'auth/too-many-requests' }), /Too many/i);
   assert.match(mapAuthErrorToUserMessage({ code: 'auth/network-request-failed' }), /Network/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/unauthorized-domain' }), /Authorized domains/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/operation-not-allowed' }), /Sign-in method/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/configuration-not-found' }), /not configured/i);
-  assert.match(mapAuthErrorToUserMessage({ code: 'auth/popup-blocked' }), /popup was blocked/i);
+});
+
+test('TEST 10-12: Login UI contains NO Google Sign-In while Google Classroom and WhatsApp remain intact', () => {
+  const loginFiles = [
+    'src/components/PublicWebsite.tsx',
+    'src/components/AuthGateViews.tsx',
+    'src/context/AuthContext.tsx',
+    'src/services/mtsAuthService.ts',
+  ];
+  for (const rel of loginFiles) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+    assert.doesNotMatch(src, /Continue with Google|Sign [Ii]n with Google|signInGoogle|loginWithGoogleAccount|GoogleAuthProvider|signInWithPopup/, `Unexpected Google Sign-In reference in ${rel}`);
+  }
+
+  const classroomSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/services/googleClassroomAuth.ts'), 'utf8');
+  assert.match(classroomSrc, /MTS MATRIAL DATA/);
+  assert.match(classroomSrc, /572jfz6n/);
+  assert.match(classroomSrc, /https:\/\/classroom\.google\.com\/c\/OTAzNzc5NDgyNzQz\?cjc=572jfz6n/);
+  assert.match(classroomSrc, /https:\/\/whatsapp\.com\/channel\/0029VbAwC9FEQIav7DPqJq06/);
 });
 
 test('safeParseJsonResponse gracefully handles Vercel 404 text/html responses without throwing', async () => {

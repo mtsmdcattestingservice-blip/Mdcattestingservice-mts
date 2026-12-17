@@ -1,8 +1,6 @@
 import {
-  GoogleAuthProvider,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -55,9 +53,6 @@ export interface ManagedFirestoreUserRecord {
   updatedAt?: string;
 }
 
-const googleSignInProvider = new GoogleAuthProvider();
-googleSignInProvider.setCustomParameters({ prompt: 'select_account' });
-
 function isBootstrapSuperAdmin(user: User): boolean {
   return (
     Boolean(user.email) &&
@@ -107,7 +102,6 @@ export async function resolveFirestoreUserProfile(user: User): Promise<MtsUserPr
   try {
     snap = await getDoc(userRef);
   } catch (err) {
-    // Bootstrap owner still resolves if rules or first-time doc are being initialized
     if (bootstrapOwner) {
       return {
         uid: user.uid,
@@ -158,7 +152,7 @@ export async function resolveFirestoreUserProfile(user: User): Promise<MtsUserPr
     };
   }
 
-  // First-time Firebase Auth login: strictly create `student` role unless verified bootstrap Super Admin
+  // First-time verified Firebase Auth sign-in: strictly creates `student` role unless verified bootstrap Super Admin
   const initialRole: CanonicalMtsRole = bootstrapOwner ? 'super_admin' : 'student';
   const cleanEmail = (user.email || '').trim().toLowerCase();
   const cleanName = (user.displayName || cleanEmail.split('@')[0] || 'MTS Student').slice(0, 120);
@@ -237,12 +231,12 @@ export async function loginStudentWithCredentials(
   const password = rawPassword;
 
   if (!identifier || !password.trim()) {
-    throw new Error('Please enter both your email (or Student ID) and password.');
+    throw new Error('Please enter both your Student Email / Student ID and password.');
   }
 
   const isEmailIdentifier = identifier.includes('@');
 
-  // 1. Primary Production Auth Path: Firebase Authentication (works identically on Vercel & Cloud Run)
+  // 1. Primary Production Auth Path: Firebase Email/Password Authentication
   if (isEmailIdentifier) {
     try {
       const cred = await signInWithEmailAndPassword(auth, identifier.toLowerCase(), password);
@@ -250,9 +244,7 @@ export async function loginStudentWithCredentials(
 
       if (profile.status !== 'active') {
         await signOut(auth);
-        throw new Error(
-          `Your MTS account is currently ${profile.status.toUpperCase()}. Contact MTS Support on WhatsApp (03013634695).`
-        );
+        throw new Error('Your MTS account is currently disabled. Please contact MTS administration.');
       }
 
       const backendSync = await syncFirebaseSessionWithBackend(cred.user);
@@ -260,8 +252,7 @@ export async function loginStudentWithCredentials(
       return { profile, studentAccount };
     } catch (fbError) {
       const fbCode = (fbError as { code?: string })?.code || '';
-      // Only fall back to legacy Express MTS-ID/email password store when backend is actually reachable
-      // AND Firebase reported user-not-found / invalid-credential (preserving legacy provisioned accounts)
+      // Preserve compatibility with existing Express-provisioned student records when backend is reachable
       if (
         fbCode === 'auth/user-not-found' ||
         fbCode === 'auth/invalid-credential' ||
@@ -282,7 +273,7 @@ export async function loginStudentWithCredentials(
     }
   }
 
-  // 2. Non-email Student ID login (e.g. MTS-2026-001) via Express backend when available
+  // 2. Existing MTS Student ID + Password login via Express backend when available
   const legacyResult = await tryLegacyStudentBackendLogin(identifier, password);
   if (legacyResult.status === 'AUTHENTICATED') {
     return {
@@ -291,13 +282,10 @@ export async function loginStudentWithCredentials(
     };
   }
   if (legacyResult.status === 'BACKEND_DENIED') {
-    throw new Error(legacyResult.message || 'Invalid Student ID or password.');
+    throw new Error(legacyResult.message || 'Incorrect email/ID or password. Please try again.');
   }
 
-  // Static Vercel deployment does not run Express `/api/auth/student-login`
-  throw new Error(
-    'Please sign in with your registered Email address and password (or Google Sign-In). Student ID-only sign-in requires the live MTS API server.'
-  );
+  throw new Error('Please sign in using your registered MTS email address and password.');
 }
 
 async function tryLegacyStudentBackendLogin(
@@ -321,7 +309,7 @@ async function tryLegacyStudentBackendLogin(
     if (!parsed.ok || !parsed.data?.student) {
       return {
         status: 'BACKEND_DENIED',
-        message: parsed.data?.error || 'Invalid Student ID or password.',
+        message: parsed.data?.error || 'Incorrect email/ID or password. Please try again.',
       };
     }
     const stu = parsed.data.student;
@@ -345,43 +333,6 @@ async function tryLegacyStudentBackendLogin(
   }
 }
 
-export async function loginWithGoogleAccount(
-  requiredScope: 'student' | 'staff_or_admin'
-): Promise<{
-  profile: MtsUserProfile;
-  studentAccount?: StudentAccount;
-}> {
-  try {
-    const result = await signInWithPopup(auth, googleSignInProvider);
-    const profile = await resolveFirestoreUserProfile(result.user);
-
-    if (profile.status !== 'active') {
-      await signOut(auth);
-      throw new Error(
-        `Your MTS account is currently ${profile.status.toUpperCase()}. Contact MTS Administration.`
-      );
-    }
-
-    if (requiredScope === 'staff_or_admin' && !isStaffOrAdminRole(profile.role)) {
-      await signOut(auth);
-      throw new Error(
-        'Access denied: This Google account does not have Staff, Teacher, or Administrator privileges. Students should sign in via the Student Portal.'
-      );
-    }
-
-    const backendSync = await syncFirebaseSessionWithBackend(result.user);
-    return {
-      profile,
-      studentAccount:
-        profile.role === 'student'
-          ? backendSync.studentAccount || buildStudentAccountFromProfile(profile)
-          : undefined,
-    };
-  } catch (err) {
-    throw new Error(mapAuthErrorToUserMessage(err));
-  }
-}
-
 export async function loginStaffOrAdminWithCredentials(
   rawEmail: string,
   rawPassword: string
@@ -390,46 +341,57 @@ export async function loginStaffOrAdminWithCredentials(
   const password = rawPassword;
 
   if (!email || !password.trim()) {
-    throw new Error('Staff or Administrator email and password are required.');
+    throw new Error('Please enter both your MTS email/ID and password.');
   }
 
-  // 1. Primary Production Auth Path: Firebase Authentication + Firestore role verification
-  try {
-    const cred = await signInWithEmailAndPassword(auth, email, password);
-    const profile = await resolveFirestoreUserProfile(cred.user);
+  // 1. Primary Production Auth Path: Firebase Email/Password Authentication + Firestore Role Verification
+  if (email.includes('@')) {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      const profile = await resolveFirestoreUserProfile(cred.user);
 
-    if (profile.status !== 'active') {
-      await signOut(auth);
-      throw new Error(`Access denied: Account status is ${profile.status.toUpperCase()}.`);
-    }
-
-    if (!isStaffOrAdminRole(profile.role)) {
-      await signOut(auth);
-      throw new Error(
-        'Access denied: This account is registered as a Student and cannot access Staff/Teacher or Admin portals.'
-      );
-    }
-
-    await syncFirebaseSessionWithBackend(cred.user);
-    return { profile };
-  } catch (fbError) {
-    const fbCode = (fbError as { code?: string })?.code || '';
-    // Preserve compatibility with full-stack Express Admin credentials when backend is reachable
-    if (
-      fbCode === 'auth/user-not-found' ||
-      fbCode === 'auth/invalid-credential' ||
-      fbCode === 'auth/operation-not-allowed'
-    ) {
-      const legacyAdmin = await tryLegacyAdminBackendLogin(email, password);
-      if (legacyAdmin.status === 'AUTHENTICATED') {
-        return { profile: legacyAdmin.profile };
+      if (profile.status !== 'active') {
+        await signOut(auth);
+        throw new Error('Your MTS account is currently disabled. Please contact MTS administration.');
       }
-      if (legacyAdmin.status === 'BACKEND_DENIED') {
-        throw new Error(legacyAdmin.message);
+
+      if (!isStaffOrAdminRole(profile.role)) {
+        await signOut(auth);
+        throw new Error(
+          'Access denied: This account is registered as a Student and cannot access Staff, Teacher, or Admin portals.'
+        );
       }
+
+      await syncFirebaseSessionWithBackend(cred.user);
+      return { profile };
+    } catch (fbError) {
+      const fbCode = (fbError as { code?: string })?.code || '';
+      if (
+        fbCode === 'auth/user-not-found' ||
+        fbCode === 'auth/invalid-credential' ||
+        fbCode === 'auth/operation-not-allowed'
+      ) {
+        const legacyAdmin = await tryLegacyAdminBackendLogin(email, password);
+        if (legacyAdmin.status === 'AUTHENTICATED') {
+          return { profile: legacyAdmin.profile };
+        }
+        if (legacyAdmin.status === 'BACKEND_DENIED') {
+          throw new Error(legacyAdmin.message);
+        }
+      }
+      throw new Error(mapAuthErrorToUserMessage(fbError));
     }
-    throw new Error(mapAuthErrorToUserMessage(fbError));
   }
+
+  // 2. Non-email Staff ID fallback when Express backend is reachable
+  const legacyAdmin = await tryLegacyAdminBackendLogin(email, password);
+  if (legacyAdmin.status === 'AUTHENTICATED') {
+    return { profile: legacyAdmin.profile };
+  }
+  if (legacyAdmin.status === 'BACKEND_DENIED') {
+    throw new Error(legacyAdmin.message);
+  }
+  throw new Error('Please enter your registered MTS Staff/Administrator email address and password.');
 }
 
 async function tryLegacyAdminBackendLogin(
@@ -456,7 +418,7 @@ async function tryLegacyAdminBackendLogin(
     if (!parsed.ok || !parsed.data?.admin) {
       return {
         status: 'BACKEND_DENIED',
-        message: parsed.data?.error || 'Invalid administrator or staff credentials.',
+        message: parsed.data?.error || 'Incorrect email/ID or password. Please try again.',
       };
     }
     return {
@@ -483,9 +445,9 @@ export async function requestPasswordReset(rawEmail: string): Promise<string> {
   }
   try {
     await sendPasswordResetEmail(auth, email);
-    return `If an MTS Firebase account exists for ${email}, a password reset link has been sent to your inbox (check Spam/Junk if needed).`;
+    return `If an MTS account exists for ${email}, a password reset link has been sent to your email address.`;
   } catch (err) {
-    throw new Error(mapAuthErrorToUserMessage(err, 'Unable to send password reset email.'));
+    throw new Error(mapAuthErrorToUserMessage(err, 'Unable to send password reset email right now.'));
   }
 }
 
@@ -528,7 +490,7 @@ export async function listFirestoreUsersForAdmin(): Promise<ManagedFirestoreUser
 }
 
 /**
- * Admin-only Firestore user role/status update (protected by firestore.rules `isAdmin()`).
+ * Admin-only Firestore user role/status update (protected by firestore.rules `isAdmin()` / `isSuperAdmin()`).
  */
 export async function updateFirestoreUserRoleAndStatus(
   targetUid: string,
