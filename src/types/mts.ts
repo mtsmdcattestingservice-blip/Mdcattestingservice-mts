@@ -1,7 +1,7 @@
 export type SubjectId = 'biology' | 'chemistry' | 'physics' | 'english' | 'logical-reasoning';
 
 export type QuestionDifficulty = 'Easy' | 'Moderate' | 'Difficult';
-export type QuestionSourceType = 'PAST_PAPER' | 'MTS_BOOK' | 'MTS_ORIGINAL' | 'MTS_GENERATED';
+export type QuestionSourceType = 'ORIGINAL_PDF' | 'PAST_PAPER' | 'MTS_BOOK' | 'MTS_ORIGINAL' | 'MTS_GENERATED';
 export type AuthenticityStatus =
   | 'AUTHENTIC_VERIFIED'
   | 'AUTHENTIC_SUPPLIED'
@@ -187,6 +187,20 @@ export interface CanonicalQuestion {
   scopedStudentId?: string;
   sourceReferences?: string[];
   verificationStatus?: 'VERIFIED' | 'PENDING_REVIEW' | 'NEEDS_HUMAN_REVIEW' | 'ANSWER_NOT_VERIFIED';
+  questionNumber?: number;
+  chapterNumber?: number;
+  subjectChapterIndex?: number;
+  sourceId?: string;
+  pdfPage?: number;
+  explanationStatedKey?: 'A' | 'B' | 'C' | 'D';
+  validationStatus?: 'PASS' | 'SOURCE_CONFLICT';
+  sourceAnswer?: 'A' | 'B' | 'C' | 'D' | null;
+  recoveredAnswer?: 'A' | 'B' | 'C' | 'D' | null;
+  verifiedAnswer?: 'A' | 'B' | 'C' | 'D';
+  duplicateGroupId?: string;
+  learningObjectiveId?: string;
+  conceptId?: string;
+  repeatReason?: RepeatReason;
   createdAt: string;
 }
 
@@ -318,6 +332,9 @@ export interface StudentAccount {
   bookmarkedSectionIds: string[];
   completedSectionIds: string[];
   bookmarkedQuestionIds?: string[];
+  bookmarkedChapters?: string[];
+  bookmarkedTopics?: string[];
+  customTestSlots?: SelfCustomTestSlotConfig[];
   createdAt: string;
   lastLoginAt: string;
 }
@@ -423,8 +440,8 @@ export interface StudyTimetablePlan {
 
 export interface RevisionTaskItem {
   id: string;
-  studentId: string;
-  source:
+  studentId?: string;
+  source?:
     | 'MTS Book'
     | 'Chapter Notes'
     | 'Notes Lab'
@@ -436,13 +453,17 @@ export interface RevisionTaskItem {
   subjectName: string;
   chapterTitle: string;
   topic: string;
-  keyPoint: string;
-  whyItMatters: string;
-  quickRecallPrompt: string;
-  quickRecallAnswer: string;
+  keyPoint?: string;
+  whyItMatters?: string;
+  quickRecallPrompt?: string;
+  quickRecallAnswer?: string;
   relatedQuestionId?: string;
-  revisionBucket:
+  revisionBucket?:
     | 'TODAY'
+    | '3-DAY'
+    | '7-DAY'
+    | '14-DAY'
+    | 'FINAL_CRASH'
     | 'THIS_WEEK'
     | 'UPCOMING'
     | 'OVERDUE'
@@ -451,8 +472,11 @@ export interface RevisionTaskItem {
     | 'DEFINITIONS'
     | 'HIGH_YIELD_TABLES'
     | 'PAST_PAPER_POINTS';
-  revisionDate: string;
-  masteryStatus: 'DUE' | 'IN_PROGRESS' | 'MASTERED';
+  bucket?: 'TODAY' | '3-DAY' | '7-DAY' | '14-DAY' | 'FINAL_CRASH' | string;
+  reason?: string;
+  completed?: boolean;
+  revisionDate?: string;
+  masteryStatus?: 'DUE' | 'IN_PROGRESS' | 'MASTERED';
 }
 
 export interface QuestionAttempt {
@@ -519,6 +543,7 @@ export type NoteColorTheme =
 
 export interface GeneratedStudyNote {
   id: string;
+  serialNumber?: string;
   studentId: string;
   subjectId: SubjectId;
   chapterTitle: string;
@@ -526,9 +551,11 @@ export interface GeneratedStudyNote {
   subtopicTitle?: string;
   executiveSummary?: string;
   noteStyle: string;
+  noteType?: string;
+  pageLengthTarget?: string;
   colorTheme?: NoteColorTheme;
-  language?: 'English' | 'Urdu' | 'Roman Urdu';
-  detailLevel?: 'Concise' | 'Standard MDCAT' | 'Deep Comprehensive';
+  language?: 'English' | 'Urdu' | 'Roman Urdu' | 'Dual Language';
+  detailLevel?: 'Concise' | 'Simple' | 'Standard MDCAT' | 'Deep' | 'Deep Comprehensive' | 'Expert Teacher';
   learningObjectives: string[];
   coreConcepts: { heading: string; body: string }[];
   flowchart: { step: string; detail: string }[];
@@ -551,15 +578,20 @@ export interface GeneratedStudyNote {
 export interface FlashcardItem {
   id: string;
   subjectId: SubjectId;
+  chapterId?: string;
   chapterTitle: string;
   topic?: string;
+  deckType?: string;
   difficulty?: QuestionDifficulty;
   source?: string;
-  front: string;
-  back: string;
+  front?: string;
+  back?: string;
+  frontPrompt?: string;
+  backAnswer?: string;
+  memoryHook?: string;
   status: 'NEW' | 'KNOWN' | 'UNSURE' | 'NOT_KNOWN';
   bookmarked?: boolean;
-  nextReviewDate: string;
+  nextReviewDate?: string;
   lastReviewedAt?: string;
 }
 
@@ -688,3 +720,754 @@ export interface BiomoleculeReport {
   features: { type: string; location: string; description: string }[];
   externalLinks: { label: string; url: string }[];
 }
+
+export type NotesProvenanceCategory =
+  | 'Original Uploaded Notes'
+  | 'Existing MTS Notes'
+  | 'Newly Uploaded Notes'
+  | 'MTS Enhanced Notes'
+  | 'AI-Generated Supplementary Notes';
+
+export interface SelfCustomTestAttemptSummary {
+  sessionId: string;
+  slotNumber: number;
+  testName: string;
+  score: number;
+  requestedQuestionCount?: number;
+  totalQuestions: number;
+  attemptedCount?: number;
+  percentage: number;
+  accuracyPercentage?: number;
+  correctCount: number;
+  incorrectCount: number;
+  unattemptedCount: number;
+  timeUsedSeconds: number;
+  completedAt: string;
+  feedbackMode?: 'TUTOR' | 'EXAM';
+  subjectBreakdown: Record<string, { total: number; correct: number; incorrect: number; unattempted: number }>;
+  chapterBreakdown: Record<string, { total: number; correct: number; incorrect: number; unattempted: number }>;
+  topicBreakdown?: Record<string, { total: number; correct: number; incorrect: number; unattempted: number }>;
+  difficultyBreakdown?: Record<string, { total: number; correct: number; incorrect: number; unattempted: number }>;
+  questionTypeBreakdown?: Record<string, { total: number; correct: number; incorrect: number; unattempted: number }>;
+  questions: CanonicalQuestion[];
+  answers: Record<string, 'A' | 'B' | 'C' | 'D'>;
+}
+
+export interface SelfCustomTestSlotConfig {
+  slotNumber: number; // 1..10
+  slotLabel: string; // "Self-Custom Test 01" .. "Self-Custom Test 10"
+  customName: string;
+  status: 'NOT_CONFIGURED' | 'CONFIGURED' | 'COMPLETED';
+  subjectSelection: SubjectId | 'mixed';
+  subjectIds: SubjectId[];
+  chapterSelectionMode: 'ONE' | 'SINGLE' | 'MULTIPLE' | 'ALL' | 'CUSTOM';
+  selectedChapters: string[];
+  selectedTopics?: string[];
+  questionCount: number;
+  difficulty: QuestionDifficulty | 'Mixed';
+  questionType:
+    | 'Conceptual'
+    | 'Fact-Based'
+    | 'Application-Based'
+    | 'Recall'
+    | 'Definition'
+    | 'Numerical'
+    | 'Analytical'
+    | 'Diagram-Based'
+    | 'Graph-Based'
+    | 'Comparison'
+    | 'Scenario-Based'
+    | 'Reasoning'
+    | 'Logical Deduction'
+    | 'Mixed';
+  questionSource: 'ORIGINAL_PDF' | 'ADMIN_APPROVED' | 'AI_GENERATED' | 'PAST_PAPER' | 'MIXED' | 'ALL_SOURCES';
+  freshnessRule?: 'ALL_VERIFIED' | 'PREFER_UNSEEN' | 'UNSEEN_ONLY';
+  previousAttemptPreference?: 'INCLUDE_ALL' | 'EXCLUDE_CORRECT' | 'WRONG_ONLY';
+  timedMode: 'TIMED' | 'UNTIMED' | 'CUSTOM_DURATION';
+  durationMinutes: number;
+  feedbackMode?: 'TUTOR' | 'EXAM';
+  questionOrder: 'RANDOM' | 'FIXED';
+  randomOptionOrder: boolean;
+  eligiblePoolCount?: number;
+  updatedAt: string;
+  lastAttempt?: SelfCustomTestAttemptSummary;
+}
+
+export interface PdfChapterSummary {
+  chapterNumber: number;
+  subjectId: SubjectId;
+  subjectName: string;
+  subjectChapterIndex: number;
+  chapterId: string;
+  chapterTitle: string;
+  expectedQuestions: number;
+  importedQuestions: number;
+  linkedAnswerKeys: number;
+  linkedExplanations: number;
+  conflictsCount: number;
+  startPage: number;
+  endPage: number;
+  validationStatus: 'PASS' | 'FAIL';
+}
+
+export interface PdfConflictRecord {
+  questionId: string;
+  subjectName: string;
+  chapterTitle: string;
+  questionNumber: number;
+  answerKeyOption: 'A' | 'B' | 'C' | 'D';
+  explanationStatedOption: 'A' | 'B' | 'C' | 'D';
+  pdfPage: number;
+  resolutionStatus?: 'UNRESOLVED' | 'RESOLVED_KEEP_KEY' | 'RESOLVED_USE_EXPLANATION';
+  resolvedBy?: string;
+  resolvedAt?: string;
+}
+
+export interface PdfIngestionReport {
+  sourceId: string;
+  sourceVersion: number;
+  fileName: string;
+  filePath: string;
+  fileHash: string;
+  totalPages: number;
+  ingestionTimestamp: string;
+  parserVersion: string;
+  validationVersion: string;
+  expectedChapters: number;
+  importedChapters: number;
+  expectedQuestions: number;
+  importedQuestions: number;
+  missingCount: number;
+  duplicateCount: number;
+  malformedCount: number;
+  unlinkedAnswerKeys: number;
+  unlinkedExplanations: number;
+  conflictingRecordsCount: number;
+  validationStatus: 'PASS' | 'FAIL';
+  subjectBreakdown: Record<SubjectId, { chapters: number; questions: number }>;
+  chapters: PdfChapterSummary[];
+  conflicts: PdfConflictRecord[];
+}
+
+export interface SourceVersionSnapshot {
+  versionId: string;
+  sourceId: string;
+  createdAt: string;
+  createdBy: string;
+  totalQuestions: number;
+  totalChapters: number;
+  fileHash: string;
+  notes: string;
+}
+
+export type QuestionIssueReason =
+  | 'Incorrect Answer'
+  | 'Incorrect Explanation'
+  | 'Wrong Subject'
+  | 'Wrong Chapter'
+  | 'Duplicate'
+  | 'Missing Option'
+  | 'Incomplete Question'
+  | 'Ambiguous Wording'
+  | 'Other'
+  | 'Wrong answer'
+  | 'Unclear question'
+  | 'Wrong option'
+  | 'Incorrect explanation'
+  | 'Typo'
+  | 'Technical problem';
+
+export interface QuestionIssueReport {
+  id: string;
+  questionId: string;
+  subjectName: string;
+  chapterTitle: string;
+  questionNumber?: number;
+  sourceDocument?: string;
+  selectedOption?: 'A' | 'B' | 'C' | 'D' | null;
+  studentAttemptContext?: string;
+  studentId: string;
+  studentName: string;
+  reason: QuestionIssueReason;
+  comment: string;
+  status: 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
+  adminResolutionNote?: string;
+  reportedAt: string;
+  resolvedAt?: string;
+}
+
+export interface UploadedNoteChapterRecord {
+  id: string;
+  sourceVersionId: string;
+  sourceDocumentName: string;
+  sourcePdfPath: string;
+  provenanceCategory: NotesProvenanceCategory;
+  subjectId: SubjectId;
+  subjectName: string;
+  chapterNumber: number;
+  subjectChapterIndex: number;
+  chapterId: string;
+  chapterTitle: string;
+  startPage: number;
+  endPage: number;
+  totalPagesInChapter: number;
+  topics: string[];
+  subtopics: string[];
+  keyDefinitions: { term: string; definition: string }[];
+  coreConcepts: string[];
+  importantExamPoints: string[];
+  tablesAndFormulas: string[];
+  diagramsAndFlowcharts: ({ step: string; detail: string } | string)[];
+  extractedTextExcerpts: { page: number; heading: string; excerpt: string }[];
+  verificationStatus: 'VERIFIED_EXTRACTED';
+  overlapHandlingStatus: 'ADDED_AS_ADDITIONAL_MATERIAL_WITHOUT_OVERWRITING';
+  updatedAt: string;
+}
+
+export interface UploadedNotesRegistryPayload {
+  sourceVersionId: string;
+  sourceDocumentName: string;
+  sourcePdfPath: string;
+  fileHash: string;
+  totalPages: number;
+  totalChapters: number;
+  provenanceCategory: NotesProvenanceCategory;
+  preservationGuarantee: string;
+  subjectBreakdown: Record<SubjectId, { chapters: number; pages: number }>;
+  chapters: UploadedNoteChapterRecord[];
+  ingestionTimestamp: string;
+}
+
+export type RepeatReason =
+  | 'MISTAKE_REVIEW'
+  | 'SPACED_REPETITION'
+  | 'STUDENT_REQUESTED'
+  | 'WEAK_AREA_REVIEW'
+  | 'TEACHER_ASSIGNED'
+  | 'INSUFFICIENT_ALTERNATIVES'
+  | 'EXAM_REVISION';
+
+export type ContentEntityType =
+  | 'MCQ'
+  | 'NOTE_SECTION'
+  | 'REVISION_ITEM'
+  | 'REVISION_CARD'
+  | 'FLASHCARD'
+  | 'DIFFICULT_TOPIC_LESSON'
+  | 'GENERATED_PRACTICE';
+
+export interface StudentContentExposureRecord {
+  exposureId: string;
+  studentId: string;
+  contentId: string;
+  contentType: ContentEntityType;
+  subjectId: SubjectId;
+  chapterId: string;
+  module: string;
+  sessionId: string;
+  shownAt: string;
+  answeredAt?: string;
+  selectedAnswer?: 'A' | 'B' | 'C' | 'D' | null;
+  correct?: boolean;
+  exposureCount: number;
+  lastSeenAt: string;
+  repeatReason?: RepeatReason;
+}
+
+export interface ShortageReconciliationSummary {
+  requestedCount: number;
+  verifiedUniqueEligibleCount: number;
+  unseenByStudentCount: number;
+  reviewEligibleSeenCount: number;
+  mtsGeneratedValidatedCount: number;
+  shortageCount: number;
+}
+
+export type DocumentSerialPrefix =
+  | 'MTS-NOTES'
+  | 'MTS-MCQ'
+  | 'MTS-TEST'
+  | 'MTS-REPORT'
+  | 'MTS-REVISION';
+
+export interface LearningContextState {
+  subjectId: SubjectId;
+  chapterId?: string;
+  chapterTitle: string;
+  topic?: string;
+  subtopic?: string;
+  topicId?: string;
+  subtopicId?: string;
+  lastQuestionId?: string;
+  lastNoteId?: string;
+  lastTestId?: string;
+  currentConversationId?: string;
+}
+
+export interface AdminBackupSnapshotRecord {
+  id: string;
+  snapshotId?: string;
+  driveFolderId?: string;
+  targetDriveFolderId: string;
+  folderPath?: string;
+  backupPath: string;
+  files?: string[];
+  createdAt: string;
+  createdBy?: string;
+  studentCount: number;
+  attemptCount: number;
+  noteCount: number;
+  exposureCount: number;
+  reportCount: number;
+  sizeBytes: number;
+  status: string;
+  sha256Checksum?: string;
+}
+
+export interface ContentNoveltyAuditReport {
+  totalCanonicalQuestions: number;
+  uniqueContentHashes: number;
+  exactDuplicateGroupsDetected: number;
+  nearDuplicateGroupsDetected: number;
+  quarantinedOrRejectedCount: number;
+  missingSourceQuestionNumberCount: number;
+  missingSourcePageCount: number;
+  verifiedAnswerCount: number;
+  recoveredAnswerCount: number;
+  totalStudentExposureRecords: number;
+  unintentionalRepeatViolations: number;
+  perStudentExposureSummary: Array<{
+    studentId: string;
+    totalExposures: number;
+    uniqueItemsSeen: number;
+    intentionalRepeats: number;
+  }>;
+  adminGoogleDriveFolderId?: string;
+  adminGoogleDriveFolderUrl?: string;
+  uploadedNotesSourceFile?: string;
+  uploadedNotesTotalPages?: number;
+  uploadedNotesChapters?: number;
+  totalSourceExpectedQuestions?: number;
+  totalImportedCanonicalQuestions?: number;
+  verifiedAnswerKeyCount?: number;
+  verifiedExplanationCount?: number;
+  exactHashCollisionCount?: number;
+  intentionalRepeatExposures?: number;
+}
+
+export interface DifficultTopicLessonSection {
+  id?: string;
+  sectionNumber: number;
+  stepNumber?: number;
+  title: string;
+  body: string;
+  bulletPoints?: string[];
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface DifficultTopicLessonResponse {
+  id: string;
+  lessonId?: string;
+  studentId?: string;
+  subjectId: SubjectId;
+  subjectName?: string;
+  chapterTitle: string;
+  topic: string;
+  topicTitle?: string;
+  subtopic?: string;
+  subtopicTitle?: string;
+  language: 'English' | 'Urdu' | 'Roman Urdu';
+  sections: DifficultTopicLessonSection[];
+  practiceQuestions: CanonicalQuestion[];
+  createdAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// MASTER PLATFORM UPGRADE — GOVERNANCE, ANALYTICS, INTEGRITY, TESTS & CMS
+// ---------------------------------------------------------------------------
+
+export type AnswerVisibilityMode = 'IMMEDIATE' | 'END_OF_TEST';
+
+export type ManagedTestCategory =
+  | 'FLP'
+  | 'MOCK_TEST'
+  | 'CHAPTER_TEST'
+  | 'SUBJECT_TEST'
+  | 'FULL_LENGTH'
+  | 'ADMIN_UPLOADED'
+  | 'CUSTOM_TEST'
+  | 'PRACTICE_TEST';
+
+export interface VisitorEventRecord {
+  id: string;
+  visitorHash: string;
+  studentId?: string | null;
+  isRegistered: boolean;
+  pagePath: string;
+  resourceTag?: string;
+  userAgent?: string;
+  timestamp: string;
+}
+
+export interface VisitorAnalyticsSummary {
+  totalVisitors: number;
+  uniqueVisitors: number;
+  visitorsToday: number;
+  visitorsLast7Days: number;
+  visitorsLast30Days: number;
+  visitorsThisMonth: number;
+  registeredVisits: number;
+  anonymousVisits: number;
+  monthlyTrend: Array<{ month: string; visits: number; uniqueVisitors: number }>;
+  mostVisitedPages: Array<{ pagePath: string; visits: number }>;
+  mostAccessedResources: Array<{ resource: string; count: number }>;
+}
+
+export interface NoteActivityEvent {
+  id: string;
+  studentId: string;
+  studentName?: string;
+  documentId: string;
+  serialNumber: string;
+  subjectId: SubjectId;
+  chapterTitle: string;
+  fileName: string;
+  action: 'VIEW' | 'DOWNLOAD';
+  sessionRef?: string;
+  timestamp: string;
+}
+
+export interface ExamIntegrityIncident {
+  id: string;
+  studentId: string;
+  studentName?: string;
+  testId: string;
+  testTitle: string;
+  attemptId: string;
+  questionId?: string;
+  eventType: 'COPY_ATTEMPT' | 'CUT_ATTEMPT' | 'CONTEXT_MENU' | 'PRINT_SHORTCUT';
+  copyEventCount: number;
+  warningLevel: 'WARNING_1' | 'WARNING_2' | 'FINAL_WARNING' | 'LOCKED';
+  locked: boolean;
+  unlockedBy?: string;
+  unlockedAt?: string;
+  unlockReason?: string;
+  timestamp: string;
+}
+
+export interface ManagedOnlineTest {
+  id: string;
+  testCode: string;
+  title: string;
+  description: string;
+  category: ManagedTestCategory;
+  flpNumber?: number;
+  subjectId: SubjectId | 'mixed';
+  chapters: string[];
+  totalQuestions: number;
+  durationMinutes: number;
+  totalMarks: number;
+  negativeMarking: boolean;
+  questionOrder: 'SEQUENTIAL' | 'RANDOMIZED';
+  answerVisibilityMode: AnswerVisibilityMode;
+  allowReferenceNotes: boolean;
+  availabilityStart?: string;
+  availabilityEnd?: string;
+  eligibility: 'ALL_ACTIVE_STUDENTS' | 'PREMIUM_ONLY';
+  publicationStatus: 'DRAFT' | 'REVIEW_REQUIRED' | 'PUBLISHED' | 'ARCHIVED';
+  sourceInfo: string;
+  googleFormUrl?: string;
+  questionIds: string[];
+  inlineQuestions?: CanonicalQuestion[];
+  createdBy: string;
+  createdAt: string;
+  publishedAt?: string;
+}
+
+export interface ProtectedTestQuestionView {
+  id: string;
+  subjectId: SubjectId;
+  subjectName: string;
+  chapterId: string;
+  chapterTitle: string;
+  topic: string;
+  questionNumber?: number;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  difficulty: QuestionDifficulty;
+  questionType: QuestionTypeCategory;
+  sourceDocument: string;
+  // Present ONLY when AnswerVisibilityMode === 'IMMEDIATE' or after official submission
+  correctOption?: 'A' | 'B' | 'C' | 'D';
+  correctAnswerText?: string;
+  explanation?: string;
+}
+
+export interface HistoricalQuestionSnapshot {
+  id: string;
+  subjectId: SubjectId;
+  subjectName: string;
+  chapterId: string;
+  chapterTitle: string;
+  topic: string;
+  questionNumber?: number;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: 'A' | 'B' | 'C' | 'D';
+  explanation: string;
+  difficulty: QuestionDifficulty;
+  questionType: QuestionTypeCategory;
+  sourceDocument: string;
+  capturedAt: string;
+}
+
+export interface HistoricalReviewItem {
+  questionId: string;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  subjectId?: SubjectId;
+  subjectName: string;
+  chapterTitle: string;
+  topic?: string;
+  difficulty?: QuestionDifficulty;
+  selectedOption: 'A' | 'B' | 'C' | 'D' | null;
+  correctOption: 'A' | 'B' | 'C' | 'D';
+  isCorrect: boolean;
+  explanation: string;
+  snapshotVersion?: string;
+}
+
+export interface ManagedTestAttempt {
+  id: string;
+  testId: string;
+  testTitle: string;
+  category: ManagedTestCategory;
+  studentId: string;
+  answerVisibilityMode: AnswerVisibilityMode;
+  status: 'IN_PROGRESS' | 'SUBMITTED' | 'LOCKED';
+  copyEventCount: number;
+  lockReason?: string;
+  lockedAt?: string;
+  unlockedBy?: string;
+  unlockedAt?: string;
+  warningAcknowledgedAt: string;
+  startedAt: string;
+  updatedAt: string;
+  submittedAt?: string;
+  timeSpentSeconds: number;
+  responses: Record<string, 'A' | 'B' | 'C' | 'D' | null>;
+  questionIds: string[];
+  questionSnapshots?: HistoricalQuestionSnapshot[];
+  reviewItemsSnapshot?: HistoricalReviewItem[];
+  resultSummary?: {
+    totalQuestions: number;
+    correctCount: number;
+    incorrectCount: number;
+    unansweredCount: number;
+    totalMarks: number;
+    percentage: number;
+    subjectBreakdown: Record<string, { total: number; correct: number; incorrect: number; unanswered: number }>;
+    chapterBreakdown: Array<{ chapterTitle: string; subjectName: string; total: number; correct: number; accuracyPct: number }>;
+    recommendedRevisionTopics: string[];
+  };
+}
+
+export interface StudentActivityRecord {
+  id: string;
+  studentId: string;
+  category:
+    | 'REGISTRATION'
+    | 'LOGIN'
+    | 'APPLICATION'
+    | 'TEST_STARTED'
+    | 'TEST_COMPLETED'
+    | 'NOTE_VIEWED'
+    | 'NOTE_DOWNLOADED'
+    | 'COPY_WARNING'
+    | 'TEST_LOCKED'
+    | 'TEST_UNLOCKED'
+    | 'ADMIN_ACTION';
+  summary: string;
+  metadata?: Record<string, string | number | boolean>;
+  timestamp: string;
+}
+
+export interface ChapterCoverageRow {
+  subjectId: SubjectId;
+  subjectName: string;
+  chapterNumber: number;
+  chapterId: string;
+  chapterTitle: string;
+  verifiedCount: number;
+  draftCount: number;
+  targetCount: number;
+  gapCount: number;
+  coveragePct: number;
+  status: 'TARGET_MET' | 'IN_PROGRESS' | 'NEEDS_EXPANSION';
+}
+
+export interface PublishedNoteDocument {
+  id: string;
+  notesDocumentId: string;
+  subjectId: SubjectId;
+  subjectName: string;
+  chapterNumber: number;
+  chapterId: string;
+  chapterTitle: string;
+  title: string;
+  curriculumVersion: string;
+  edition: string;
+  pageCount: number;
+  publicationDate: string;
+  lastReviewedDate?: string;
+  publicationStatus: 'DRAFT' | 'PREVIEW' | 'APPROVED' | 'PUBLISHED' | 'ARCHIVED';
+  customBodyText?: string;
+  sourceReference: string;
+  uploadedBy: string;
+  downloadCount: number;
+  viewCount: number;
+  pdfUrl: string;
+}
+
+export type CmsWorkflowStatus = 'DRAFT' | 'PREVIEW' | 'APPROVED' | 'PUBLISHED';
+
+export interface WebsiteCmsConfig {
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroSubheadline: string;
+  heroDescription: string;
+  announcementBanner: string;
+  announcementActive: boolean;
+  whatsappSupportNumber: string;
+  whatsappSupportLink: string;
+  featuredResourceSummary: string;
+  workflowStatus: CmsWorkflowStatus;
+  draftPreview?: {
+    heroEyebrow: string;
+    heroHeadline: string;
+    heroSubheadline: string;
+    heroDescription: string;
+    announcementBanner: string;
+    announcementActive: boolean;
+    featuredResourceSummary: string;
+    updatedBy: string;
+    updatedAt: string;
+  } | null;
+  publishedAt: string;
+  publishedBy: string;
+}
+
+export type AdminUploadCategory =
+  | 'NOTES'
+  | 'FLPS'
+  | 'STANDARD_TESTS'
+  | 'CUSTOM_TESTS'
+  | 'QUESTION_BANKS'
+  | 'ANSWER_KEYS'
+  | 'STUDY_BOOKS'
+  | 'PAST_PAPERS'
+  | 'WEBSITE_ASSETS'
+  | 'ANNOUNCEMENTS';
+
+export interface AdminUploadCentreRecord {
+  id: string;
+  category: AdminUploadCategory;
+  title: string;
+  fileName: string;
+  fileType: string;
+  sizeBytes: number;
+  subjectId?: SubjectId | 'mixed';
+  chapterTitle?: string;
+  description?: string;
+  extractedPreviewSnippet?: string;
+  workflowStatus: 'DRAFT' | 'PREVIEW' | 'APPROVED' | 'PUBLISHED' | 'ARCHIVED';
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+}
+
+export interface ManualTestQuestionInput {
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: 'A' | 'B' | 'C' | 'D';
+  explanation?: string;
+  subjectId?: SubjectId;
+  chapterTitle?: string;
+  difficulty?: QuestionDifficulty;
+}
+
+export interface IntelligentUploadRecord {
+  id: string;
+  title: string;
+  fileName: string;
+  fileType: string;
+  sizeBytes: number;
+  sha256Checksum: string;
+  version: number;
+  parentUploadId?: string;
+  rawText: string;
+  separateAnswerKeyText?: string;
+  separateExplanationText?: string;
+  detectedType: import('../utils/documentIntelligence').IntelligentDocumentType;
+  approvedType?: import('../utils/documentIntelligence').IntelligentDocumentType;
+  subjectId: SubjectId | 'mixed';
+  classLevel: 'Class 11' | 'Class 12' | 'Combined';
+  chapterId?: string | null;
+  chapterTitle: string;
+  destinationRoute:
+    | 'ONLINE_FLP'
+    | 'ONLINE_STANDARD_TEST'
+    | 'ONLINE_CHAPTER_TEST'
+    | 'ONLINE_SUBJECT_TEST'
+    | 'STUDENT_NOTES'
+    | 'QUESTION_BANK'
+    | 'PAST_PAPERS'
+    | 'CUSTOM_TEST_SOURCE';
+  workflowStatus: 'DRAFT_ANALYZED' | 'NEEDS_REVIEW' | 'PUBLISHED' | 'ARCHIVED';
+  analysisReport: import('../utils/documentIntelligence').DocumentAnalysisReport;
+  publishedTargets?: {
+    testId?: string;
+    noteId?: string;
+    notesDocumentId?: string;
+    questionIdsAdded?: string[];
+  };
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+}
+
+export type {
+  AnatomyGeometryKey,
+  AnatomyOrganRecord,
+  AnatomyStructureDetail,
+  PhysiologyProcessStage,
+} from '../data/anatomyCatalog.ts';
+export type {
+  DocumentAnalysisReport,
+  IntelligentDocumentType,
+  MergedMcqPreviewItem,
+  NotesCompletenessReport,
+  NotesInventorySection,
+} from '../utils/documentIntelligence.ts';
+
+
+
+
+

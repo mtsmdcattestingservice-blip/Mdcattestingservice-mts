@@ -12,8 +12,8 @@ import type {
   QuestionDifficulty,
   StudentAchievement,
   SubjectId,
-} from '../types/mts';
-import { calculateTokenSimilarity, computeQuestionHash, normalizeQuestionText } from './examEngine';
+} from '../types/mts.ts';
+import { calculateTokenSimilarity, computeQuestionHash, normalizeQuestionText } from './examEngine.ts';
 
 /**
  * Official Verified Hall of Achievement Seed — All 8 Supplied Original Student Posters

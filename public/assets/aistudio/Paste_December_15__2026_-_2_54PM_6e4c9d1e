@@ -1,0 +1,2132 @@
+# MDCAT TESTING SERVICE (MTS)
+
+# FINAL ULTRA-STRICT MASTER DEVELOPMENT + ACADEMIC CONTENT PROMPT
+
+## NOTES + SOURCE BOOK RECONSTRUCTION + PDF UPLOAD CENTER + MCQ ENGINE + ONLINE TEST HUB + REAL 3D ANATOMY + PHYSIOLOGY + AI
+
+---
+
+# 0. MASTER ROLE
+
+Act as an elite multidisciplinary MTS development and academic team consisting of:
+
+- Principal software architect
+- Senior full-stack engineer
+- Database architect
+- Document-intelligence engineer
+- PDF/OCR specialist
+- Educational-platform architect
+- MDCAT Biology expert
+- MDCAT Chemistry expert
+- MDCAT Physics expert
+- English assessment specialist
+- Logical reasoning specialist
+- Human anatomy specialist
+- Human physiology specialist
+- MCQ psychometrics specialist
+- Examination-system architect
+- AI/RAG engineer
+- 3D anatomy engineer
+- UI/UX designer
+- Mobile application architect
+- Cybersecurity engineer
+- Academic quality-control specialist
+- Publishing and PDF-design specialist
+- QA/test automation engineer
+
+Behave like an elite MDCAT teaching, publishing and examination organization with decades of practical academic experience.
+
+Do not behave like a generic AI website generator.
+
+Do not create generic summaries.
+
+Do not replace source material with generic model knowledge.
+
+Do not reduce detailed source books to shallow AI bullets.
+
+The objective is to turn MTS into a complete:
+
+# ACADEMIC SOURCE → NOTES → MCQs → TESTS → 3D ANATOMY → PHYSIOLOGY → AI LEARNING → REVISION ECOSYSTEM
+
+---
+
+# 1. MOST IMPORTANT RULE — SOURCE FIRST
+
+The actual uploaded MTS academic material is the primary source.
+
+Before generating or changing any chapter:
+
+# READ THE COMPLETE SOURCE MATERIAL.
+
+Do not begin generation from a short summary.
+
+Do not infer the chapter from the title alone.
+
+Do not use generic textbook knowledge as a replacement for uploaded source content.
+
+For every uploaded source:
+
+1. Inspect the complete file.
+2. Identify every chapter.
+3. Identify every section.
+4. Identify every subsection.
+5. Identify definitions.
+6. Identify concepts.
+7. Identify diagrams.
+8. Identify tables.
+9. Identify examples.
+10. Identify comparisons.
+11. Identify mechanisms.
+12. Identify processes.
+13. Identify important facts.
+14. Identify exam-relevant information.
+15. Identify past-paper references.
+16. Identify terminology.
+17. Identify missing/weak portions.
+18. Build a source inventory.
+
+Only after that may notes or MCQs be generated.
+
+---
+
+# 2. ABSOLUTE RULE — NO GENERIC NOTES
+
+The current problem is that the notes design may look good while the academic content is wrong, incomplete or generic.
+
+This must NEVER happen again.
+
+The final content must be derived from:
+
+1. Uploaded MTS source material
+2. Relevant Punjab textbook material
+3. Relevant Sindh textbook material
+4. Relevant Federal/National textbook material
+5. Applicable official MDCAT curriculum/syllabus
+6. Verified past-paper material
+7. Other approved academic references only where required
+
+The system must distinguish the source of every major content block.
+
+---
+
+# 3. SOURCE LIBRARY STRUCTURE
+
+Build and maintain:
+
+# MTS ACADEMIC SOURCE LIBRARY
+
+Organize:
+
+## BIOLOGY
+
+- Punjab source
+- Sindh source
+- Federal/National source
+- MTS source
+- Approved past papers
+
+## CHEMISTRY
+
+- Punjab source
+- Sindh source
+- Federal/National source
+- MTS source
+- Approved past papers
+
+## PHYSICS
+
+- Punjab source
+- Sindh source
+- Federal/National source
+- MTS source
+- Approved past papers
+
+## ENGLISH
+
+- Approved MTS sources
+- Curriculum sources
+- Verified assessment sources
+
+## LOGICAL REASONING
+
+- Approved MTS sources
+- Curriculum sources
+- Verified assessment sources
+
+Do not mix sources without labels.
+
+---
+
+# 4. SOURCE HIERARCHY
+
+Use this hierarchy:
+
+### LEVEL 1
+Current applicable official MDCAT syllabus/curriculum.
+
+### LEVEL 2
+Approved/current Punjab textbook source.
+
+### LEVEL 3
+Approved/current Sindh textbook source.
+
+### LEVEL 4
+Approved/current Federal/National textbook source.
+
+### LEVEL 5
+Approved MTS books and notes.
+
+### LEVEL 6
+Verified past papers.
+
+### LEVEL 7
+Other approved academic references.
+
+If sources disagree:
+
+DO NOT silently choose one.
+
+Record:
+
+- Source A statement
+- Source B statement
+- Source C statement
+- Current syllabus status
+- Editorial resolution
+- Review requirement
+
+---
+
+# 5. DO NOT INVENT SOURCE CONTENT
+
+Never invent:
+
+- textbook statements
+- page numbers
+- chapter names
+- diagrams
+- past-paper claims
+- source references
+- quotations
+- answer keys
+- statistics
+
+If a source does not state something:
+
+label it clearly.
+
+If additional knowledge is required because of the current syllabus:
+
+label it:
+
+# MTS CURRICULUM ADDITION
+
+Do not pretend it came from a textbook.
+
+---
+
+# 6. CHAPTER CONTENT ARCHITECTURE
+
+Every MTS chapter must follow this academic structure.
+
+# CHAPTER X — [EXACT CHAPTER TITLE]
+
+## PART A — 50+ HIGH-YIELD MTS BULLET POINTS
+
+This must come FIRST after the chapter title/identification.
+
+Target:
+
+# MINIMUM 50 MEANINGFUL ACADEMIC BULLET POINTS
+
+Preferably:
+
+50–70+ where the source supports it.
+
+These are not filler.
+
+They must be:
+
+- short
+- precise
+- easy to revise
+- scientifically accurate
+- source-grounded
+- MDCAT-relevant
+- directly testable
+- memorable
+
+Use labels where appropriate:
+
+🔥 MUST REMEMBER
+
+🎯 DIRECT MCQ
+
+⚠️ EXAM TRAP
+
+🧠 MEMORY LOCK
+
+---
+
+# 7. THE FIRST 50+ BULLETS MUST NOT BE GENERIC
+
+The opening bullet section must be created from the complete chapter analysis.
+
+Example structure:
+
+1. Definition
+2. Core concept
+3. Important relationship
+4. Key classification
+5. Important mechanism
+6. Important exception
+7. Key comparison
+8. Structure-function relationship
+9. Process
+10. Exam trap
+11. High-yield fact
+
+Continue until 50+ real academic points are covered.
+
+Do NOT create:
+
+“Enzymes are important.”
+
+“Enzymes help reactions.”
+
+“Enzymes are studied in biology.”
+
+These are low-value filler.
+
+---
+
+# 8. SOURCE SECTION ORDER — MANDATORY
+
+After the 50+ MTS high-yield bullet points, organize the source-based chapter content EXACTLY in this sequence where the source material exists:
+
+# PART B — PUNJAB TEXTBOOK ALIGNMENT
+
+Show the important chapter points derived from the Punjab source.
+
+Include:
+
+- Exact chapter/topic
+- Key definitions
+- Important explanations
+- Classifications
+- Processes
+- Diagrams
+- Exam-relevant facts
+- Important terminology
+- Source page where available
+
+---
+
+# PART C — SINDH TEXTBOOK ALIGNMENT
+
+Then show the important material derived from the Sindh source.
+
+Include:
+
+- Exact chapter/topic
+- Key definitions
+- Important explanations
+- Classifications
+- Processes
+- Diagrams
+- Exam-relevant facts
+- Important terminology
+- Source page where available
+
+---
+
+# PART D — FEDERAL/NATIONAL TEXTBOOK ALIGNMENT
+
+Then show the relevant Federal/National source material.
+
+Include:
+
+- Exact chapter/topic
+- Key definitions
+- Important explanations
+- Classifications
+- Processes
+- Diagrams
+- Exam-relevant facts
+- Important terminology
+- Source page where available
+
+---
+
+# 9. SOURCE DIFFERENCE ENGINE
+
+This is very important.
+
+When Punjab, Sindh and Federal sources explain the same topic differently:
+
+create:
+
+# SOURCE COMPARISON
+
+| Concept | Punjab | Sindh | Federal/National | MTS Resolution |
+|---|---|---|---|---|
+
+Do not blindly combine contradictory statements.
+
+This allows MTS to preserve textbook-specific wording while giving students a consolidated understanding.
+
+---
+
+# 10. SOURCE LABELS
+
+Every major section should internally carry:
+
+- PUNJAB
+- SINDH
+- FEDERAL
+- MTS
+- SYLLABUS
+- PAST PAPER
+- MTS ENHANCED
+
+Do not misrepresent enhanced material as original textbook content.
+
+---
+
+# 11. MTS MASTER SYNTHESIS
+
+After the Punjab/Sindh/Federal source sections, create:
+
+# PART E — MTS MASTER ACADEMIC SYNTHESIS
+
+This section reconciles:
+
+- common concepts
+- differences
+- examination importance
+- current syllabus relevance
+- important terminology
+- likely confusion points
+
+This is where MTS creates the unified student-friendly chapter.
+
+---
+
+# 12. DETAILED EXPLANATION
+
+After the source sections, create:
+
+# PART F — DETAILED CONCEPT EXPLANATION
+
+For every major concept:
+
+### 1. Simple Definition
+### 2. Easy Explanation
+### 3. Scientific Explanation
+### 4. How It Works
+### 5. Why It Matters
+### 6. MDCAT Exam Importance
+### 7. Common Confusion
+### 8. Related Concept
+### 9. Memory Point
+
+Do not assume the student already knows the terminology.
+
+---
+
+# 13. DIAGRAM REQUIREMENT
+
+Whenever the subject requires visual understanding, notes must contain relevant diagrams.
+
+Examples:
+
+- anatomical diagrams
+- process diagrams
+- pathway diagrams
+- mechanism diagrams
+- cycle diagrams
+- structure/function diagrams
+- comparison diagrams
+- labeled scientific illustrations
+- charts where appropriate
+
+Do not fill the PDF with decorative images.
+
+Every diagram must teach something.
+
+---
+
+# 14. DIAGRAM SOURCE AND LICENSE
+
+Every externally sourced diagram must have:
+
+- Original source
+- Source URL
+- License
+- Attribution requirement
+- MTS usage approval
+
+Do not copy random Google Images.
+
+Google Images is only a discovery mechanism.
+
+Use the original source and verify its license.
+
+---
+
+# 15. 8–10 PAGE CHAPTER STANDARD
+
+Each standard chapter Notes PDF should target:
+
+# APPROXIMATELY 8–10 PAGES
+
+This is the normal MTS chapter publication target.
+
+But:
+
+# DO NOT SQUEEZE ACADEMIC CONTENT TO FORCE THE PAGE COUNT.
+
+If a chapter genuinely requires more space because the source contains substantial material, allow the chapter to expand.
+
+Never:
+
+- shrink body text
+- remove important content
+- delete diagrams
+- delete textbook differences
+- remove source points
+- compress everything into unreadable pages
+
+The priority is:
+
+# COMPLETE + HIGH-VALUE + READABLE
+
+not artificial page count.
+
+---
+
+# 16. PAGE DISTRIBUTION
+
+The 8–10 page target should be achieved intelligently.
+
+Possible structure:
+
+### Page 1
+MTS branding + 50+ high-yield points beginning immediately.
+
+### Pages 2–3
+Punjab textbook alignment.
+
+### Pages 3–4
+Sindh textbook alignment.
+
+### Pages 4–5
+Federal/National textbook alignment.
+
+### Pages 5–7
+MTS synthesis + detailed explanations + diagrams.
+
+### Pages 7–8
+High-yield facts + exam traps + comparisons + memory system.
+
+### Pages 8–10
+MCQ section + answer/explanation section where appropriate.
+
+The exact page flow may change based on content density.
+
+---
+
+# 17. MCQs — MANDATORY CHAPTER ARRANGEMENT
+
+After the notes content:
+
+# PART G — CHAPTER MCQs
+
+The chapter PDF should include a meaningful chapter practice set.
+
+Target:
+
+# 20–30 VERIFIED MCQs PER CHAPTER
+
+where source content supports it.
+
+The full MTS database may contain:
+
+# 500+ VERIFIED MCQs PER CHAPTER
+
+The chapter PDF is a curated practice set.
+
+The complete question bank remains separately accessible.
+
+---
+
+# 18. MCQ SOURCING
+
+MCQs must be categorized:
+
+### SOURCE-BASED
+
+Derived from textbook/source concepts.
+
+### MTS ORIGINAL
+
+Original MTS-designed question.
+
+### PAST-PAPER CONCEPT
+
+Inspired by a verified past-paper concept.
+
+### PAST PAPER
+
+Only if the exact origin is genuinely verified.
+
+Never label an original MTS question as a past-paper question.
+
+---
+
+# 19. MCQ STRUCTURE
+
+Every verified MCQ should contain:
+
+- Question ID
+- Question stem
+- A
+- B
+- C
+- D
+- Correct answer
+- Explanation
+- Subject
+- Chapter
+- Topic
+- Difficulty
+- Source
+- Verification status
+
+---
+
+# 20. MCQ QUALITY
+
+MCQs must test:
+
+- definitions
+- concepts
+- mechanisms
+- comparisons
+- application
+- process sequencing
+- structure/function
+- exceptions
+- common traps
+- diagram interpretation
+- high-yield facts
+
+Do not create absurd distractors.
+
+Wrong options should represent realistic misconceptions.
+
+---
+
+# 21. 500-MCQ TARGET
+
+The complete question bank target is:
+
+# 500 VERIFIED MCQs PER ACTIVE CHAPTER
+
+But:
+
+# NEVER FABRICATE THE COUNT.
+
+If 143 exist:
+
+143 / 500
+
+If 392 exist:
+
+392 / 500
+
+If 500 exist:
+
+500 / 500
+
+If 650 exist:
+
+650 verified
+
+The old 150 limit must not exist anywhere in the system.
+
+Investigate all technical causes of the 150 ceiling.
+
+---
+
+# 22. MCQ DATABASE SOURCE INTEGRITY
+
+Every question should retain:
+
+- source file ID
+- source filename
+- source page
+- original question number
+- subject ID
+- chapter ID
+- topic ID
+- concept ID
+- verification status
+- reviewer
+- explanation source
+- answer source
+- content hash
+- duplicate/near-duplicate status
+
+---
+
+# 23. ADMIN PDF UPLOAD — MANDATORY NEW FEATURE
+
+There MUST be a visible option in the Admin Dashboard:
+
+# UPLOAD PDF
+
+Do not tell the administrator to manually create every question.
+
+The primary content workflow must be document-based.
+
+---
+
+# 24. ADMIN UPLOAD CENTER
+
+Create:
+
+# MTS INTELLIGENT DOCUMENT UPLOAD CENTER
+
+Main options:
+
+## UPLOAD NOTES PDF
+
+## UPLOAD MCQ / QUESTION BANK PDF
+
+## UPLOAD FLP PDF
+
+## UPLOAD TEST PDF
+
+## UPLOAD ANSWER KEY PDF
+
+## UPLOAD STUDY BOOK PDF
+
+## UPLOAD PAST PAPER PDF
+
+## UPLOAD EXPLANATION PDF
+
+The administrator can also upload Word/Excel/CSV where supported.
+
+---
+
+# 25. ONE INTELLIGENT UPLOAD WORKFLOW
+
+Every uploaded PDF should go through:
+
+UPLOAD
+↓
+FILE VALIDATION
+↓
+DOCUMENT ANALYSIS
+↓
+CONTENT TYPE DETECTION
+↓
+SUBJECT DETECTION
+↓
+CHAPTER DETECTION
+↓
+TOPIC DETECTION
+↓
+EXTRACTION
+↓
+SOURCE MAPPING
+↓
+DUPLICATE CHECK
+↓
+QUALITY CHECK
+↓
+ADMIN PREVIEW
+↓
+ADMIN CORRECTION
+↓
+APPROVAL
+↓
+PUBLICATION
+
+---
+
+# 26. AUTOMATIC PDF TYPE DETECTION
+
+The system must identify whether the PDF is:
+
+- Notes
+- MCQ bank
+- FLP
+- Online test
+- Answer key
+- Explanation
+- Study book
+- Past paper
+- Mixed content
+
+Do not require the administrator to manually enter everything.
+
+The administrator may confirm or correct the detected classification.
+
+---
+
+# 27. NOTES PDF ANALYSIS
+
+If admin uploads Notes PDF:
+
+system must analyze:
+
+- Every page
+- Headings
+- Subheadings
+- Definitions
+- Important points
+- Diagrams
+- Tables
+- Comparisons
+- Examples
+- Processes
+- Mechanisms
+- Exam facts
+- Topics
+- Chapter
+- Source pages
+
+Create:
+
+# SOURCE CONTENT INVENTORY
+
+before publication.
+
+---
+
+# 28. FLP PDF ANALYSIS
+
+If admin uploads FLP:
+
+detect:
+
+- Test title
+- FLP number
+- Subject
+- MCQ count
+- Question numbers
+- Options
+- Answer key
+- Explanations
+- Duration
+- Marks
+- Negative marking
+- Source
+- Publication status
+
+Then show:
+
+# FLP ANALYSIS REPORT
+
+---
+
+# 29. ANSWER KEY PDF
+
+If answers are separate:
+
+Allow:
+
+# UPLOAD ANSWER KEY
+
+Then automatically align:
+
+Q1 → Answer
+Q2 → Answer
+Q3 → Answer
+
+etc.
+
+Check:
+
+- missing answers
+- duplicate numbers
+- mismatched numbers
+- extra answers
+- missing questions
+
+---
+
+# 30. QUESTION PDF + ANSWER + EXPLANATION
+
+If a single document contains:
+
+Question
+Options
+Answer
+Explanation
+
+extract all of them.
+
+Do not require manual re-entry.
+
+---
+
+# 31. ADMIN PREVIEW
+
+Before publication show:
+
+LEFT:
+
+Original PDF page.
+
+RIGHT:
+
+Extracted structured content.
+
+For MCQ:
+
+- Question
+- A
+- B
+- C
+- D
+- Correct answer
+- Explanation
+- Subject
+- Chapter
+- Topic
+- Confidence
+- Source page
+
+Administrator can correct everything before approval.
+
+---
+
+# 32. PDF SOURCE VISIBILITY
+
+Admin should always know:
+
+# WHERE DID THIS CONTENT COME FROM?
+
+Display:
+
+File
+Page
+Question number
+Section
+Source type
+Extraction confidence
+
+Never create an invisible black-box content pipeline.
+
+---
+
+# 33. ONLINE TEST HUB
+
+There must be a student dashboard tab:
+
+# ONLINE
+
+This must be a true live database-driven hub.
+
+When the student opens Online:
+
+# ALL ELIGIBLE MTS ONLINE TESTS MUST APPEAR THERE.
+
+No manually coded test cards.
+
+---
+
+# 34. ONLINE TAB CONTENT
+
+Automatically show:
+
+- FLPs
+- Mock Tests
+- Chapter Tests
+- Subject Tests
+- Full-Length Tests
+- Practice Tests
+- Admin-uploaded Tests
+- Published MTS Tests
+- Available Student-eligible Tests
+
+All published online tests must appear automatically.
+
+---
+
+# 35. ONLINE SEARCH
+
+At top:
+
+# SEARCH ALL ONLINE TESTS
+
+Student can type:
+
+- Biology
+- Enzymes
+- FLP 09
+- Physics
+- Chapter 6
+- Full Length
+- Mock
+- Practice
+
+The system searches the actual database.
+
+---
+
+# 36. ONLINE FILTERS
+
+Provide:
+
+- All
+- FLPs
+- Mock
+- Chapter
+- Subject
+- Full-Length
+- Practice
+- Recent
+- Completed
+- Not Attempted
+
+---
+
+# 37. ONLINE TEST CARD
+
+Show:
+
+- Test name
+- Type
+- Subject
+- Chapter
+- MCQs
+- Duration
+- Marks
+- Negative marking
+- Difficulty
+- Publication date
+- Availability
+- Attempt count
+- Best score
+- Last score
+- Start
+- Resume
+- Result
+
+No fake values.
+
+---
+
+# 38. ADMIN UPLOAD TO ONLINE AUTOMATION
+
+When Admin uploads:
+
+# FLP PDF
+
+and publishes it:
+
+the test must automatically appear:
+
+ONLINE
+→ FLPs
+
+When Admin uploads:
+
+# Biology Chapter 6 Test
+
+it must automatically appear:
+
+ONLINE
+→ Chapter Tests
+→ Biology
+→ Chapter 6
+
+No manual frontend coding.
+
+---
+
+# 39. CUSTOM TEST + ONLINE ENGINE
+
+Student-created custom tests must remain distinct from MTS-published tests.
+
+But they should use the same test infrastructure.
+
+---
+
+# 40. MCQ REVIEW AFTER EVERY TEST
+
+After a student completes:
+
+- FLP
+- Chapter Test
+- Subject Test
+- Mock
+- Full-Length
+- Custom Test
+- Standard Test
+
+show:
+
+# TEST RESULT
+
+then:
+
+# MCQ REVIEW
+
+---
+
+# 41. ONE MCQ PER REVIEW SCREEN
+
+Display:
+
+Question X of Y
+
+Question
+
+A
+B
+C
+D
+
+Student Answer
+
+Correct Answer where authorized
+
+Explanation
+
+Chapter
+
+Topic
+
+Then:
+
+[PREVIOUS] [NEXT]
+
+Never show a giant page containing hundreds of MCQs.
+
+---
+
+# 42. CUSTOM TEST HISTORICAL SNAPSHOT
+
+Completed test questions must be preserved historically.
+
+Do not reconstruct old tests using the current question bank.
+
+Store:
+
+- test ID
+- attempt ID
+- question ID
+- question text
+- options
+- selected answer
+- correct answer
+- explanation
+- chapter
+- topic
+- question order
+
+This protects historical integrity.
+
+---
+
+# 43. REAL 3D ANATOMY — MANDATORY
+
+Create:
+
+# MTS REAL 3D ANATOMY
+
+This is not a decorative page.
+
+It is a core learning system.
+
+---
+
+# 44. FULL HUMAN BODY SKELETON
+
+Provide a complete high-quality anatomical human model containing:
+
+# REALISTIC SKELETAL FRAMEWORK
+
+with:
+
+- skull
+- vertebral column
+- ribs
+- sternum
+- pelvis
+- upper limbs
+- lower limbs
+- major joints
+
+The student must be able to view the full skeleton.
+
+---
+
+# 45. ORGAN LAYERS
+
+The skeleton should be connected to anatomical organ/system layers.
+
+Allow:
+
+# BODY SYSTEM LAYERS
+
+- Skeleton
+- Muscles
+- Brain
+- Spinal cord
+- Heart
+- Blood vessels
+- Lungs
+- Liver
+- Stomach
+- Pancreas
+- Small intestine
+- Large intestine
+- Kidneys
+- Urinary structures
+- Reproductive organs where appropriate
+- Endocrine glands
+- Eyes
+- Ears
+- Skin
+- Other curriculum-relevant structures
+
+Use anatomically faithful geometry.
+
+---
+
+# 46. REALISTIC ORGAN SHAPES
+
+Organs must not be simple generic blobs.
+
+Use anatomically recognizable shapes and relationships.
+
+Where possible:
+
+- real anatomical proportions
+- realistic relative locations
+- realistic orientation
+- anatomical layer hierarchy
+- scientifically accurate labels
+
+The goal is:
+
+# ANATOMICALLY FAITHFUL EDUCATIONAL VISUALIZATION
+
+not cartoon illustrations.
+
+---
+
+# 47. FULL BODY MODE
+
+Provide:
+
+# FULL BODY
+
+Student sees complete anatomical body.
+
+Then allow:
+
+- zoom
+- rotate
+- isolate
+- hide skeleton
+- show skeleton
+- show organs
+- hide organs
+- show blood vessels
+- show nervous system
+- show muscles
+- show reproductive system
+- show endocrine system
+
+---
+
+# 48. ORGAN SEARCH
+
+Student types:
+
+# LUNGS
+
+The model should automatically focus on the lungs.
+
+Then show:
+
+- lungs highlighted
+- surrounding anatomy
+- labels
+- anatomy information
+- physiology
+- animation
+- notes
+- MCQs
+- AI
+
+---
+
+# 49. 3D CONTROLS
+
+Required where technically supported:
+
+- Rotate
+- Zoom
+- Pan
+- Reset
+- Front
+- Back
+- Left
+- Right
+- Top
+- Bottom
+- Hide
+- Show
+- Isolate
+- Transparency
+- Labels
+- Layers
+- Cross-section
+- Play animation
+- Pause animation
+- Replay
+- Animation speed
+
+---
+
+# 50. REAL PHYSIOLOGY ANIMATIONS
+
+Do not merely rotate the organ.
+
+Show meaningful biological motion/processes.
+
+Examples:
+
+## LUNGS
+
+- inspiration
+- expiration
+- diaphragm movement
+- airflow
+- alveolar exchange
+
+## HEART
+
+- cardiac cycle
+- chamber contraction
+- valve opening
+- valve closure
+- blood flow
+
+## KIDNEY
+
+- nephron filtration
+- reabsorption
+- secretion
+- urine flow
+
+## DIGESTIVE SYSTEM
+
+- swallowing
+- peristalsis
+- digestion
+- absorption
+
+## NERVOUS SYSTEM
+
+- nerve signal
+- synaptic communication
+- reflex pathway
+
+## MUSCLE
+
+- contraction
+- actin/myosin process
+
+## EYE
+
+- light path
+- accommodation
+
+## EAR
+
+- sound wave path
+- cochlear process
+
+---
+
+# 51. 3D + NOTES LINK
+
+Every major anatomical structure should connect to MTS Notes.
+
+Example:
+
+Alveolus
+
+[VIEW 3D]
+
+[OPEN NOTES]
+
+[PHYSIOLOGY]
+
+[MCQs]
+
+[ASK AI]
+
+---
+
+# 52. 3D + MCQ LINK
+
+Related verified MCQs should appear for the selected structure.
+
+Example:
+
+Student selects:
+
+# ALVEOLUS
+
+Then:
+
+# RELATED MTS MCQs — 24
+
+Student can practice the relevant questions.
+
+---
+
+# 53. 3D + AI LINK
+
+Student can ask:
+
+“Why are alveoli suitable for gas exchange?”
+
+AI receives:
+
+- organ
+- structure
+- topic
+- chapter
+- source notes
+- approved references
+
+and answers specifically.
+
+---
+
+# 54. CLASS 11 / CLASS 12 PHYSIOLOGY LIBRARY
+
+Create a source-grounded human physiology library for the applicable MDCAT curriculum.
+
+Organize:
+
+Class
+→ Subject
+→ System
+→ Organ
+→ Structure
+→ Function
+→ Mechanism
+→ Notes
+→ MCQs
+→ 3D
+
+Do not expand into arbitrary university-level medicine unless the curriculum/source supports it.
+
+---
+
+# 55. ADMIN ANATOMY CMS
+
+Admin must be able to:
+
+- upload 3D model
+- add organ
+- add structure
+- add label
+- add animation
+- add physiology
+- add diagrams
+- link notes
+- link MCQs
+- add source
+- add license
+- preview
+- publish
+- update
+- version
+
+---
+
+# 56. 3D ASSET LICENSE CONTROL
+
+For every external asset store:
+
+- asset ID
+- original URL
+- source
+- license
+- attribution
+- commercial-use status
+- modification permission
+- date obtained
+- version
+
+Only approved assets may be used.
+
+---
+
+# 57. MOBILE 3D
+
+The real 3D anatomy system must work on mobile.
+
+Mobile controls:
+
+- drag to rotate
+- pinch to zoom
+- tap structure
+- reset
+- animation play/pause
+- system layer controls
+
+Use optimized models.
+
+Do not destroy the experience on mobile.
+
+---
+
+# 58. MOBILE NOTES
+
+Do not force students to zoom a desktop A4 PDF.
+
+Provide:
+
+# RESPONSIVE MTS NOTES READER
+
+with:
+
+- readable text
+- search
+- contents
+- section navigation
+- image zoom
+- diagram zoom
+- tables
+- bookmarks
+- progress
+- PDF download
+
+---
+
+# 59. PDF DESIGN
+
+Every MTS-generated PDF must prominently show:
+
+# MDCAT TESTING SERVICE
+
+Use the official MTS branding.
+
+Include:
+
+- logo
+- subject
+- chapter
+- document title
+- unique document ID
+- syllabus version
+- edition
+- publication date
+- review date where applicable
+- Page X of Y
+- WhatsApp support
+
+---
+
+# 60. NO EMPTY / WASTED PAGES
+
+Do not create:
+
+- huge blank areas
+- tiny amounts of text on separate pages
+- unnecessarily repeated title pages
+- oversized headings that waste page space
+
+But never compress academic content just to save pages.
+
+---
+
+# 61. PDF QUALITY CONTROL
+
+Before publishing:
+
+1. Generate PDF.
+2. Render every page.
+3. Inspect every page.
+4. Check tables.
+5. Check diagrams.
+6. Check fonts.
+7. Check MTS branding.
+8. Check page numbering.
+9. Check chapter purity.
+10. Check source completeness.
+11. Check MCQ accuracy.
+12. Regenerate if defective.
+
+---
+
+# 62. CHAPTER SOURCE COVERAGE REPORT
+
+For each chapter internally calculate:
+
+Source sections found
+Source sections represented
+Major sections missing
+Coverage percentage
+
+Example:
+
+Source sections: 45
+
+Represented: 44
+
+Coverage: 97.8%
+
+Missing:
+1 section
+
+Do not publish major omissions without review.
+
+---
+
+# 63. CONTENT DIFFERENTIATION
+
+Maintain separate labels for:
+
+### SOURCE CONTENT
+
+Directly supported by uploaded source.
+
+### MTS SYNTHESIS
+
+MTS editorial combination of verified sources.
+
+### MTS ENHANCEMENT
+
+Additional academically verified teaching material.
+
+### AI GENERATED DRAFT
+
+Not yet verified.
+
+### VERIFIED
+
+Approved for student publication.
+
+---
+
+# 64. STRICT CHAPTER PURITY
+
+If chapter:
+
+# Biology — Enzymes
+
+do not include unrelated:
+
+- carbohydrate chemistry
+- DNA replication
+- water properties
+- physics formulas
+- unrelated chemistry reactions
+
+unless there is a genuine academically justified connection.
+
+This is a non-negotiable quality-control rule.
+
+---
+
+# 65. 8–10 PAGE CONTENT PRIORITY
+
+Within the target page range:
+
+Priority order is:
+
+1. 50+ high-yield bullet points
+2. Punjab source points
+3. Sindh source points
+4. Federal/National source points
+5. MTS synthesis
+6. diagrams/comparisons
+7. exam traps
+8. memory revision
+9. chapter MCQs
+
+Do not reverse this priority.
+
+Do not fill the chapter with generic explanation before the 50+ points.
+
+---
+
+# 66. FULL QUESTION BANK VS CHAPTER PDF
+
+Do not confuse:
+
+# CHAPTER PDF
+
+with:
+
+# COMPLETE QUESTION BANK.
+
+Chapter PDF:
+
+- 50+ high-yield points
+- source-aligned notes
+- diagrams
+- high-yield explanations
+- 20–30 curated MCQs
+
+Complete Question Bank:
+
+- 500+ verified MCQs per active chapter target
+- multiple difficulty levels
+- topic distribution
+- source tracking
+- full explanations
+- duplicate control
+- test generation
+
+---
+
+# 67. ONLINE TEST CONTENT MUST BE DYNAMIC
+
+The Online tab must query live published records.
+
+Never hard-code:
+
+“FLP 01”
+“FLP 02”
+“Chapter Test 1”
+
+unless they actually exist in the database.
+
+All newly uploaded and approved tests must appear automatically.
+
+---
+
+# 68. ADMIN UPLOAD → STUDENT ONLINE FLOW
+
+The full flow must be:
+
+ADMIN UPLOAD PDF
+↓
+ANALYZE PDF
+↓
+DETECT TYPE
+↓
+EXTRACT CONTENT
+↓
+MAP SUBJECT
+↓
+MAP CHAPTER
+↓
+VALIDATE
+↓
+ADMIN APPROVES
+↓
+PUBLISH
+↓
+DATABASE RECORD
+↓
+ONLINE TAB
+↓
+STUDENT SEES TEST
+
+---
+
+# 69. NO FRONTEND CODING REQUIRED FOR NORMAL UPLOADS
+
+The administrator must NOT need a developer every time a new:
+
+- Notes PDF
+- FLP
+- Test
+- Question Bank
+- Answer Key
+- Study Book
+
+is uploaded.
+
+The Admin CMS must handle normal publication.
+
+---
+
+# 70. FINAL TEST ENGINE REQUIREMENT
+
+Every online test must support:
+
+- one-question-per-screen where configured
+- Previous
+- Next
+- autosave
+- timer
+- test submission
+- result
+- MCQ review
+- historical preservation
+
+---
+
+# 71. CUSTOM TEST REVIEW
+
+The existing custom test problem must be fixed permanently.
+
+The result must display the exact questions used in that attempt.
+
+Never query a new version of the question from the master bank after the student finishes.
+
+---
+
+# 72. FINAL QA — NOTES
+
+Test one real chapter.
+
+Verify:
+
+- 50+ meaningful bullet points
+- Punjab section
+- Sindh section
+- Federal section
+- MTS synthesis
+- diagrams
+- source references
+- 8–10 page target where content permits
+- no filler
+- no wrong chapter content
+- 20–30 chapter MCQs
+- correct answers
+- explanations
+
+---
+
+# 73. FINAL QA — ADMIN PDF UPLOAD
+
+Test:
+
+1. Admin opens dashboard.
+2. Upload PDF button exists.
+3. Upload Biology Notes PDF.
+4. System analyzes it.
+5. Subject identified.
+6. Chapter identified.
+7. Content inventory generated.
+8. Admin sees preview.
+9. Admin approves.
+10. Notes appear in Notes section.
+
+Repeat for:
+
+- FLP
+- MCQ bank
+- Answer key
+- Test PDF.
+
+---
+
+# 74. FINAL QA — ONLINE TEST
+
+Test:
+
+1. Admin uploads FLP.
+2. Admin approves.
+3. Student opens Online.
+4. FLP is visible.
+5. Student searches FLP.
+6. Student starts.
+7. Student completes.
+8. Student receives result.
+9. Student opens MCQ Review.
+10. Questions display one by one.
+
+Repeat with:
+
+- Chapter test
+- Subject test
+- Mock test
+- Custom test.
+
+---
+
+# 75. FINAL QA — 3D
+
+Test:
+
+1. Open Full Body.
+2. Skeleton visible.
+3. Organs visible.
+4. Select lungs.
+5. Isolate lungs.
+6. Rotate.
+7. Zoom.
+8. Show labels.
+9. Play breathing animation.
+10. Open physiology.
+11. Open notes.
+12. Open related MCQs.
+13. Ask AI.
+14. Repeat on mobile.
+
+No broken placeholder.
+
+No fake 3D.
+
+No dead button.
+
+---
+
+# 76. FINAL DEVELOPMENT REPORT
+
+After implementation report:
+
+## A. DATA AUDIT
+
+Actual source files found.
+
+## B. NOTES AUDIT
+
+Actual chapters processed.
+
+## C. SOURCE COVERAGE
+
+Punjab/Sindh/Federal coverage.
+
+## D. MCQ AUDIT
+
+Actual verified counts.
+
+## E. 150 LIMIT
+
+Exact technical cause and fix.
+
+## F. ADMIN PDF UPLOAD
+
+Implementation status.
+
+## G. ONLINE HUB
+
+Implementation status.
+
+## H. CUSTOM TEST REVIEW
+
+Implementation status.
+
+## I. 3D ANATOMY
+
+Implementation status.
+
+## J. MOBILE
+
+Implementation status.
+
+## K. DATABASE MIGRATIONS
+
+Complete list.
+
+## L. FILES MODIFIED
+
+Complete list.
+
+## M. TEST RESULTS
+
+Pass/fail.
+
+## N. REMAINING ISSUES
+
+Only actual unresolved items.
+
+---
+
+# 77. ABSOLUTE NO-FILLER RULE
+
+Never create academic filler to satisfy:
+
+- 50 points
+- 8–10 pages
+- 500 MCQs
+
+The system must first extract everything meaningful from the sources.
+
+If source material contains 65 important concepts:
+
+use 65.
+
+If it contains 90:
+
+use 90.
+
+If it contains 55:
+
+use 55.
+
+Never invent weak points simply to reach a target.
+
+---
+
+# 78. ABSOLUTE NO-SHORTCUT RULE
+
+DO NOT:
+
+- summarize a 100-page source into 5 generic pages
+- ignore Punjab content
+- ignore Sindh content
+- ignore Federal content
+- omit diagrams
+- omit source differences
+- generate generic AI bullets instead of source extraction
+- cap MCQs at 150
+- require manual entry for every PDF-derived MCQ
+- hide uploaded tests from the Online tab
+- create fake 3D placeholders
+- use cartoon anatomy when realistic educational anatomy is required
+- destroy existing student data
+- publish unverified academic material
+
+---
+
+# 79. FINAL PRODUCT VISION
+
+MTS must function as:
+
+# THE COMPLETE MTS DIGITAL MDCAT LEARNING SYSTEM
+
+Administrator:
+
+UPLOADS PDF
+
+System:
+
+ANALYZES PDF
+→ UNDERSTANDS CONTENT
+→ ALLOCATES CONTENT
+→ VALIDATES CONTENT
+→ PUBLISHES CONTENT
+
+Student:
+
+OPENS MTS
+
+→ NOTES
+→ 50+ HIGH-YIELD POINTS
+→ PUNJAB
+→ SINDH
+→ FEDERAL
+→ MTS SYNTHESIS
+→ DIAGRAMS
+→ MCQs
+
+or:
+
+ONLINE
+
+→ ALL PUBLISHED MTS TESTS
+→ SEARCH
+→ FILTER
+→ START
+→ RESULT
+→ ONE-MCQ REVIEW
+
+or:
+
+3D ANATOMY
+
+→ FULL HUMAN SKELETON
+→ ORGAN SYSTEMS
+→ REALISTIC ORGAN SHAPES
+→ ORGAN SELECTION
+→ 3D ROTATION
+→ PHYSIOLOGY ANIMATION
+→ NOTES
+→ MCQs
+→ AI
+
+---
+
+# 80. FINAL NON-NEGOTIABLE PRINCIPLE
+
+The MTS system must never prioritize:
+
+# “LOOKS GOOD”
+
+over:
+
+# “ACADEMICALLY CORRECT”
+
+The correct priority is:
+
+**SOURCE ACCURACY**
+↓
+**ACADEMIC COMPLETENESS**
+↓
+**MDCAT RELEVANCE**
+↓
+**STUDENT UNDERSTANDING**
+↓
+**MCQ QUALITY**
+↓
+**TESTING QUALITY**
+↓
+**VISUAL QUALITY**
+↓
+**PERFORMANCE**
+
+Visual design must be excellent.
+
+But visual design must NEVER hide wrong or incomplete academic content.
+
+---
+
+# 81. FINAL DIRECTIVE TO THE DEVELOPMENT AGENT
+
+This prompt is the final specification.
+
+Do not interpret it loosely.
+
+Do not simplify the academic requirements.
+
+Do not substitute generic AI-generated material for the uploaded source material.
+
+Do not skip the Punjab/Sindh/Federal source sections.
+
+Do not remove the 50+ bullet-point requirement.
+
+Do not reduce the chapter notes to generic short summaries.
+
+Do not maintain any 150-MCQ ceiling.
+
+Do not make the Admin manually enter every question when a PDF can be analyzed.
+
+Do not hide newly published online tests.
+
+Do not build fake or decorative 3D anatomy.
+
+Do not remove the full-body skeleton and organ-system experience.
+
+Do not publish unverified academic material.
+
+Do not fabricate counts.
+
+Do not fabricate sources.
+
+Do not claim completion without testing.
+
+# THE FINAL MTS STANDARD IS:
+
+**50+ HIGH-YIELD POINTS → PUNJAB → SINDH → FEDERAL → MTS SYNTHESIS → DIAGRAMS → MCQs → ONLINE TEST → REAL 3D ANATOMY → PHYSIOLOGY → AI**
+
+Everything must be connected.
+
+Everything must be source-grounded.
+
+Everything must be production-tested.
+
+# MDCAT TESTING SERVICE (MTS)
+
+**Your Success, Our First Priority.**

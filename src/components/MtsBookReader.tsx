@@ -436,14 +436,14 @@ export const MtsBookReader: React.FC<MtsBookReaderProps> = ({
                   <p className="text-xs text-slate-600 dark:text-slate-400">{fc.caption}</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-                  {fc.steps.map((st, sIdx) => (
+                  {(fc.steps || []).map((st, sIdx) => (
                     <div
                       key={sIdx}
                       className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-2"
                     >
                       <div className="flex items-center justify-between text-xs font-mono-tabular text-teal-600 dark:text-teal-400">
                         <span>STEP 0{sIdx + 1}</span>
-                        {sIdx < fc.steps.length - 1 && <ArrowRight className="w-3.5 h-3.5" />}
+                        {sIdx < (fc.steps || []).length - 1 && <ArrowRight className="w-3.5 h-3.5" />}
                       </div>
                       <div className="text-xs font-semibold text-slate-900 dark:text-white">
                         {st.label}
@@ -736,13 +736,13 @@ export const MtsBookReader: React.FC<MtsBookReaderProps> = ({
             </section>
 
             {/* Embedded Chapter Practice Check */}
-            {chapterQuestions.length > 0 && (
+            {(chapterQuestions || []).length > 0 && (
               <section className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-6">
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  Chapter Mastery Check ({chapterQuestions.length} Verified Questions)
+                  Chapter Mastery Check ({(chapterQuestions || []).length} Verified Questions)
                 </h3>
                 <div className="space-y-4">
-                  {chapterQuestions.map((q, idx) => {
+                  {(chapterQuestions || []).map((q, idx) => {
                     const chosen = selectedAnswers[q.id];
                     return (
                       <div

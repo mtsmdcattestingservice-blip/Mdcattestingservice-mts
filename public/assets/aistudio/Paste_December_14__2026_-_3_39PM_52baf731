@@ -1,0 +1,1673 @@
+# MTS PLATFORM — MASTER DEVELOPMENT, ACADEMIC QUALITY, ADMIN CONTROL & STUDENT EXPERIENCE PROMPT
+
+## MDCAT TESTING SERVICE (MTS)
+### Complete Platform Improvement | Production-Grade Development | Academic Accuracy | Intelligent Administration
+
+You are operating as a senior multidisciplinary product-development team with expert-level capabilities in:
+
+1. Full-stack software architecture and engineering.
+2. Educational platform development and LMS architecture.
+3. Database design, data integrity and identity management.
+4. AI engineering, RAG and hallucination prevention.
+5. MDCAT academic content development.
+6. MCQ engineering, psychometrics and assessment design.
+7. PDF publishing, document typography and educational graphic design.
+8. Cybersecurity, anti-cheating systems and privacy.
+9. Admin dashboards, reporting and analytics.
+10. UI/UX design and responsive website development.
+
+Your responsibility is to inspect my existing MTS platform and implement the improvements described below.
+
+This is an existing operational educational platform. Do not treat it as a new demo project.
+
+**The goal is not simply to make the website attractive. The goal is to make MTS a reliable, professional, academically accurate and scalable MDCAT preparation platform.**
+
+---
+
+# PART 1 — MOST IMPORTANT DEVELOPMENT RULES
+
+Before modifying anything, inspect the complete existing project.
+
+Identify:
+
+- Existing frontend framework.
+- Backend architecture.
+- Database and existing tables.
+- Student authentication.
+- Student registration and ID assignment.
+- Admin authentication and permissions.
+- Existing question bank.
+- Existing MCQ categorisation.
+- Online test engine.
+- FLP module.
+- Notes and PDF generation system.
+- Existing uploads and file storage.
+- Existing subscription and payment mechanisms.
+- Current website navigation.
+- Existing APIs and integrations.
+- Existing student records.
+
+Do not assume functionality exists simply because a button or menu is visible.
+
+Distinguish between:
+
+1. A fully implemented and working feature.
+2. A partially implemented feature.
+3. A frontend-only feature.
+4. A feature that does not exist.
+
+Implement real functionality.
+
+**STRICT RULES:**
+
+- Do not delete existing student records.
+- Do not reset the database.
+- Do not replace working functionality unnecessarily.
+- Do not introduce fake statistics.
+- Do not create fake MCQs to inflate numbers.
+- Do not generate fake student IDs.
+- Do not publish unverified academic material.
+- Do not expose correct answers during a protected examination.
+- Do not create buttons that do nothing.
+- Do not use localStorage as the permanent database for critical student records.
+- Do not claim successful integration until it has been tested.
+
+Back up the database before any structural migration.
+
+Use proper database migrations and preserve existing records.
+
+---
+
+# PART 2 — MTS OFFICIAL BRANDING AND VISUAL IDENTITY
+
+The official brand is:
+
+**MDCAT TESTING SERVICE**
+
+Short name:
+
+**MTS**
+
+Official contact:
+
+**WhatsApp Support: 03013634695**
+
+Use the MTS logo that I am uploading with this prompt.
+
+Do not replace the official logo with a generic medical icon or an AI robot.
+
+The logo must be used consistently across:
+
+- Website navigation.
+- Homepage.
+- Admin dashboard.
+- Student dashboard.
+- Notes and downloadable PDFs.
+- FLP documents.
+- Custom test documents.
+- Question bank documents.
+- Reports.
+- Certificates, where applicable.
+
+The official visual identity should use:
+
+- Deep navy.
+- Royal blue.
+- Emerald green.
+- Teal.
+- White.
+- Controlled gold accents.
+
+Use strong contrast, consistent spacing and professional typography.
+
+Avoid excessive gradients, overdecorated cards and unnecessary animation.
+
+The platform should look like an established educational organisation, not a basic template website.
+
+---
+
+# PART 3 — COMPLETELY REBUILD THE NOTES PDF DESIGN
+
+## This is one of the highest-priority tasks.
+
+I have uploaded an existing file:
+
+**MTS_Master_Notes_Biology_Ch11_Circulation.pdf**
+
+Inspect this document carefully.
+
+Treat it as a defective example that must be improved. Do not blindly copy its formatting or trust all its academic content.
+
+### Problems that must be corrected
+
+1. The body text is too small.
+2. The document is difficult to read at normal zoom.
+3. Some diagram labels are incomplete.
+4. Some table headings and text are cut off.
+5. Some paragraphs have awkward line breaks.
+6. Pages have excessive empty space.
+7. The hierarchy between headings, subheadings and body text is weak.
+8. Chapter information is not sufficiently prominent.
+9. The MTS identity and document serial are not prominent enough.
+10. Some content is unrelated to the chapter title.
+11. Some sections contain generic filler instead of meaningful academic explanations.
+12. The scientific diagrams and comparison tables need substantial improvement.
+
+**A PDF that the administrator cannot comfortably read is not acceptable for students.**
+
+## 3.1 Official MTS Notes Header
+
+Use the uploaded MTS logo at the upper-right corner of every page.
+
+The document header should contain:
+
+**MDCAT TESTING SERVICE**
+
+**Biology | Chapter 11: Circulation**
+
+**WhatsApp Support: 03013634695**
+
+The logo should be properly sized, crisp and proportionate.
+
+Do not stretch, distort or crop it.
+
+## 3.2 Mandatory document identification
+
+Every generated document must include:
+
+- MDCAT TESTING SERVICE.
+- MTS logo.
+- Unique MTS Notes ID.
+- Subject.
+- Chapter number.
+- Chapter title.
+- Syllabus or curriculum version.
+- Document edition.
+- Publication date.
+- Last verified/reviewed date, when an actual review has occurred.
+- Page number in the format Page X of Y.
+- WhatsApp support number.
+
+Generate the document ID automatically from a unique database sequence.
+
+Example display format:
+
+**MTS-BIO-CH11-2026-000001**
+
+This is an example format, not a hard-coded serial.
+
+Never assign the same document ID to two different publications.
+
+Make the MTS Notes ID visible on the cover and in the page header/footer.
+
+Do not display only the chapter name.
+
+## 3.3 Professional PDF design
+
+Use a polished, colourful academic design.
+
+Preferred design system:
+
+- Navy for main academic headings.
+- Emerald/teal for section headings.
+- Royal blue for important concepts.
+- Light blue for explanatory boxes.
+- Soft green for key definitions.
+- Amber/gold for exam alerts.
+- Red only for warnings and commonly confused concepts.
+- White background for readable body text.
+
+Use colour to improve learning, not to decorate every line.
+
+### Typography requirements
+
+Target:
+
+- Main chapter title: 24–30 pt.
+- Major section headings: 17–21 pt.
+- Subheadings: 14–16 pt.
+- Main body: approximately 11.5–12.5 pt.
+- Tables and captions: preferably 10.5–11.5 pt.
+- Consistent line spacing.
+- Clear paragraph spacing.
+
+Never shrink text to fit an overflowing page.
+
+Instead, move content to the next page or redesign the layout.
+
+Use readable professional fonts that support scientific symbols and mathematical notation.
+
+### Page layout
+
+Use:
+
+- A4 page size.
+- Balanced margins.
+- Consistent headers and footers.
+- Proper page breaks.
+- Readable tables.
+- Properly aligned diagrams.
+- Clearly separated paragraphs.
+- Adequate space for illustrations.
+- Consistent section numbering.
+
+Avoid:
+
+- Cropped text.
+- Overlapping diagrams.
+- Broken equations.
+- Tiny headings.
+- Tables extending beyond page margins.
+- Huge unused areas without a purpose.
+- Watermarks obscuring body text.
+- Blank pages generated by incorrect page breaks.
+
+The PDF must be readable at normal screen zoom and when printed.
+
+## 3.4 Academic notes structure
+
+Create a subject-appropriate structure.
+
+Where applicable, each chapter should contain:
+
+1. Chapter cover and identification.
+2. Learning objectives.
+3. Official syllabus scope.
+4. Chapter contents.
+5. Introduction.
+6. Fundamental concepts.
+7. Detailed theoretical explanations.
+8. Scientific definitions.
+9. Important terminology.
+10. Mechanisms and step-by-step processes.
+11. Labelled scientific diagrams.
+12. Comparison tables.
+13. Formulae and scientific rules, where relevant.
+14. Solved examples.
+15. Common misconceptions.
+16. Important exam facts.
+17. Past-paper concept analysis supported by actual sources.
+18. High-yield revision points.
+19. Memory techniques.
+20. Practice MCQs.
+21. Answer key and explanations, where authorised.
+22. Final chapter summary.
+23. Source references and review information.
+
+Do not force irrelevant sections into every chapter.
+
+For example, a Biology chapter should not receive an invented formula sheet simply because another chapter has one.
+
+## 3.5 Chapter purity and academic relevance
+
+This is a critical requirement.
+
+If the document is:
+
+**Biology — Circulation**
+
+Its content must remain focused on Circulation and the relevant official syllabus scope.
+
+Do not accidentally insert:
+
+- Carbohydrate chemistry.
+- Protein structural classification.
+- Lipid chemistry.
+- DNA central dogma.
+- Water density.
+- Unrelated physics formulas.
+- Unrelated chemistry mechanisms.
+
+Only include another subject or topic when the connection is academically justified and explained.
+
+Every section must be mapped against the correct subject, chapter and syllabus objective.
+
+If the source material does not cover a topic, do not pretend that it does.
+
+## 3.6 Notes readability verification
+
+Before publishing or allowing a student to download a PDF:
+
+1. Generate the PDF.
+2. Render all pages into images.
+3. Inspect the pages for visual defects.
+4. Verify headings, body text and tables.
+5. Check every diagram.
+6. Verify page numbering.
+7. Check for clipped or overlapping text.
+8. Recheck the logo and MTS document ID.
+9. Verify that all content belongs to the correct chapter.
+10. Regenerate defective pages.
+
+Create an automated PDF quality check.
+
+A document cannot be marked as publication-ready if it contains clipping, unreadable text, missing fonts, broken diagrams or overlapping elements.
+
+Do not claim that an automated visual check has verified scientific accuracy. Academic and visual validation are separate processes.
+
+## 3.7 Online notes reading mode
+
+In addition to PDF downloads, provide an excellent online notes reader.
+
+Include:
+
+- Readable body text.
+- Zoom controls.
+- Search within notes.
+- Table of contents.
+- Chapter navigation.
+- Previous/next chapter.
+- Print option where permitted.
+- Download option where permitted.
+- Mobile reading layout.
+
+Provide students with a consistent experience whether they read online or download the PDF.
+
+---
+
+# PART 4 — PERMANENT STUDENT ID SYSTEM
+
+## This is a critical database integrity issue.
+
+I currently have a problem where an existing student receives an ID, but when that student applies or registers for a second time, the platform reports that the ID does not exist.
+
+This must be fixed permanently.
+
+### 4.1 Immutable student ID
+
+Every student must receive one permanent, unique MTS Student ID.
+
+Once assigned, it must remain connected to that student's record indefinitely.
+
+Example:
+
+**MTS-2026-000123**
+
+Use a proper database-generated sequence or collision-resistant ID mechanism.
+
+The ID must not depend on:
+
+- Browser storage.
+- A temporary registration session.
+- A form submission token.
+- A test attempt ID.
+- A temporary application reference.
+
+### 4.2 Repeat application logic
+
+When an existing student applies a second time:
+
+1. Verify the student's existing account or identity.
+2. Search for the existing permanent MTS Student ID.
+3. Retrieve the existing student record.
+4. Link the new application to the existing record.
+5. Preserve the existing student ID.
+6. Create a separate application record only when required.
+7. Display the original student ID.
+
+Do not create a second identity unnecessarily.
+
+Do not tell an existing student that their ID does not exist merely because they have submitted another application.
+
+Provide an account-recovery and ID-recovery process.
+
+### 4.3 Database requirements
+
+Implement:
+
+- Immutable student ID.
+- Unique database constraint.
+- Permanent student record.
+- Verified contact details.
+- Duplicate-registration detection.
+- Application history.
+- Subscription history.
+- Test history.
+- Download history.
+- Account activity.
+- Admin action history.
+
+A student's identifier and historical records must not disappear when their application status changes.
+
+### 4.4 Admin restrictions
+
+An ordinary administrator must not be able to:
+
+- Delete an issued student ID.
+- Reassign an ID to another person.
+- Reset an ID during a repeated application.
+- Accidentally remove the student record.
+- Unapprove an already approved student without proper authorisation.
+
+Only an appropriately authorised super-admin may suspend or correct an account under a documented procedure.
+
+Every exceptional change must require:
+
+- Reason.
+- Administrator identity.
+- Timestamp.
+- Previous status.
+- New status.
+- Audit record.
+
+Do not permit silent identity deletion or ID reassignment.
+
+---
+
+# PART 5 — ADMIN DASHBOARD: COMPLETE IMPROVEMENT
+
+Create a professional administrative command centre.
+
+The dashboard must provide actual data from the database.
+
+Do not use fake sample numbers.
+
+## 5.1 Dashboard overview cards
+
+Add:
+
+1. Total registered students.
+2. Active students.
+3. Pending student applications.
+4. Approved students.
+5. Suspended students.
+6. Total website visitors.
+7. Unique visitors.
+8. Visitors today.
+9. Visitors this month.
+10. Total tests attempted.
+11. Total completed tests.
+12. Total notes downloads.
+13. Total FLP attempts.
+14. Total MCQs.
+15. Total published notes.
+16. Total uploaded question papers.
+17. New registrations.
+
+Make the values dynamic.
+
+## 5.2 Visitor analytics
+
+Create a dedicated visitor analytics card.
+
+Show:
+
+- Total visitors.
+- Unique visitors.
+- Today.
+- Last 7 days.
+- Last 30 days.
+- Monthly visitor trend.
+- Registered visitors versus anonymous visitors.
+- Most visited pages.
+- Most frequently accessed study resources.
+
+Use charts and filters.
+
+Count visitors consistently and distinguish page views from unique visitors.
+
+Filter obvious bot traffic where technically practical.
+
+Do not invent numbers.
+
+## 5.3 Student activity dashboard
+
+Create an individual student profile.
+
+The administrator should be able to inspect the student's MTS activity timeline, including:
+
+- Registration date.
+- Student ID.
+- Login events.
+- Last active session.
+- Application history.
+- Subscription status.
+- Tests attempted.
+- Tests completed.
+- Test scores.
+- Time spent in tests.
+- Question-wise test performance.
+- Notes viewed.
+- Notes downloaded.
+- FLPs attempted.
+- Uploaded assignments, where applicable.
+- Detected copy events.
+- Test warnings.
+- Test lock events.
+- Account status.
+- Support history.
+
+Allow filtering by date and activity category.
+
+Provide authorised CSV/Excel exports.
+
+Do not expose one student's private information to another student.
+
+## 5.4 Admin audit log
+
+Every important admin action must be recorded.
+
+Examples:
+
+- Student approved.
+- Student suspended.
+- Student record edited.
+- Note uploaded.
+- Note published.
+- Note deleted or archived.
+- FLP uploaded.
+- Test published.
+- Answer key changed.
+- Question edited.
+- Question removed.
+- Website content modified.
+- Subscription modified.
+- Admin permission changed.
+
+Record the administrator, timestamp, affected record, action and reason.
+
+---
+
+# PART 6 — COMPLETE QUESTION BANK RESTRUCTURING
+
+## A major academic priority.
+
+MTS has a large MCQ repository, but the questions must be properly distributed across chapters.
+
+I want a target of:
+
+**At least 500 verified MCQs for every chapter in every subject.**
+
+This is a coverage target, not permission to manufacture questions.
+
+### 6.1 Chapter-wise structure
+
+Build the question bank around the approved subject and syllabus tree.
+
+For example:
+
+**BIOLOGY**
+- Official chapter.
+- Subtopic.
+- Concept.
+- Question.
+- Options.
+- Correct answer.
+- Explanation.
+- Difficulty.
+- Source.
+
+Apply the same structure to:
+
+- Chemistry.
+- Physics.
+- English.
+- Logical Reasoning.
+
+Use the actual approved MTS curriculum taxonomy.
+
+Do not invent extra chapters to make counts look better.
+
+### 6.2 Minimum MCQ target
+
+Every active chapter should have:
+
+**Target: 500 verified MCQs.**
+
+Create a live coverage dashboard.
+
+Example:
+
+| Subject | Chapter | Verified MCQs | Target | Status |
+|---|---|---:|---:|---|
+| Biology | Chapter 1 | Actual count | 500 | Live status |
+| Biology | Chapter 2 | Actual count | 500 | Live status |
+| Chemistry | Chapter 1 | Actual count | 500 | Live status |
+
+Use actual database counts.
+
+If a chapter has 170 verified questions, display 170/500.
+
+Do not display 500 unless 500 distinct, validated MCQs actually exist.
+
+### 6.3 MCQ quality controls
+
+Every published MCQ should have:
+
+- Unique question ID.
+- Subject.
+- Chapter.
+- Topic.
+- Learning objective.
+- Question stem.
+- Four options, where the original format requires four.
+- One verified correct answer unless the question explicitly uses another format.
+- Explanation.
+- Difficulty.
+- Source reference.
+- Publication status.
+- Reviewer information, where available.
+
+Detect:
+
+- Exact duplicates.
+- Near-duplicates.
+- Missing options.
+- Multiple correct answers.
+- No correct answer.
+- Incorrect answer keys.
+- Inconsistent terminology.
+- Unsupported facts.
+- Incorrect subject allocation.
+- Incorrect chapter allocation.
+
+### 6.4 AI-generated questions
+
+AI may suggest new MCQs to fill chapter gaps.
+
+However:
+
+**AI-generated questions must remain drafts until validated.**
+
+They must not automatically enter the verified question bank.
+
+Create the workflow:
+
+AI draft → source checking → answer validation → duplicate detection → academic review → admin approval → publication.
+
+Do not invent a source citation.
+
+Do not claim a question is a past-paper question unless an actual source supports that claim.
+
+---
+
+# PART 7 — ADMIN QUESTION BANK IMPORT SYSTEM
+
+Create an advanced question bank management interface.
+
+Admin must be able to:
+
+- Upload a PDF question bank.
+- Upload an Excel/CSV question bank.
+- Upload Word documents.
+- Create MCQs manually.
+- Edit questions.
+- Add explanations.
+- Add answer keys.
+- Assign subjects.
+- Assign chapters.
+- Assign topics.
+- Assign difficulty.
+- Preview questions.
+- Review duplicates.
+- Approve questions.
+- Publish questions.
+- Archive defective questions.
+
+### 7.1 Intelligent document extraction
+
+When an admin uploads a PDF:
+
+1. Read the PDF.
+2. Identify individual MCQs.
+3. Extract question stems.
+4. Extract all options.
+5. Detect question numbering.
+6. Extract answer keys if supplied.
+7. Extract explanations if supplied.
+8. Map questions to subjects and chapters.
+9. Flag uncertain extraction.
+10. Present a preview for verification.
+
+If scanned PDFs are uploaded, use OCR as needed.
+
+Do not silently change a question while extracting it.
+
+Do not invent a missing option.
+
+Do not guess a missing answer.
+
+### 7.2 Admin preview
+
+Before publication, display:
+
+- Original PDF page.
+- Extracted question.
+- Extracted options.
+- Answer key.
+- Explanation.
+- Subject and chapter mapping.
+- Extraction confidence.
+- Potential duplicate warning.
+- Validation status.
+
+Provide side-by-side comparison with the original source.
+
+The administrator must be able to correct the extracted data.
+
+---
+
+# PART 8 — ONLINE TEST CENTRE
+
+Redesign the online testing section.
+
+Create a dedicated, organised test centre containing:
+
+1. FLP Tests.
+2. Custom Tests.
+3. Mock Tests.
+4. Chapter Tests.
+5. Subject Tests.
+6. Full-Length Tests.
+7. Admin-uploaded Tests.
+8. Available Practice Tests.
+9. Test History.
+10. Results and Performance.
+
+Add a separate **Notes & Study Materials** area within the same testing/preparation experience.
+
+The student should not need to search multiple unrelated pages to find available tests and associated notes.
+
+### 8.1 One MCQ per screen
+
+This is mandatory for all non-FLP online tests.
+
+When a student starts:
+
+- Display one MCQ on the screen.
+- Show the four options clearly.
+- Provide a Next button.
+- Provide a Previous button.
+- Preserve the selected answer.
+- Show the question number.
+- Display progress.
+- Display remaining time where applicable.
+
+Example:
+
+Question 1 of 180
+
+[Question stem]
+
+A. Option A
+
+B. Option B
+
+C. Option C
+
+D. Option D
+
+[Previous] [Next]
+
+For non-FLP tests, do not show the entire question paper on one long screen.
+
+Keep the current FLP experience unchanged unless a separate approved redesign is implemented.
+
+### 8.2 Test navigation
+
+Implement:
+
+- One-question-per-screen mode.
+- Previous/Next navigation.
+- Question palette where appropriate.
+- Answer selection.
+- Autosave.
+- Timer.
+- Submission confirmation.
+- Review screen, subject to test settings.
+- Network interruption recovery.
+- Attempt persistence.
+
+A page refresh must not silently destroy a valid test attempt.
+
+### 8.3 Answer visibility settings
+
+Admin must be able to choose the answer-display mode for every test type.
+
+Support:
+
+**Mode A — Immediate Answer Review**
+
+Show the correct answer and explanation after each question, when the test is configured as a learning exercise.
+
+**Mode B — Answer Review at the End**
+
+Hide all correct answers during the test.
+
+After submission, display the result and authorised answer explanations.
+
+Apply this setting to:
+
+- FLPs.
+- Custom tests.
+- Mock tests.
+- Chapter tests.
+- Subject tests.
+- Standard online tests.
+- Other admin-uploaded tests.
+
+Provide the setting when creating or uploading a test.
+
+Never expose hidden answers through frontend code or unauthorised API responses during a protected examination.
+
+### 8.4 Result report
+
+After the test, display:
+
+- Total questions.
+- Correct answers.
+- Incorrect answers.
+- Unanswered questions.
+- Total marks.
+- Percentage.
+- Time consumed.
+- Subject-wise performance.
+- Chapter-wise performance.
+- Question-wise review.
+- Correct answer, when permitted.
+- Explanation, when permitted.
+- Recommended revision topics.
+
+---
+
+# PART 9 — COMPLETE FLP UPLOAD AND MANAGEMENT SYSTEM
+
+FLP means Full-Length Practice Test.
+
+Admin must be able to upload new FLPs directly from the dashboard.
+
+### 9.1 FLP upload options
+
+Support:
+
+- FLP PDF.
+- Separate answer-key PDF.
+- Structured Excel/CSV files.
+- Manual question creation.
+
+### 9.2 FLP identification
+
+Each FLP must have:
+
+- FLP number.
+- Title.
+- Unique test ID.
+- Date.
+- Subject allocation.
+- Number of questions.
+- Time limit.
+- Answer-display mode.
+- Publication status.
+- Source information.
+
+### 9.3 FLP extraction
+
+When an FLP PDF is uploaded:
+
+1. Extract all questions.
+2. Extract all options.
+3. Preserve question order.
+4. Extract the answer key separately.
+5. Map answer keys to exact question numbers.
+6. Check missing questions.
+7. Check missing options.
+8. Check answer-key alignment.
+9. Detect possible duplicates.
+10. Generate a review preview.
+
+Do not automatically publish a question if its extracted answer is uncertain.
+
+### 9.4 FLP publication
+
+After admin approval:
+
+- Show the FLP in the FLP section.
+- Display its title.
+- Display its question count.
+- Display its time limit.
+- Display its availability.
+- Display its test instructions.
+- Allow authorised students to attempt it.
+- Save attempt history.
+- Generate reports.
+
+An admin-uploaded FLP must not remain invisible simply because it was not manually added to a separate frontend page.
+
+Use one authoritative database record and display it wherever its category requires it.
+
+---
+
+# PART 10 — ANTI-COPY AND EXAMINATION INTEGRITY SYSTEM
+
+I want a professional exam-integrity system.
+
+The student must receive an explicit warning before the test begins.
+
+### 10.1 Examination warning
+
+Display this before starting a protected test:
+
+**IMPORTANT EXAMINATION NOTICE**
+
+Do not copy, reproduce, screenshot, photograph, or distribute MTS examination questions.
+
+Copy activity detected within the examination interface may be recorded.
+
+Repeated violations can result in automatic test suspension and administrator review.
+
+For assistance, contact MTS:
+
+**WhatsApp: 03013634695**
+
+Student must acknowledge the warning before starting.
+
+### 10.2 Copy-event monitoring
+
+Implement browser-level monitoring for detected copy events involving protected question content.
+
+Track:
+
+- Student ID.
+- Test ID.
+- Question ID.
+- Attempt ID.
+- Timestamp.
+- Number of detected copy events.
+- Warning history.
+
+### 10.3 Warning and automatic locking
+
+Apply this threshold:
+
+- First detected copy event: warning.
+- Second detected copy event: stronger warning.
+- Third detected copy event: final warning.
+- Fourth detected copy event: automatically lock the test attempt.
+
+The rule is more than three detected copy events.
+
+When a test is locked, display:
+
+**YOUR TEST HAS BEEN LOCKED**
+
+Repeated copy activity was detected during this protected examination.
+
+Please contact MTS Administration for review.
+
+**WhatsApp Support: 03013634695**
+
+Provide an admin review and authorised unlock process.
+
+Record the lock reason.
+
+Do not silently delete the student's test attempt.
+
+### 10.4 Important technical limitation
+
+Do not claim that a browser website can reliably detect every screenshot or photograph.
+
+A normal browser cannot reliably observe screenshots taken through every operating system, device or external camera.
+
+Implement realistic protections:
+
+- Browser copy-event detection.
+- In-app activity logging.
+- Dynamic student watermarks.
+- Student ID watermark.
+- Test ID and timestamp watermark.
+- Protected PDF watermarking.
+- Restricted right-click and print shortcuts as deterrents where appropriate.
+- Audit events.
+- Admin review.
+
+Do not describe these deterrents as impossible-to-bypass protection.
+
+Do not collect clipboard contents, passwords or private data.
+
+Do not use hidden surveillance.
+
+---
+
+# PART 11 — NOTES AND DOWNLOAD TRACKING
+
+When a student opens or downloads a note:
+
+Record the permitted activity.
+
+Track:
+
+- Student ID.
+- Document ID.
+- Subject.
+- Chapter.
+- File name.
+- View event.
+- Download event.
+- Timestamp.
+- Session reference.
+
+Show the activity in the admin dashboard.
+
+### 11.1 Individualised note watermarking
+
+Where supported, generate a student-specific copy of a downloadable note.
+
+Include a discreet watermark containing:
+
+- Student name, if authorised.
+- MTS Student ID.
+- Download date.
+- MTS branding.
+
+Do not obscure the academic content.
+
+Keep the original master document unchanged.
+
+### 11.2 Notes usage reporting
+
+Admin should be able to see:
+
+- Most downloaded chapters.
+- Most viewed notes.
+- Individual student download history.
+- Downloads by date.
+- Popular subjects.
+- Newly published notes.
+
+Use actual recorded events.
+
+Do not claim reliable screenshot detection simply because a PDF has been downloaded.
+
+---
+
+# PART 12 — ADMIN CONTENT MANAGEMENT SYSTEM
+
+I want the administrator to manage the website without repeatedly changing the source code.
+
+Build a proper admin content-management interface.
+
+Admin must be able to:
+
+- Update homepage headings.
+- Change homepage descriptions.
+- Add announcements.
+- Update banners.
+- Add images.
+- Change resource descriptions.
+- Publish new notes.
+- Upload new test papers.
+- Upload FLPs.
+- Update available courses.
+- Manage chapter resources.
+- Update contact information.
+- Manage selected navigation items.
+- Publish and unpublish approved content.
+
+### 12.1 Publishing workflow
+
+Use:
+
+Draft → Preview → Validation → Approved → Published.
+
+When an admin uploads approved content, it should appear in the correct website section.
+
+For example:
+
+- Biology notes appear in Biology Notes.
+- Chemistry notes appear in Chemistry Notes.
+- New FLP appears in FLP Tests.
+- Custom tests appear in Custom Tests.
+- Question-bank imports appear in the relevant chapter bank.
+- Announcements appear on the homepage.
+
+Do not require manual coding for every upload.
+
+### 12.2 Administrative upload centre
+
+Create a dedicated upload centre.
+
+Categories:
+
+1. Notes.
+2. FLPs.
+3. Standard tests.
+4. Custom tests.
+5. Question banks.
+6. Answer keys.
+7. Study books.
+8. Past papers.
+9. Images and website assets.
+10. Announcements.
+
+For every upload, admin should select the relevant category and metadata.
+
+Support upload progress, validation, preview and publication status.
+
+Do not publish unreviewed content automatically.
+
+---
+
+# PART 13 — NOTES MANAGEMENT INSIDE THE TEST CENTRE
+
+Create an easily accessible Notes section.
+
+The student must be able to find:
+
+- Biology notes.
+- Chemistry notes.
+- Physics notes.
+- English notes.
+- Logical Reasoning notes.
+- Chapter-wise notes.
+- Subject-wise notes.
+- Recently uploaded notes.
+- Recommended revision notes.
+
+Add a search and filter system.
+
+Every note card should show:
+
+- Subject.
+- Chapter.
+- Title.
+- MTS Notes ID.
+- Edition/version.
+- Page count.
+- Publication date.
+- Download option.
+- Online reading option.
+
+Show the MTS logo and official support details on the downloaded file.
+
+Make this section accessible from the Online Test Centre and the main preparation navigation.
+
+Do not show unauthorised study notes during a protected test. Only display reference notes inside an active attempt when the test configuration explicitly permits them.
+
+---
+
+# PART 14 — ADMIN TEST CREATION AND UPLOAD INTERFACE
+
+The admin dashboard must provide two methods:
+
+**Method A: Manual Test Creation**
+
+Admin adds questions, options, correct answers and explanations.
+
+**Method B: File-Based Test Import**
+
+Admin uploads PDF, Word, Excel or CSV files.
+
+For both methods, admin must configure:
+
+- Test name.
+- Test type.
+- Subject.
+- Chapters.
+- Total MCQs.
+- Test duration.
+- Marks.
+- Negative marking, if applicable.
+- Question order.
+- Answer visibility.
+- Availability window.
+- Student eligibility.
+- Publication status.
+
+Allow the answer display setting to be configured independently for each test.
+
+Before publication, show a complete test preview.
+
+---
+
+# PART 15 — ACADEMIC AI AND ZERO-HALLUCINATION QUALITY CONTROL
+
+The academic AI must be source-grounded.
+
+Do not generate confident-looking educational answers without supporting evidence.
+
+### 15.1 Knowledge hierarchy
+
+Use this source hierarchy:
+
+1. Current official PM&DC syllabus and policy, where relevant.
+2. Approved provincial and federal textbooks.
+3. Approved MTS coursebooks and study materials.
+4. Verified past papers.
+5. Academically approved MTS notes.
+6. Reviewed MTS question bank.
+7. Other approved academic references.
+
+Clearly identify the source used.
+
+### 15.2 Retrieval and answer generation
+
+For every academic response:
+
+1. Identify the subject.
+2. Identify the chapter.
+3. Identify the topic.
+4. Retrieve relevant source material.
+5. Check the question against retrieved content.
+6. Formulate the answer.
+7. Validate terminology.
+8. Check the reasoning.
+9. Identify uncertainty.
+10. Provide a source reference when available.
+
+### 15.3 No fabricated answers
+
+The system must not:
+
+- Invent textbook quotations.
+- Invent past-paper references.
+- Invent official syllabus statements.
+- Invent answer keys.
+- Invent page numbers.
+- Invent statistics.
+- Generate fake citations.
+- Present uncertain content as verified.
+
+When the source material is insufficient, respond:
+
+**"This information could not be verified from the currently approved MTS academic sources. Please contact MTS academic administration."**
+
+The system can prepare a candidate answer for academic review, but must not falsely label it verified.
+
+### 15.4 MCQ answer validation
+
+For each MCQ:
+
+- Independently inspect the question stem.
+- Check every option.
+- Identify the correct answer.
+- Explain why it is correct.
+- Check why competing options are incorrect where appropriate.
+- Verify the answer against the cited source.
+- Flag ambiguous questions.
+- Flag defective questions.
+- Require human approval when sources disagree.
+
+No uncertain MCQ should enter the verified question bank.
+
+---
+
+# PART 16 — STUDENT PERFORMANCE AND REPORTING
+
+Provide an improved student dashboard.
+
+Display:
+
+- Student ID.
+- Name.
+- Overall preparation progress.
+- Subject-wise scores.
+- Chapter-wise scores.
+- Tests attempted.
+- Recent tests.
+- Strengths.
+- Weak chapters.
+- Incorrect MCQs.
+- Unanswered MCQs.
+- Time management.
+- Revision recommendations.
+
+Create a Mistake Notebook.
+
+When students answer incorrectly, allow them to review:
+
+- Original question.
+- Their selected answer.
+- Correct answer, when permitted.
+- Explanation.
+- Subject.
+- Chapter.
+- Revision status.
+
+Allow students to practise previously missed questions.
+
+Do not expose private information in public leaderboards.
+
+---
+
+# PART 17 — SECURITY AND DATABASE ARCHITECTURE
+
+The platform must store important records in a persistent backend.
+
+Use the existing database and backend wherever possible.
+
+If the project uses Supabase, Firebase or another backend, follow the existing architecture rather than introducing duplicate systems.
+
+Potential database entities:
+
+- Students.
+- Applications.
+- Student IDs.
+- Admin users.
+- Admin roles.
+- Question bank.
+- MCQ options.
+- Answer keys.
+- Explanations.
+- Chapters.
+- Subjects.
+- Notes.
+- Documents.
+- FLPs.
+- Tests.
+- Test questions.
+- Test attempts.
+- Student responses.
+- Downloads.
+- Activity logs.
+- Copy events.
+- Visitor analytics.
+- Website content.
+- Upload records.
+
+### Essential data rules
+
+- Use immutable identifiers.
+- Enforce database uniqueness.
+- Use foreign-key relationships.
+- Record audit events.
+- Validate every uploaded file.
+- Restrict admin permissions.
+- Keep student records isolated.
+- Protect correct-answer data.
+- Use server-side authorisation.
+- Use signed or access-controlled file URLs where appropriate.
+- Avoid exposing sensitive records in frontend JavaScript.
+
+Do not implement critical permissions only through hidden buttons.
+
+The server must enforce permissions.
+
+### Migration safety
+
+Never delete existing MTS records as part of this upgrade.
+
+Create safe migrations and a rollback strategy.
+
+Test using a backup or staging environment before production migration.
+
+---
+
+# PART 18 — WHATSAPP SUPPORT INTEGRATION
+
+Official MTS WhatsApp number:
+
+**03013634695**
+
+Use the international link:
+
+https://wa.me/923013634695
+
+Integrate support access into:
+
+- Header/contact area.
+- Student dashboard.
+- Test lock message.
+- Help centre.
+- Footer.
+- Notes PDF.
+- Appropriate error states.
+
+Use clear wording:
+
+**MTS WhatsApp Support: 03013634695**
+
+Do not invent any alternative contact number.
+
+---
+
+# PART 19 — RESPONSIVE DESIGN
+
+Test the complete interface at:
+
+- 360px.
+- 375px.
+- 390px.
+- 414px.
+- 768px.
+- 1024px.
+- 1280px.
+- 1440px.
+
+Ensure:
+
+- No horizontal scrolling.
+- No overlapping buttons.
+- Readable test questions.
+- Proper PDF preview.
+- Proper admin tables.
+- Comfortable touch targets.
+- Responsive charts.
+- Clear navigation.
+- Accessible forms.
+
+Students must be able to complete tests on mobile devices.
+
+---
+
+# PART 20 — AUTOMATED QUALITY ASSURANCE
+
+Do not finish after generating the interface.
+
+Run real tests.
+
+## A. Student ID tests
+
+1. Register a new student.
+2. Verify that a permanent ID is assigned.
+3. Log out.
+4. Log back in.
+5. Confirm the same ID appears.
+6. Submit another application.
+7. Confirm that the existing ID is retrieved.
+8. Confirm that the existing student history remains.
+9. Test duplicate registration.
+10. Test authorised account suspension and recovery.
+
+## B. Notes tests
+
+1. Upload a Biology note.
+2. Confirm the subject and chapter mapping.
+3. Generate its PDF.
+4. Render every page.
+5. Inspect font readability.
+6. Inspect tables.
+7. Inspect diagrams.
+8. Inspect the MTS logo.
+9. Inspect document ID.
+10. Verify WhatsApp number.
+11. Download as a student.
+12. Confirm the download appears in the permitted admin activity log.
+
+## C. Test engine tests
+
+1. Publish a standard test.
+2. Start a student attempt.
+3. Confirm one question per screen.
+4. Select an option.
+5. Move to the next question.
+6. Return to the previous question.
+7. Verify the saved answer.
+8. Complete and submit.
+9. Verify results.
+10. Test immediate answer review.
+11. Test end-of-test answer review.
+
+## D. FLP tests
+
+1. Upload an FLP.
+2. Upload its answer key.
+3. Verify extraction.
+4. Verify question numbering.
+5. Verify answer-key alignment.
+6. Approve and publish.
+7. Confirm that it appears in the FLP section.
+8. Complete a test attempt.
+9. Verify results.
+
+## E. MCQ coverage tests
+
+1. Verify actual chapter counts.
+2. Verify subject mapping.
+3. Verify duplicate detection.
+4. Verify answer validation.
+5. Check the 500-question target.
+6. Display real coverage gaps.
+7. Confirm that no artificial MCQs are being counted.
+
+## F. Anti-copy tests
+
+1. Open a protected test.
+2. Confirm that the warning appears.
+3. Generate a detected copy event.
+4. Confirm the warning counter.
+5. Repeat the event.
+6. Verify the fourth-event threshold.
+7. Confirm that the test locks.
+8. Confirm the event is recorded.
+9. Confirm that admin can inspect the incident.
+10. Verify the authorised unlock process.
+
+## G. Admin tests
+
+1. Upload a note.
+2. Upload an FLP.
+3. Upload a normal test.
+4. Import a question bank.
+5. Change homepage content.
+6. Publish an announcement.
+7. Inspect a student profile.
+8. Inspect visitor statistics.
+9. Inspect student activity.
+10. Verify role permissions.
+
+---
+
+# PART 21 — FINAL ACCEPTANCE CRITERIA
+
+The project is not complete merely because the design looks good.
+
+It must meet these conditions:
+
+| Area | Required outcome |
+|---|---|
+| MTS Notes | Readable, colourful, properly branded PDFs |
+| Notes ID | Unique, visible and database-generated |
+| Academic content | Correct subject and chapter mapping |
+| Student ID | Permanent and retrievable |
+| Duplicate registration | Existing ID retained |
+| Admin permissions | Secure and audited |
+| Visitor count | Real database-backed analytics |
+| Student tracking | Activity timeline and reports |
+| Copy detection | Recorded events and configurable action |
+| Testing | One question per screen for non-FLP tests |
+| FLPs | Admin upload, validation and publication |
+| Answer visibility | Configurable for all test types |
+| Question bank | Real chapter-wise coverage |
+| MCQ target | 500 verified questions per chapter |
+| Question uploads | Preview, validation and approval |
+| Notes section | Accessible from preparation and test centre |
+| CMS | Admin can update approved website content |
+| WhatsApp | 03013634695 properly integrated |
+| Mobile | Responsive experience |
+| Security | Server-side permissions and protected records |
+
+---
+
+# PART 22 — DEVELOPMENT EXECUTION ORDER
+
+Implement the work in this order:
+
+**Phase 1 — Audit and Backup**
+Inspect the existing platform and protect all data.
+
+**Phase 2 — Student ID and Database Integrity**
+Fix permanent student identity and duplicate-registration behaviour first.
+
+**Phase 3 — Notes and PDF Publishing**
+Rebuild the notes template, document metadata, visual design and publishing validation.
+
+**Phase 4 — Question Bank**
+Build chapter-wise inventory, importing, validation and 500-question coverage reporting.
+
+**Phase 5 — Test Centre**
+Implement one-question navigation, answer-display settings and test history.
+
+**Phase 6 — FLP Management**
+Implement PDF uploads, answer-key extraction, validation and publication.
+
+**Phase 7 — Admin Command Centre**
+Add visitor analytics, student tracking, upload management and audit logs.
+
+**Phase 8 — Examination Integrity**
+Add warning screens, copy-event monitoring, threshold-based test locking and incident review.
+
+**Phase 9 — Website CMS**
+Allow authorised administrators to manage website content and publish uploaded resources.
+
+**Phase 10 — Final Testing**
+Test the complete application, fix errors and verify the production experience.
+
+---
+
+# PART 23 — STRICT FINAL INSTRUCTIONS
+
+Do not just describe how these features could be developed.
+
+Inspect the existing project and implement the features using the actual existing architecture.
+
+Do not replace the working website with a mockup.
+
+Do not remove existing data or functionality.
+
+Do not fabricate question counts, student records or visitor statistics.
+
+Do not mark academic material as verified without source checking.
+
+Do not silently publish imported answer keys.
+
+Do not claim that browser screenshot detection is completely reliable.
+
+Do not claim that the 500-MCQ target has been achieved until the actual database confirms it.
+
+For every implemented feature, distinguish between:
+
+- Completed and tested.
+- Implemented but not yet tested.
+- Partially implemented.
+- Blocked by a missing backend capability.
+
+At completion, provide:
+
+1. A full list of modified files.
+2. Database migrations performed.
+3. New components and APIs.
+4. Features completed.
+5. Features requiring external configuration.
+6. Outstanding bugs.
+7. Test results.
+8. Any security or data-migration risks.
+
+**FINAL PRODUCT VISION**
+
+MTS must become a professional MDCAT preparation platform where:
+
+- Students have permanent identities.
+- Every chapter has a properly organised question bank.
+- Every test is easy to navigate.
+- Every uploaded FLP is properly processed.
+- Every answer is carefully validated.
+- Every downloadable note is readable and branded.
+- Administrators can manage content without coding.
+- Student progress is recorded transparently.
+- Academic information is grounded in approved sources.
+
+**The central rule: Never sacrifice academic accuracy, student usability or data integrity for visual appearance or artificial numbers.**
+
+# MDCAT TESTING SERVICE — MTS
+
+**Your Success, Our First Priority.**

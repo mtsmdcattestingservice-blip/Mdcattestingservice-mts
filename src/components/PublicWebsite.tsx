@@ -13,7 +13,7 @@ import {
   X,
   Send,
   ExternalLink,
-  Award,
+  Menu,
 } from 'lucide-react';
 import type {
   BookSection,
@@ -23,9 +23,19 @@ import type {
   StudentAchievement,
   SubjectId,
   SubscriptionApplication,
+  WebsiteCmsConfig,
   WebsiteFaqItem,
 } from '../types/mts';
 import { HallOfAchievementSection } from './HallOfAchievementSection';
+import { ZenoSection } from './ZenoSection';
+import { ZenoCTA } from './ZenoCTA';
+import { MTS_ZENO_PRODUCT } from '../integrations/botpress/botpressConfig';
+import { openZenoChat } from '../integrations/botpress/botpressLoader';
+import {
+  OFFICIAL_MTS_LOGO_PATH,
+  OFFICIAL_WHATSAPP_NUMBER,
+  OFFICIAL_WHATSAPP_URL,
+} from './NotesReaderModal';
 
 interface PublicWebsiteProps {
   stats: {
@@ -42,6 +52,7 @@ interface PublicWebsiteProps {
   achievements?: StudentAchievement[];
   websiteFaqs?: WebsiteFaqItem[];
   examNotices?: ExamNoticeItem[];
+  websiteCmsContent?: WebsiteCmsConfig | null;
   onStudentAuthenticated: (student: StudentAccount) => void;
   onOpenAdminLogin: () => void;
 }
@@ -53,16 +64,26 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   achievements = [],
   websiteFaqs = [],
   examNotices = [],
+  websiteCmsContent = null,
   onStudentAuthenticated,
   onOpenAdminLogin,
 }) => {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [premiumGateOpen, setPremiumGateOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroAvatarFailed, setHeroAvatarFailed] = useState(false);
   const [heroPreviewAchiever, setHeroPreviewAchiever] = useState<StudentAchievement | null>(null);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+
+  // Student ID Recovery inside Login Modal
+  const [showIdRecovery, setShowIdRecovery] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryPhone, setRecoveryPhone] = useState('');
+  const [recoveryResult, setRecoveryResult] = useState<{ found: boolean; message: string; studentId?: string } | null>(null);
+  const [recoveringId, setRecoveringId] = useState(false);
 
   // Interactive book preview state on public page
   const [previewSectionId, setPreviewSectionId] = useState<string>(bookSections[0]?.id || 'bio-ch-01');
@@ -75,6 +96,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   const [submittingSub, setSubmittingSub] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
   const [submittedApplication, setSubmittedApplication] = useState<SubscriptionApplication | null>(null);
+  const [submittedIdentityNotice, setSubmittedIdentityNotice] = useState<string | null>(null);
 
   const handleStudentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,6 +150,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         setSubError(data.error || 'Failed to submit application.');
       } else {
         setSubmittedApplication(data.application);
+        setSubmittedIdentityNotice(data.identityResolution?.noticeMessage || null);
         setApplicantName('');
         setEmail('');
         setPhone('');
@@ -137,6 +160,40 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       setSubError('Network error while submitting application.');
     } finally {
       setSubmittingSub(false);
+    }
+  };
+
+  const handleRecoverStudentId = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRecoveryResult(null);
+    if (!recoveryEmail.trim() && !recoveryPhone.trim()) {
+      setRecoveryResult({
+        found: false,
+        message: 'Enter your registered email address or WhatsApp phone number.',
+      });
+      return;
+    }
+    setRecoveringId(true);
+    try {
+      const resp = await fetch('/api/students/recover-id', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: recoveryEmail.trim(), phone: recoveryPhone.trim() }),
+      });
+      const data = await resp.json();
+      if (resp.ok && data.found) {
+        setRecoveryResult({ found: true, message: data.message, studentId: data.studentId });
+        if (data.studentId) setIdentifier(data.studentId);
+      } else {
+        setRecoveryResult({
+          found: false,
+          message: data.error || `No matching Student ID found. Contact WhatsApp Support: ${OFFICIAL_WHATSAPP_NUMBER}`,
+        });
+      }
+    } catch {
+      setRecoveryResult({ found: false, message: 'Unable to reach recovery service.' });
+    } finally {
+      setRecoveringId(false);
     }
   };
 
@@ -205,202 +262,320 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F8FC] dark:bg-[#0B1324] text-slate-900 dark:text-slate-100">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#101B33]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-8 px-6 lg:px-12 py-4">
-        {/* Zone 1: Official Institutional Wordmark */}
-        <a
-          href="#top"
-          className="text-lg font-bold tracking-tight text-[#101B33] dark:text-white whitespace-nowrap shrink-0"
-        >
-          MDCAT TESTING SERVICE
-        </a>
-
-        {/* Zone 2: 5 concise single-line text navigation links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <a href="#hall-of-achievement" className="hover:text-teal-600 transition-colors whitespace-nowrap shrink-0">
-            Achievers
-          </a>
-          <a href="#subjects" className="hover:text-teal-600 transition-colors whitespace-nowrap shrink-0">
-            Subjects
-          </a>
-          <a href="#mts-book" className="hover:text-teal-600 transition-colors whitespace-nowrap shrink-0">
-            MTS Book
-          </a>
-          <a href="#qbank" className="hover:text-teal-600 transition-colors whitespace-nowrap shrink-0">
-            QBank
-          </a>
-          <a href="#subscription" className="hover:text-teal-600 transition-colors whitespace-nowrap shrink-0">
-            Subscription
-          </a>
-        </nav>
-
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => setLoginModalOpen(true)}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#101B33] dark:bg-teal-600 rounded-lg hover:bg-slate-800 dark:hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
-          >
-            Student Sign In
-          </button>
+    <div className="min-h-screen flex flex-col bg-[#F6F8FC] dark:bg-[#071A3D] text-[#111827] dark:text-slate-100">
+      {/* Live CMS Announcement Banner */}
+      {websiteCmsContent?.announcementActive && websiteCmsContent.announcementBanner && (
+        <div className="bg-[#0D47C9] text-white text-xs py-2 px-4 text-center font-medium">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span>{websiteCmsContent.announcementBanner}</span>
+            <a
+              href={OFFICIAL_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-bold text-[#F4B728] hover:text-white whitespace-nowrap"
+            >
+              MTS WhatsApp Support: {OFFICIAL_WHATSAPP_NUMBER}
+            </a>
+          </div>
         </div>
+      )}
+
+      {/* Strict 3-Zone Top Bar Contract + Accessible Mobile Drawer */}
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#071A3D]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 px-3 sm:px-6 lg:px-12 py-3">
+          {/* Zone 1: Official Institutional Logo + Wordmark */}
+          <a
+            href="#top"
+            className="flex items-center gap-2 sm:gap-2.5 text-xs sm:text-base lg:text-lg font-bold tracking-tight text-[#071A3D] dark:text-white whitespace-nowrap shrink-0"
+          >
+            <img
+              src={OFFICIAL_MTS_LOGO_PATH}
+              alt="MDCAT TESTING SERVICE Official Logo"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
+            />
+            <span>MDCAT TESTING SERVICE</span>
+          </a>
+
+          {/* Zone 2: 5 concise single-line text navigation links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium text-[#64748B] dark:text-slate-300"
+          >
+            <a href="#subjects" className="hover:text-[#0D47C9] dark:hover:text-[#F4B728] transition-colors whitespace-nowrap shrink-0">
+              MDCAT Prep
+            </a>
+            <a href="#qbank" className="hover:text-[#0D47C9] dark:hover:text-[#F4B728] transition-colors whitespace-nowrap shrink-0">
+              QBank
+            </a>
+            <a href="#mts-book" className="hover:text-[#0D47C9] dark:hover:text-[#F4B728] transition-colors whitespace-nowrap shrink-0">
+              MTS Books
+            </a>
+            <a href="#hall-of-achievement" className="hover:text-[#0D47C9] dark:hover:text-[#F4B728] transition-colors whitespace-nowrap shrink-0">
+              Achievements
+            </a>
+            <a href="#ask-zeno" className="hover:text-[#0D47C9] dark:hover:text-[#F4B728] transition-colors whitespace-nowrap shrink-0">
+              Ask Zeno
+            </a>
+          </nav>
+
+          {/* Zone 3: 1 primary action (+ mobile/tablet menu button below lg) */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLoginModalOpen(true)}
+              className="hidden sm:inline-flex items-center px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#0D47C9] hover:bg-[#0A3BA8] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            >
+              Start Preparing
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 text-[#071A3D] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile & Tablet Navigation Panel */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#071A3D] px-5 py-4 space-y-1"
+          >
+            {[
+              { href: '#top', label: 'Home' },
+              { href: '#ask-zeno', label: 'Ask Zeno' },
+              { href: '#subjects', label: 'MDCAT Preparation' },
+              { href: '#qbank', label: 'QBank' },
+              { href: '#mock-tests', label: 'Mock Tests' },
+              { href: '#mts-book', label: 'MTS Books' },
+              { href: '#past-papers', label: 'Past Papers' },
+              { href: '#hall-of-achievement', label: 'Achievements' },
+              { href: '#about-mts', label: 'About MTS' },
+              { href: '#subscription', label: 'Enrollment & Plans' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-3 rounded-lg text-sm font-medium text-[#111827] dark:text-slate-100 hover:bg-[#F6F8FC] dark:hover:bg-[#0D2857] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setLoginModalOpen(true);
+                }}
+                className="w-full py-2.5 px-4 rounded-lg bg-[#0D47C9] hover:bg-[#0A3BA8] text-white text-xs font-semibold cursor-pointer"
+              >
+                Start Preparing / Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void openZenoChat();
+                }}
+                className="w-full py-2.5 px-4 rounded-lg bg-[#071A3D] dark:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+              >
+                Open MTS Zeno Live Chat
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Hero Section */}
       <main id="top" className="flex-1">
-        <section className="bg-[#101B33] text-white border-b border-slate-800">
-          <div className="max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Column: Official Headline, Secondary Headline, Supporting Text & CTAs */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-7">
+        <section className="bg-[#071A3D] text-white border-b border-[#163060]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Left Column: Headline, Subheadline & Primary/Secondary CTAs */}
+            <div className="lg:col-span-7 flex flex-col justify-between gap-7">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <img
                     src="/assets/aistudio/475764043_122134056476400182_3494934248737561544_n_ade5df42.jpg"
                     alt="MDCAT Testing Service Official Emblem"
                     referrerPolicy="no-referrer"
-                    className="w-12 h-12 rounded-full object-cover border border-[#E5C158]/50 bg-white p-0.5 shrink-0"
+                    className="w-11 h-11 rounded-full object-cover border border-[#F4B728]/60 bg-white p-0.5 shrink-0"
                   />
-                  <div className="text-xs font-semibold text-[#E5C158] tracking-[0.12em] uppercase">
-                    MDCAT TESTING SERVICE · YOUR SUCCESS, OUR FIRST PRIORITY
+                  <div className="text-xs font-semibold text-[#F4B728] tracking-wide">
+                    {websiteCmsContent?.heroEyebrow || 'MDCAT Testing Service · Learn. Prepare. Excel.'}
                   </div>
                 </div>
 
                 <h1
-                  className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-white leading-[1.12]"
+                  className="font-display text-3xl sm:text-4xl lg:text-[3.1rem] font-bold tracking-tight text-white leading-[1.12]"
                   style={{ textWrap: 'balance' }}
                 >
-                  {settings.heroHeadline || 'YOUR MEDICAL DREAM STARTS WITH THE RIGHT PREPARATION.'}
+                  {websiteCmsContent?.heroHeadline || 'Your MDCAT Dream Starts With the Right Preparation.'}
                 </h1>
 
-                <p className="text-lg sm:text-xl font-semibold text-teal-300 leading-snug">
-                  {settings.heroSecondaryHeadline ||
-                    'Behind Every Achievement Is a Story of Determination.'}
+                <p className="text-base sm:text-lg text-blue-100/90 max-w-2xl leading-relaxed">
+                  {websiteCmsContent?.heroSubheadline ||
+                    'Prepare smarter. Practice with purpose. Move closer to your medical dream with MDCAT Testing Service.'}
                 </p>
 
-                <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-                  {settings.heroSubheadline ||
-                    'Prepare smarter. Practice with purpose. Move closer to your dream with MDCAT TESTING SERVICE.'}
+                <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+                  {websiteCmsContent?.heroDescription ||
+                    'Prepare Smarter. Practice Better. Aim Higher. Explore PM&DC-aligned MCQs, 20 Full-Length Practice Papers, the 424-Page MTS Digital Book, and MTS Zeno — Your AI-Powered MDCAT Guide.'}
                 </p>
               </div>
 
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3.5">
                   <button
                     type="button"
                     onClick={() => setLoginModalOpen(true)}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#E5C158] hover:bg-[#d6b249] text-[#0B1324] text-xs font-bold tracking-wide uppercase transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#F4B728] hover:bg-[#e5a81c] text-[#071A3D] text-xs sm:text-sm font-bold tracking-wide transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    <span>{settings.primaryCtaLabel || 'START PREPARING'}</span>
+                    <span>START PREPARING</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
-                  <a
-                    href="#hall-of-achievement"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-slate-500 hover:border-teal-300 text-white text-xs font-bold tracking-wide uppercase transition-colors whitespace-nowrap"
-                  >
-                    <Award className="w-4 h-4 text-[#E5C158]" />
-                    <span>{settings.secondaryCtaLabel || 'MEET OUR ACHIEVERS'}</span>
-                  </a>
+                  <ZenoCTA
+                    label="ASK ZENO AI"
+                    variant="outline-light"
+                    size="lg"
+                  />
                 </div>
 
-                <div className="text-xs text-slate-400 flex flex-wrap items-center gap-2">
-                  <span>Official PM&DC Uniform Curriculum (180 MCQs · 180 Mins · Zero Negative Marking)</span>
+                <div className="text-xs text-slate-300 flex flex-wrap items-center gap-2">
+                  <span>PM&DC Uniform Curriculum (180 MCQs · 180 Mins · Zero Negative Marking)</span>
                   <span aria-hidden="true">·</span>
-                  <span>MTS Digital Book · QBank · 20 FLPs · MTS Guide</span>
+                  <span>MTS Digital Book · QBank · 20 FLPs · MTS Zeno</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Institutional Student Achievement Visual Composition */}
-            <div className="lg:col-span-6 bg-[#142544] border border-slate-700/80 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-700/80 pb-3">
-                <div>
-                  <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#E5C158]">
-                    MTS HALL OF ACHIEVEMENT · FEATURED ACHIEVERS
+            {/* Right Column: Premium MTS Zeno Product Visual + Achiever Trust Strip */}
+            <div className="lg:col-span-5 bg-[#0D2552] border border-[#1E3F7A] rounded-2xl p-6 flex flex-col gap-5 shadow-xl">
+              <div className="flex items-center justify-between gap-3 border-b border-[#1E3F7A] pb-3.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#F4B728]">
+                    Zeno by MTS
                   </div>
-                  <div className="text-sm font-semibold text-white mt-0.5">
-                    Real Students. Authentic Success Stories.
+                  <div className="text-sm font-bold text-white mt-0.5">
+                    {MTS_ZENO_PRODUCT.name} — {MTS_ZENO_PRODUCT.tagline}
                   </div>
                 </div>
                 <a
-                  href="#hall-of-achievement"
-                  className="text-xs font-semibold text-teal-300 hover:underline whitespace-nowrap"
+                  href="#ask-zeno"
+                  className="text-xs font-semibold text-blue-200 hover:text-white hover:underline whitespace-nowrap shrink-0"
                 >
-                  View All {achievements.filter((a) => a.publicationStatus === 'PUBLISHED').length || 8} →
+                  Explore Zeno →
                 </a>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {achievements
-                  .filter((a) => a.publicationStatus === 'PUBLISHED')
-                  .sort((a, b) => Number(b.featured) - Number(a.featured) || a.displayOrder - b.displayOrder)
-                  .slice(0, 4)
-                  .map((ach) => (
-                    <button
-                      key={ach.id}
-                      type="button"
-                      onClick={() => setHeroPreviewAchiever(ach)}
-                      aria-label={`Inspect ${ach.studentName} — ${ach.achievementTitle}`}
-                      className="group bg-[#0B1324] border border-slate-700/80 hover:border-[#E5C158] rounded-xl p-2 flex flex-col gap-2 text-left transition-colors cursor-zoom-in"
-                    >
-                      <div className="w-full aspect-square rounded-lg bg-[#101B33] overflow-hidden flex items-center justify-center p-1">
-                        <img
-                          src={ach.imageUrl}
-                          alt={`${ach.studentName} — ${ach.achievementTitle} | MDCAT TESTING SERVICE`}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-contain rounded transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="px-1 pb-0.5">
-                        <div className="text-xs font-bold text-white truncate">{ach.studentName}</div>
-                        <div className="text-[11px] text-teal-300 truncate">{ach.achievementTitle}</div>
-                      </div>
-                    </button>
-                  ))}
+              <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-5">
+                <div className="w-40 h-40 sm:w-36 sm:h-36 lg:w-48 lg:h-48 rounded-2xl bg-[#041028] ring-2 ring-[#F4B728]/70 overflow-hidden flex items-center justify-center shrink-0 shadow-lg">
+                  {!heroAvatarFailed ? (
+                    <img
+                      src={MTS_ZENO_PRODUCT.avatarUrl}
+                      alt="MTS Zeno — Your AI-Powered MDCAT Guide"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroAvatarFailed(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-display text-3xl font-bold text-[#F4B728]">MTS</span>
+                  )}
+                </div>
+
+                <div className="space-y-3 text-center sm:text-left lg:text-center w-full">
+                  <p className="text-sm font-semibold text-white">
+                    {MTS_ZENO_PRODUCT.greeting}
+                  </p>
+                  <p className="text-xs text-blue-100/80 leading-relaxed">
+                    {MTS_ZENO_PRODUCT.supportingText}
+                  </p>
+                  <ZenoCTA
+                    label="Ask Zeno Now"
+                    variant="primary"
+                    size="md"
+                    className="w-full"
+                  />
+                </div>
               </div>
 
-              <div className="text-[11px] text-slate-300 flex items-center justify-between pt-1 border-t border-slate-700/70">
-                <span>Click any poster to open full-size preview</span>
-                <span className="text-[#E5C158] font-semibold">Many More Coming Soon</span>
+              {/* Compact Verified Achievers Preview Strip */}
+              <div className="pt-3.5 border-t border-[#1E3F7A] flex items-center justify-between gap-3">
+                <div className="flex items-center -space-x-2">
+                  {achievements
+                    .filter((a) => a.publicationStatus === 'PUBLISHED')
+                    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.displayOrder - b.displayOrder)
+                    .slice(0, 4)
+                    .map((ach) => (
+                      <button
+                        key={ach.id}
+                        type="button"
+                        onClick={() => setHeroPreviewAchiever(ach)}
+                        aria-label={`Inspect ${ach.studentName} — ${ach.achievementTitle}`}
+                        className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#0D2552] bg-[#071A3D] hover:scale-105 transition-transform cursor-pointer"
+                      >
+                        <img
+                          src={ach.imageUrl}
+                          alt={`${ach.studentName} — ${ach.achievementTitle}`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                </div>
+                <a
+                  href="#hall-of-achievement"
+                  className="text-xs font-medium text-blue-200 hover:text-[#F4B728] transition-colors whitespace-nowrap"
+                >
+                  Meet All {achievements.filter((a) => a.publicationStatus === 'PUBLISHED').length || 8} Achievers →
+                </a>
               </div>
             </div>
           </div>
 
           {/* Full-Width 4-Column Live Database Statistics Bar */}
-          <div className="border-t border-slate-800 bg-[#0D172B]">
-            <div className="max-w-7xl mx-auto px-6 lg:px-12 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="border-t border-[#163060] bg-[#05132E]">
+            <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
               <div>
-                <div className="text-xs text-slate-400">Published QBank Records</div>
+                <div className="text-xs text-slate-300">Published QBank Records</div>
                 <div className="text-2xl lg:text-3xl font-bold font-mono-tabular text-white mt-1">
                   {stats.publishedQuestionsCount.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-teal-400 mt-0.5">Actual database records · Zero duplicates</div>
+                <div className="text-[11px] text-[#F4B728] mt-0.5">Live verified database records</div>
               </div>
               <div>
-                <div className="text-xs text-slate-400">MTS Coursebook Chapters</div>
+                <div className="text-xs text-slate-300">MTS Coursebook Chapters</div>
                 <div className="text-2xl lg:text-3xl font-bold font-mono-tabular text-white mt-1">
                   {stats.bookChaptersCount}
                 </div>
-                <div className="text-[11px] text-teal-400 mt-0.5">424 Pages · Sindh, Punjab & Federal focus</div>
+                <div className="text-[11px] text-blue-200 mt-0.5">424 Pages · Provincial & Federal focus</div>
               </div>
               <div>
-                <div className="text-xs text-slate-400">Full-Length Practice Papers</div>
+                <div className="text-xs text-slate-300">Full-Length Practice Papers</div>
                 <div className="text-2xl lg:text-3xl font-bold font-mono-tabular text-white mt-1">
                   {stats.publishedFlpsCount} FLPs
                 </div>
-                <div className="text-[11px] text-teal-400 mt-0.5">180 MCQs each · 3,600 exam positions</div>
+                <div className="text-[11px] text-blue-200 mt-0.5">180 MCQs each · 3,600 exam positions</div>
               </div>
               <div>
-                <div className="text-xs text-slate-400">Verified Past Paper Items</div>
+                <div className="text-xs text-slate-300">Verified Past Paper Items</div>
                 <div className="text-2xl lg:text-3xl font-bold font-mono-tabular text-white mt-1">
                   {stats.verifiedPastPapersCount}
                 </div>
-                <div className="text-[11px] text-teal-400 mt-0.5">Provincial & National Board Archive</div>
+                <div className="text-[11px] text-blue-200 mt-0.5">Provincial & National Board Archive</div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Dedicated Meet Zeno — Your MTS AI Guide Section */}
+        <ZenoSection />
 
         {/* Dedicated Institutional MTS Hall of Achievement Section */}
         <HallOfAchievementSection
@@ -549,45 +724,48 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           </div>
         </section>
 
-        {/* QBank, Past Papers, 20 FLPs & MTS Guide Highlights */}
-        <section id="qbank" className="max-w-7xl mx-auto px-6 lg:px-12 py-16 space-y-10">
+        {/* QBank, Past Papers, 20 FLPs & MTS Zeno Highlights */}
+        <section id="qbank" className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 py-16 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
-              <FileText className="w-6 h-6 text-teal-600" />
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            <div id="past-papers" className="bg-white dark:bg-[#0D1E42] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
+              <FileText className="w-6 h-6 text-[#0D47C9] dark:text-[#F4B728]" />
+              <h3 className="text-lg font-bold text-[#111827] dark:text-white">
                 {stats.publishedQuestionsCount.toLocaleString()}+ Unique QBank & Past Papers
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-slate-300 leading-relaxed">
                 Searchable by Subject, Chapter, Board (UHS, NUMS, ETEA, DUHS, LUMHS, SZABMU, PMC), and Difficulty. Protected by FNV-1a and token-similarity duplicate detection.
               </p>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
-              <Clock className="w-6 h-6 text-teal-600" />
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            <div id="mock-tests" className="bg-white dark:bg-[#0D1E42] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
+              <Clock className="w-6 h-6 text-[#0D47C9] dark:text-[#F4B728]" />
+              <h3 className="text-lg font-bold text-[#111827] dark:text-white">
                 20 Full-Length Practice Papers (180 Mins)
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-slate-300 leading-relaxed">
                 Complete 180-question simulations strictly following the 2026 PM&DC blueprint (81 Bio, 45 Chem, 36 Phys, 9 Eng, 9 LR) with server-reconciled countdowns and automatic Mistake Notebook logging.
               </p>
             </div>
 
-            <div id="mts-guide" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
-              <Compass className="w-6 h-6 text-teal-600" />
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                MTS Guide + Voice Narration & PDF Notes
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Your patient MDCAT teacher fluent in English, Urdu, and Roman Urdu. Searches the MTS Book first, builds flowcharts & tables, reads explanations aloud, and exports downloadable PDF notes.
-              </p>
+            <div id="mts-guide" className="bg-white dark:bg-[#0D1E42] border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <Compass className="w-6 h-6 text-[#0D47C9] dark:text-[#F4B728]" />
+                <h3 className="text-lg font-bold text-[#111827] dark:text-white">
+                  MTS Zeno — Your AI-Powered MDCAT Guide
+                </h3>
+                <p className="text-xs text-[#64748B] dark:text-slate-300 leading-relaxed">
+                  Ask. Learn. Practice. Improve. Get real-time guidance on MDCAT subjects, chapter revision strategy, mock test preparation, and MTS resources.
+                </p>
+              </div>
+              <ZenoCTA label="Ask Zeno Now" variant="primary" size="sm" className="w-fit" />
             </div>
           </div>
         </section>
 
-        {/* Verified Official Exam Notices & Frequently Asked Questions */}
+        {/* About MTS: Verified Official Exam Notices & Frequently Asked Questions */}
         {(examNotices.some((n) => n.status === 'PUBLISHED') ||
           websiteFaqs.some((f) => f.published)) && (
-          <section className="max-w-7xl mx-auto px-6 lg:px-12 pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <section id="about-mts" className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 pb-14 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-6 space-y-4">
               <div>
                 <div className="text-xs font-semibold text-teal-600 dark:text-teal-400">
@@ -748,13 +926,31 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                     <code className="font-mono-tabular font-semibold">{submittedApplication.transactionId}</code> has been queued for Admin verification.
                   </p>
                   <div className="text-slate-600 dark:text-slate-400">
-                    Assigned Student ID (Pending Approval):{' '}
-                    <strong className="font-mono-tabular">{submittedApplication.desiredStudentId}</strong> · Support WhatsApp:{' '}
-                    <strong>{settings.whatsappSupport}</strong>
+                    Permanent Student ID:{' '}
+                    <strong className="font-mono-tabular text-emerald-800 dark:text-emerald-300">
+                      {submittedApplication.issuedStudentId || submittedApplication.desiredStudentId}
+                    </strong>{' '}
+                    · Support WhatsApp:{' '}
+                    <a
+                      href={OFFICIAL_WHATSAPP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline text-emerald-700"
+                    >
+                      {OFFICIAL_WHATSAPP_NUMBER}
+                    </a>
                   </div>
+                  {submittedIdentityNotice && (
+                    <div className="rounded-lg border border-blue-200 bg-blue-50 p-2.5 text-xs text-[#071A3D] font-medium">
+                      {submittedIdentityNotice}
+                    </div>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setSubmittedApplication(null)}
+                    onClick={() => {
+                      setSubmittedApplication(null);
+                      setSubmittedIdentityNotice(null);
+                    }}
                     className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 text-xs font-medium"
                   >
                     Submit Another Application
@@ -805,7 +1001,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="03001234567"
+                        placeholder="03XXXXXXXXX"
                         className="w-full px-3.5 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                       />
                     </div>
@@ -841,31 +1037,46 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       </main>
 
       {/* Clean Institutional Footer */}
-      <footer className="bg-[#101B33] text-slate-400 border-t border-slate-800 py-10 px-6 lg:px-12 text-xs">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="bg-[#071A3D] text-slate-300 border-t border-[#163060] py-10 px-5 sm:px-6 lg:px-12 text-xs pb-24 sm:pb-12">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-3">
             <img
               src="/assets/aistudio/475764043_122134056476400182_3494934248737561544_n_ade5df42.jpg"
               alt="MTS Emblem"
               referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded-full object-cover bg-white p-0.5"
+              className="w-7 h-7 rounded-full object-cover bg-white p-0.5 shrink-0"
             />
             <span>
-              © 2026 MDCAT TESTING SERVICE (MTS MDCAT MASTERY). WhatsApp Support: {settings.whatsappSupport}
+              © 2026 MDCAT Testing Service (MTS) · MTS Zeno. WhatsApp Support:{' '}
+              <a
+                href={OFFICIAL_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#F4B728] hover:underline"
+              >
+                {OFFICIAL_WHATSAPP_NUMBER}
+              </a>
             </span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <button
+              type="button"
+              onClick={() => void openZenoChat()}
+              className="text-[#F4B728] hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              Ask Zeno AI
+            </button>
             <button
               type="button"
               onClick={() => setLoginModalOpen(true)}
-              className="hover:text-white transition-colors"
+              className="hover:text-white transition-colors cursor-pointer"
             >
               Student Portal Sign In
             </button>
             <button
               type="button"
               onClick={onOpenAdminLogin}
-              className="hover:text-white transition-colors"
+              className="hover:text-white transition-colors cursor-pointer"
             >
               Staff Operations Console
             </button>
@@ -949,6 +1160,69 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 </button>
               </div>
             </form>
+
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowIdRecovery((p) => !p);
+                    setRecoveryResult(null);
+                  }}
+                  className="font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
+                >
+                  {showIdRecovery ? 'Hide Student ID Recovery' : 'Forgot or Recover Permanent Student ID?'}
+                </button>
+                <a
+                  href={OFFICIAL_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  WhatsApp: {OFFICIAL_WHATSAPP_NUMBER}
+                </a>
+              </div>
+
+              {showIdRecovery && (
+                <form onSubmit={handleRecoverStudentId} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2.5">
+                  <div className="text-xs font-bold text-[#071A3D] dark:text-white">
+                    Permanent Student ID Lookup
+                  </div>
+                  <input
+                    type="email"
+                    value={recoveryEmail}
+                    onChange={(e) => setRecoveryEmail(e.target.value)}
+                    placeholder="Registered email address"
+                    className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  />
+                  <input
+                    type="tel"
+                    value={recoveryPhone}
+                    onChange={(e) => setRecoveryPhone(e.target.value)}
+                    placeholder="Or registered WhatsApp number (03XXXXXXXXX)"
+                    className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  />
+                  <button
+                    type="submit"
+                    disabled={recoveringId}
+                    className="w-full py-1.5 rounded-md bg-[#0D47C9] text-white text-xs font-semibold hover:bg-[#0A3BA8] disabled:opacity-50"
+                  >
+                    {recoveringId ? 'Searching Records...' : 'Recover My Permanent Student ID'}
+                  </button>
+                  {recoveryResult && (
+                    <div
+                      className={`rounded-md p-2 text-xs ${
+                        recoveryResult.found
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      }`}
+                    >
+                      {recoveryResult.message}
+                    </div>
+                  )}
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -1007,7 +1281,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 rel="noreferrer"
                 className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-center text-xs font-bold text-white transition-colors"
               >
-                CHAT ON WHATSAPP ({settings.whatsappSupport})
+                MTS WHATSAPP SUPPORT: 03013634695
               </a>
             </div>
           </div>

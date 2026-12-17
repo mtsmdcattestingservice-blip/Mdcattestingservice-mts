@@ -1,0 +1,3595 @@
+MTS MDCAT MASTERY
+# FINAL ULTRA PRODUCTION + STUDENT EXPERIENCE + NOTES + AI + QBANK + REVISION + FLASHCARDS + DRIVE + GOOGLE CHAT + WHATSAPP MASTER PROMPT
+
+## MASTER IMPLEMENTATION DIRECTIVE
+
+Act as a veteran MDCAT academic platform engineering team with decades of combined expertise in:
+
+- MDCAT coaching and examination design
+- Biology, Chemistry, Physics, English and Logical Reasoning
+- Medical/science education
+- Educational psychology
+- Adaptive learning
+- Question-bank engineering
+- Psychometrics
+- Full-stack TypeScript development
+- React
+- Firebase
+- Firestore
+- Firebase Storage
+- PDF/OCR/document intelligence
+- Retrieval-augmented AI
+- Gemini API integration
+- Google Drive integration
+- Google Workspace integrations
+- WhatsApp Business integration
+- UI/UX
+- Responsive web applications
+- PDF/document design
+- Software testing
+- Security
+- Production deployment
+
+Do not interpret "expert" or "80 years" as permission to invent qualifications, historical claims, affiliations or official endorsements.
+
+Use the standard of a highly experienced professional MDCAT coaching and software team.
+
+---
+
+# 1. THIS IS A REAL PRODUCTION WEBSITE
+
+Modify the existing **MTS MDCAT MASTERY** website.
+
+Do not create a mockup.
+
+Do not create a demo.
+
+Do not replace real data with sample data.
+
+Do not create disconnected duplicate systems.
+
+Do not rebuild working functionality unnecessarily.
+
+Do not show placeholder content as completed content.
+
+Do not claim a feature works simply because a button exists.
+
+Every important function must work against the real backend.
+
+---
+
+# 2. CURRENT SOURCE ECOSYSTEM
+
+The project contains multiple source systems that must remain distinct and traceable.
+
+Expected source families include:
+
+### BANK A
+Approximately 30,000 source MCQs.
+
+### BANK B
+Approximately 5,000 source MCQs.
+
+### DETAILED NOTES BANK
+Large detailed educational Notes source.
+
+### MDCAT_SOURCE_V1
+Immutable source containing:
+
+- 61 chapters
+- stated source inventory of 9,150 MCQs
+
+These are source inventories, not automatically verified published counts.
+
+Never hardcode:
+
+30,000 = verified questions
+
+or:
+
+5,000 = verified questions
+
+or:
+
+9,150 = verified/published questions.
+
+Calculate the actual values from the source files and database.
+
+---
+
+# 3. SOURCE-OF-TRUTH PRINCIPLE
+
+Create this hierarchy:
+
+```text
+ORIGINAL SOURCE
+      ↓
+EXTRACTED RECORD
+      ↓
+CLASSIFIED RECORD
+      ↓
+ANSWER VERIFIED
+      ↓
+EDITORIALLY REVIEWED
+      ↓
+PUBLISHED RECORD
+```
+
+Never collapse these statuses.
+
+The original source remains immutable.
+
+Corrections, mappings, explanations, recovered answers and enhancements are stored separately.
+
+---
+
+# 4. MDCAT_SOURCE_V1 MUST REMAIN IMMUTABLE
+
+Never modify:
+
+`MDCAT_SOURCE_V1`
+
+Preserve:
+
+- original PDF
+- checksum
+- page count
+- original chapter sequence
+- original question numbering
+- original source text
+- original answer key where present
+- original page references
+
+Do not overwrite it after verification.
+
+Create derivative records for:
+
+- corrected answer
+- recovered answer
+- explanation
+- chapter mapping
+- topic mapping
+- difficulty
+- verification
+- publication
+
+---
+
+# 5. BANK A AND BANK B MUST REMAIN TRACEABLE
+
+Do not simply merge approximately 30,000 + 5,000 questions and call them one anonymous pool.
+
+Every question must retain:
+
+- source bank
+- source file
+- source page
+- source question number
+- source version
+
+The student may use a Combined Verified Bank, but Admin must always be able to determine where the question came from.
+
+---
+
+# 6. COMPLETE PDF INGESTION
+
+Read every page of every uploaded source.
+
+Support:
+
+- searchable PDF
+- scanned PDF
+- OCR
+- images
+- tables
+- chemical equations
+- mathematical expressions
+- diagrams
+- graphs
+- answer keys
+- multi-column layouts
+
+Never process only the first 50, 80 or 100 pages.
+
+Process 100% of the document.
+
+---
+
+# 7. RESUMABLE SOURCE PROCESSING
+
+Use background processing.
+
+Store:
+
+```text
+importJobId
+sourceId
+totalPages
+processedPages
+failedPages
+currentPage
+questionsExtracted
+notesExtracted
+questionsVerified
+questionsPublished
+processingStatus
+```
+
+Allow Admin to:
+
+- Start
+- Pause
+- Resume
+- Retry Failed Pages
+- Reprocess
+- Rebuild Index
+
+One failed page must not destroy the entire import.
+
+---
+
+# 8. SAFE RE-UPLOAD
+
+If the same PDF is uploaded again:
+
+- detect checksum
+- detect existing version
+- do not duplicate questions
+- do not duplicate Notes
+- identify missing records
+- identify changed records
+- preserve prior verified content
+- create new source version if the file genuinely changed
+
+Never silently replace older source data.
+
+---
+
+# 9. MASTER DATA RECONCILIATION
+
+Create:
+
+**ADMIN → DATA INTEGRITY → MASTER SOURCE AUDIT**
+
+Show real counts for:
+
+- source files
+- pages
+- extracted questions
+- unique questions
+- duplicates
+- recovered answers
+- verified answers
+- answer conflicts
+- explanations
+- published questions
+- Notes
+- unresolved records
+
+Use live database values.
+
+Never fabricate numbers.
+
+---
+
+# 9A. GLOBAL ANTI-REPETITION + CONTENT NOVELTY + ZERO-UNSUPPORTED-CLAIMS ENGINE
+
+## 9A.1. MANDATORY GLOBAL SCOPE
+
+This requirement applies to the entire MTS MDCAT MASTERY platform and every existing or future academic module:
+
+- Question Bank and Topical Bank
+- Custom Test and all five primary test presets
+- all ten Self-Custom Test slots
+- Chapter Tests, Full-Length Papers and Mock Tests
+- Bank A, Bank B, MTS Book and verified past-paper content
+- MTS Generated MCQs
+- Notes, Notes Lab and downloadable PDFs
+- Revision Lab and Mistake Notebook
+- Flashcards
+- Learn Difficult Topics
+- Dani Guide / MTS AI
+- student-created and Admin-created academic content
+- all future modules that display, select, generate, summarize or transform academic content
+
+Implement this as a shared backend service and data policy, not as separate UI-only instructions. Every module must call the same content identity, duplicate-checking, provenance, verification and student-exposure services.
+
+## 9A.2. CORE OBJECTIVE
+
+Prevent needless repetition while preserving useful educational revision.
+
+The platform must distinguish:
+
+1. **Duplicate content:** the same question, fact, explanation or learning item repeated with no meaningful change.
+2. **Legitimate variation:** a different question or teaching activity that tests the same broad chapter or concept through a different learning objective, reasoning path, application, scenario or cognitive level.
+3. **Intentional pedagogical repetition:** content deliberately repeated because the student answered incorrectly, forgot it, requested review, or is due for spaced repetition.
+
+Do not treat a change in punctuation, wording, option order, question number, source label or metadata as proof that content is new.
+
+Do not treat every item from the same chapter or concept as a duplicate. For example, enzyme classification, competitive inhibition, optimum pH, activation energy and denaturation are different learning objectives and must not be collapsed into one item merely because all belong to Enzymes.
+
+The objective is not to prevent students from revisiting important concepts. The objective is to stop meaningless duplication and make every repeat deliberate, explainable and useful.
+
+## 9A.3. CANONICAL CONTENT IDENTITY
+
+Create a stable canonical identity for every academic item. Store, as applicable:
+
+- `contentId`
+- `contentType` (MCQ, flashcard, revision_item, note_section, explanation, example, diagram, lesson, etc.)
+- `contentVersion`
+- `sourceId`
+- `sourceFileId`
+- `sourceOccurrenceId`
+- `sourcePage`
+- `sourceQuestionNumber`
+- `subjectId`
+- `chapterId`
+- `topicId`
+- `subtopicId`
+- `conceptId`
+- `learningObjectiveId`
+- `questionType`
+- `cognitiveLevel`
+- `difficulty`
+- `contentHash`
+- `normalizedContentHash`
+- `semanticHash` or semantic fingerprint
+- `duplicateGroupId`
+- `semanticDuplicateGroupId`
+- `verificationStatus`
+- `publicationStatus`
+- `rightsStatus`
+- `createdAt` and `updatedAt`
+
+For MCQs, include normalized stem, normalized option text, option-to-answer mapping, verified answer, explanation fingerprint and the reasoning/learning objective tested.
+
+For flashcards, include normalized front, normalized back, recall objective and card type.
+
+For revision items, include the concept, recall prompt, answer, activity type and source evidence.
+
+For Notes and lesson sections, include section title, learning objective, source references and a normalized content fingerprint. Do not compare an entire chapter document as if it were one MCQ.
+
+IDs and hashes must be generated from actual records. Never make up source IDs, question numbers, page numbers or provenance values.
+
+## 9A.4. EXACT DUPLICATE DETECTION
+
+Before an item is imported, generated, selected for a batch or published, normalize its content. Normalization should handle:
+
+- case and whitespace differences
+- Unicode normalization
+- punctuation and formatting differences
+- option-label formatting (A/B/C/D)
+- common OCR substitutions and line-break differences
+- equivalent mathematical typography where safe
+- irrelevant headers, footers and page artifacts
+
+Calculate a deterministic `normalizedContentHash` using the normalized content and the relevant item type. For MCQs, compare the stem, options and answer mapping rather than relying on the stem alone.
+
+If the normalized content and tested meaning are identical, treat the items as exact duplicates for student delivery. Preserve every original source occurrence and its provenance; do not delete or alter immutable source rows.
+
+## 9A.5. SEMANTIC / CONCEPTUAL DUPLICATE DETECTION
+
+Exact hashing is not enough. Detect paraphrased or lightly modified duplicates using a combination of:
+
+- semantic embeddings or equivalent semantic retrieval
+- concept and learning-objective IDs
+- question intent and cognitive level
+- correct answer and answer equivalence
+- reasoning path
+- entities and relationships tested
+- scenario, data, graph or diagram meaning
+- option/distractor logic
+- numerical structure and calculation steps
+
+Example:
+
+Question A: “Which organelle is known as the powerhouse of the cell?”
+
+Question B: “The principal site of ATP production in a eukaryotic cell is:”
+
+If both test the same basic recall fact with the same answer and no meaningful difference in learning objective, group them as semantic duplicates for fresh-test selection.
+
+Do not use an embedding similarity score by itself as proof of duplication. Similarity is a candidate signal. Confirm it with learning objective, answer, reasoning and question structure. Use calibrated, Admin-configurable confidence bands. High-confidence duplicate candidates may be suppressed from the same student batch after rule validation; borderline cases must be flagged for review. Never automatically delete source records because of a similarity score.
+
+## 9A.6. DO NOT OVER-DEDUPLICATE
+
+Two questions may share a subject, chapter, topic, keyword, formula or concept family and still be genuinely different.
+
+Treat these as separate when they assess a materially different:
+
+- learning objective
+- scientific relationship or mechanism
+- reasoning path
+- application or scenario
+- calculation method or meaningful numerical interpretation
+- diagram/graph/table interpretation
+- cognitive level
+- misconception or distractor analysis
+
+For example, a definition question about competitive inhibition and a graph-interpretation question comparing competitive and non-competitive inhibition are not automatically duplicates.
+
+When uncertain, retain both source occurrences and mark the duplicate relationship as `REVIEW_REQUIRED`; do not silently discard academic content.
+
+## 9A.7. SOURCE OCCURRENCES MUST REMAIN IMMUTABLE
+
+If the same question occurs in Bank A, Bank B and MDCAT_SOURCE_V1:
+
+- preserve all three original source occurrences
+- preserve each source file, page, question number and source answer
+- link them to a canonical content record or duplicate group
+- show one eligible canonical question in a fresh student test where appropriate
+- allow Admin to inspect every occurrence and compare provenance
+
+Deduplication is a content-delivery and indexing operation. It is NOT permission to alter or delete original PDFs, extracted source records or immutable source history.
+
+## 9A.8. PERSISTENT STUDENT CONTENT-EXPOSURE HISTORY
+
+Maintain a persistent exposure ledger for each student. It must survive logout, login, browser refresh, device changes and new test sessions.
+
+Suggested record:
+
+```text
+studentContentExposure
+  exposureId
+  studentId
+  contentId
+  contentVersion
+  contentType
+  conceptId
+  subjectId
+  chapterId
+  topicId
+  subtopicId
+  module
+  sessionId
+  testId
+  attemptId
+  shownAt
+  answeredAt
+  selectedAnswer
+  correct
+  timeSpent
+  exposureCount
+  lastSeenAt
+  lastCorrectAt
+  lastIncorrectAt
+  reviewStatus
+  repeatReason
+  sourceId
+```
+
+Write an exposure event when content is actually shown to the student, not merely when it is considered by a query. Store answer and performance events separately from exposure events. Make writes idempotent so refreshes or retries do not inflate exposure counts.
+
+Do not clear exposure history when a student starts a new test. Do not use one student's exposure history for another student. Protect the ledger with appropriate Firestore security rules and server-side access controls.
+
+## 9A.9. RECENT-EXPOSURE WINDOWS
+
+Maintain configurable windows for:
+
+- current test/session
+- last 10, 25 and 50 displayed questions
+- previous test sessions
+- last 24 hours
+- last 3 days
+- last 7 days
+- last 14 days
+- last 30 days
+
+These are policy windows, not hardcoded claims that every student has the same available history. Admin can configure the windows. The selection engine must use actual exposure timestamps and the selected module's policy.
+
+Default fresh-practice behavior: exclude already selected items in the current test, suppress duplicates, and strongly deprioritize recently exposed items when eligible alternatives exist.
+
+## 9A.10. INTENTIONAL REPETITION IS ALLOWED
+
+Repetition is permitted when it has a recorded educational reason, including:
+
+- student answered incorrectly
+- student marked “Forgot” or “Unsure”
+- student selected “Review Again”
+- spaced-repetition schedule says the item is due
+- student explicitly requests previous questions
+- mistake remediation requires it
+- a teacher/Admin assigns a review item
+- the eligible verified pool is insufficient and the student agrees to include previously seen content
+
+Record a `repeatReason`, such as:
+
+- `MISTAKE_REVIEW`
+- `SPACED_REPETITION`
+- `STUDENT_REQUESTED`
+- `WEAK_AREA_REVIEW`
+- `TEACHER_ASSIGNED`
+- `INSUFFICIENT_ALTERNATIVES`
+- `EXAM_REVISION`
+
+Also record the source event, due date where relevant, and the student action that caused the repeat. Never silently repeat an item in a fresh-practice experience.
+
+## 9A.11. REPEAT PRIORITY / SELECTION RANKING
+
+After all hard academic filters are applied, rank eligible content using:
+
+1. valid, published and verified status
+2. exact subject/chapter/topic/subtopic match
+3. not already selected in the current batch
+4. no exact or confirmed semantic duplicate in the batch
+5. never previously shown to this student
+6. lowest exposure count
+7. longest time since last exposure
+8. student weak-area relevance where requested
+9. requested difficulty and question type
+10. concept and learning-objective coverage
+11. source diversity where the student's source selection allows it
+
+A student's incorrect answer may increase the priority of the underlying concept for a mistake-review activity, but it must not cause the exact same question to appear repeatedly in ordinary fresh practice. Prefer a different verified question testing the same weakness before repeating the exact item.
+
+## 9A.12. CUSTOM TEST AND EXAM SELECTION PIPELINE
+
+For every Custom Test, Chapter Test, Mock Test and Full-Length Paper:
+
+1. Apply the student's hard filters: source, subject, chapter, topic, subtopic, difficulty, question type, verification status, publication status and any configured test blueprint.
+2. Retrieve only records that satisfy those filters.
+3. Exclude quarantined, unpublished, unresolved and rights-restricted content.
+4. Remove exact duplicates from the candidate set while preserving source occurrences.
+5. identify semantic duplicate candidates and suppress confirmed duplicates from the same test.
+6. Exclude questions already selected in the current test.
+7. Deprioritize recently exposed questions according to the selected test mode.
+8. Rank remaining items using the selection priorities above.
+9. Select the requested quantity without relaxing hard filters.
+10. Run a final duplicate, subject, chapter, topic, answer and provenance audit against the complete selected test.
+11. Replace invalid/duplicate candidates with the next eligible alternative.
+12. Save the actual selected question IDs and test blueprint before showing Question 1.
+
+Exam Simulation must follow the configured exam blueprint and should not be filled with random items. If the blueprint or eligible pool cannot support the requested quantity, disclose the real shortage and offer safe alternatives.
+
+## 9A.13. NO RANDOM FILLING / NO SILENT FILTER CHANGES
+
+Example: a student requests `Biology → Enzymes → 50 MCQs`.
+
+Never fill a shortage with Cell Biology, Genetics, Chemistry or unrelated material. Never silently broaden from Enzymes to all Biology. Never silently change difficulty, question type or source.
+
+Show actual counts calculated using the same filters used by retrieval:
+
+```text
+Requested: 50
+Verified unique eligible: [actual count]
+Unseen by this student: [actual count]
+Previously seen but review-eligible: [actual count]
+MTS-generated and validated: [actual count]
+```
+
+If the eligible pool is insufficient, offer the student a clear choice:
+
+- start with the available fresh verified questions
+- include previously seen questions for deliberate review
+- request additional MTS-generated questions, subject to validation
+- broaden the topic/chapter/source filters with explicit approval
+- reduce the requested count
+
+Do not display example counts as live figures. The values above must come from the database at runtime.
+
+## 9A.14. MTS-GENERATED MCQ NOVELTY GATE
+
+Before accepting any generated MCQ:
+
+1. Retrieve existing records from the exact selected subject/chapter/topic.
+2. Compare against Bank A, Bank B, MTS Book, MDCAT_SOURCE_V1, verified past papers, existing MTS Generated records and the current generation batch.
+3. Check exact text, normalized text, semantic meaning, learning objective, answer, reasoning path, scenario, distractors and numerical structure.
+4. Reject exact duplicates.
+5. Reject confirmed semantic duplicates that add no meaningful new learning value.
+6. Do not accept mere paraphrasing as a new question.
+7. Generate a different item with a genuinely different scenario, application, reasoning path, learning objective or cognitive level.
+8. Verify the stem, all four options, single best answer, explanation, scientific validity, subject/chapter mapping and source grounding.
+9. Run a final duplicate scan across the entire generated batch.
+10. Label the result `MTS GENERATED`; never disguise it as an uploaded source question or official past paper.
+
+A generated item must not be added to the global verified QBank automatically. Follow the existing Admin approval workflow. Store the generation request, model/configuration metadata internally as permitted, validation outcomes, duplicate checks and approval history.
+
+## 9A.15. FLASHCARD NOVELTY RULES
+
+A flashcard deck must maximize unique learning objectives and useful recall coverage, not simply hit a target card count.
+
+Do not create three cards such as:
+
+- “What is mitochondria?”
+- “Define mitochondria.”
+- “What do mitochondria do?”
+
+when all three test the same basic fact and can be combined into one clear card.
+
+For each selected chapter, track concept and learning-objective coverage across:
+
+- definitions
+- facts
+- concepts
+- formulas
+- processes
+- comparisons
+- diagrams
+- common traps
+- past-paper points
+- memory locks
+- student mistakes
+
+Prefer genuinely different recall prompts. The default target remains 30 high-quality cards, but show the actual unique eligible count if the source cannot support 30. MTS-generated cards may fill a shortage only when they are properly grounded, validated, labelled as generated and checked against existing cards and questions.
+
+A card may be repeated later by spaced repetition, but record the due date, exposure and review reason. Do not regenerate the same card as a supposedly new card.
+
+## 9A.16. REVISION LAB NOVELTY RULES
+
+Do not show the same sentence or identical revision point every day without an educational reason.
+
+Use concept rotation and progressive retrieval practice. For the same concept, vary the learning activity only when the variation is academically meaningful, for example:
+
+1. definition recall
+2. mechanism explanation
+3. graph or diagram interpretation
+4. comparison with a related concept
+5. scenario-based application
+6. exam-style MCQ
+7. misconception correction
+
+Track which form the student has already completed and mastered. A mastered item should not remain at the top of every daily revision list. It may return when the spaced-repetition algorithm says it is due or when later performance shows that the concept has been forgotten.
+
+Every repetition must have a reason and a scheduled or event-based trigger. Prioritize the student's actual mistakes and weak concepts, not arbitrary popular topics.
+
+## 9A.17. LEARN DIFFICULT TOPICS AND DANI GUIDE NOVELTY RULES
+
+Track the current conversation and, where authorized, relevant prior teaching attempts:
+
+- current subject/chapter/topic/subtopic
+- previous explanation approach
+- examples already used
+- diagrams/flowcharts already shown
+- misconceptions identified
+- questions already generated
+- student's response and understanding checks
+
+If the student says “Explain it again,” do not paste the same explanation. Change the teaching approach while preserving the same topic, for example:
+
+- simpler explanation
+- analogy
+- step-by-step mechanism
+- labelled diagram
+- comparison table
+- worked example
+- exam-style scenario
+- misconception correction
+
+If the student says “Make questions from this,” preserve the current topic context. If the next instruction is “Make them difficult,” change only the requested difficulty; do not reset the topic or randomly switch chapters.
+
+For ordinary conversational messages such as “How are you?”, respond naturally and briefly. Do not inject unrelated source lists, chapter material or previously shown explanations.
+
+Use persistent student learning history only where permitted and actually available. Never claim to remember information that has not been saved or is not present in the current conversation/context.
+
+## 9A.18. NOTES AND DOCUMENT NOVELTY RULES
+
+Different Notes products may cover the same source concept, but they must serve their selected purpose rather than repeating the same paragraphs unchanged:
+
+- Complete Chapter Notes: comprehensive teaching
+- Detailed Topic Notes: focused topic explanation
+- High-Yield Notes: exam-critical facts and likely learning objectives
+- One-Page Revision: compressed recall format
+- Final-Day Revision: concise memory triggers and exam traps
+- Weak-Area Recovery: student-specific misconception correction
+- Formula Sheet: formulas, variables, units and application conditions
+- Diagram/Flowchart Pack: visual explanation
+
+Reuse of a verified fact is allowed and often necessary. However, do not copy entire sections into multiple note products without adapting their depth, purpose and structure. Record source references and distinguish source-derived material from MTS editorial or AI-generated teaching additions.
+
+Before generating a new Notes document, check for an existing document with the same subject, chapter, topic, note type, language, detail level and source version. Offer to open/update an existing version or create a genuinely different requested format. Never overwrite an existing approved document without versioning and authorization.
+
+## 9A.19. FINAL PRE-DISPLAY VALIDATION GATE
+
+Before any academic content is displayed, downloaded or treated as verified, validate:
+
+A. subject matches the selected subject
+B. chapter matches the selected chapter
+C. topic/subtopic matches the selected scope
+D. source record and provenance actually exist
+E. answer is verified to the required publication standard
+F. exact duplicate check passed
+G. semantic duplicate check passed or is appropriately reviewed
+H. student exposure policy is satisfied or a repeat reason is recorded
+I. content is complete and readable
+J. rights status permits the intended use
+K. publication status permits student display
+L. metadata is factual and database-backed
+
+If any mandatory gate fails, do not present the item as verified or ready. Route it to `REVIEW_REQUIRED`, `QUARANTINED` or the applicable existing workflow.
+
+## 9A.20. ZERO-UNSUPPORTED-CLAIMS / NO-FAKE-METADATA RULE
+
+The platform must never fabricate or imply that it has verified data that it does not possess. Never invent:
+
+- question counts or available-pool counts
+- source names, source files or source IDs
+- PDF pages or original question numbers
+- chapter/topic mappings
+- answer keys or explanations
+- verification or editorial approval status
+- test results, accuracy, performance, rankings or percentiles
+- student attempts, exposure history or revision completion
+- Drive synchronization or backup records
+- WhatsApp message or delivery status
+- API integration health
+- accreditation, government endorsement or institutional credentials
+
+Every displayed source label, page number, PDF question number, count, score and status must come from a real record or a clearly identified system-generated value. A generated sequence number must never be presented as a source question number.
+
+If a source number is missing, show `Source question number: Not available`. If a source page is missing, show `Source page: Not available`. Do not invent values to make the interface look complete.
+
+Keep `sourceAnswer`, `recoveredAnswer`, `verifiedAnswer` and their evidence/status separate. Never claim a recovered answer was present in the original source. If the answer is uncertain, conflicting or unresolved, disclose that status and keep the item out of verified student practice until the required review is complete.
+
+“Zero hallucination” is an operational quality target, not a claim that a language model is infallible. Enforce it by retrieval, provenance, validation, review gates and honest uncertainty. Never promise 100% or 110% accuracy without auditable evidence.
+
+## 9A.21. ADMIN CONTENT NOVELTY & REPETITION AUDIT
+
+Create an Admin-only workspace:
+
+**ADMIN → DATA INTEGRITY → CONTENT NOVELTY & REPETITION AUDIT**
+
+Show database-derived metrics:
+
+- exact duplicate records and groups
+- semantic duplicate candidates and confirmed groups
+- legitimate variations retained
+- duplicate MTS-generated questions rejected
+- duplicate flashcards rejected
+- repeated revision items and their reasons
+- never-exposed eligible questions
+- most-exposed questions
+- recently exposed questions
+- students with unusually high repeat exposure
+- chapters/topics with insufficient unique verified content
+- unresolved duplicate-review cases
+- source occurrences preserved per canonical item
+
+Admin actions:
+
+- compare records side by side
+- inspect original source pages
+- inspect every source occurrence
+- merge canonical delivery records without deleting source occurrences
+- mark as legitimate variation
+- mark as confirmed duplicate
+- quarantine/restore a derivative record
+- inspect student exposure history subject to role permissions
+- view the evidence and reviewer history
+
+All actions must be audited with actor, timestamp, reason and before/after values. Do not expose this Admin workspace to students.
+
+## 9A.22. CONFIGURATION AND PERFORMANCE
+
+Provide Admin-configurable settings for:
+
+- recent question windows
+- recent test windows
+- recent flashcard windows
+- recent revision windows
+- semantic duplicate confidence bands
+- maximum repeat exposure for fresh practice
+- concept-coverage balance
+- repeat-after-incorrect policy
+- repeat-after-forgot policy
+- student-requested repetition
+- insufficient-pool fallback
+
+Calibrate semantic duplicate thresholds against reviewed examples; do not select arbitrary numbers and claim they guarantee accuracy.
+
+Use server-side filtering, indexed queries, pagination and background duplicate-analysis jobs. Do not load the entire 35,000+ question ecosystem into the browser. Cache only where safe, invalidate caches when content versions or publication status change, and ensure count queries and retrieval queries use identical filters.
+
+Do not let semantic ranking override hard subject/chapter/topic filters. Do not let duplicate detection alter immutable source files. Do not let one student's exposure history affect another student's content selection.
+
+## 9A.23. MANDATORY ACCEPTANCE TESTS FOR ANTI-REPETITION
+
+The implementation is not complete until all of these pass against real test records:
+
+1. Two exact copies of an MCQ from different source files are recognized as duplicate occurrences, while both source provenances remain accessible to Admin.
+2. A paraphrased copy of an MCQ is identified as a semantic duplicate when it tests the same learning objective and reasoning.
+3. Two different questions from the same chapter that assess different learning objectives are both retained.
+4. A fresh test contains no exact duplicate and no confirmed semantic duplicate when sufficient eligible alternatives exist.
+5. No item repeats within the same test because of pagination, query retries, refresh or concurrent requests.
+6. Recently exposed questions are deprioritized in fresh practice when alternatives exist.
+7. The same student's exposure history persists across logout/login, refresh, a new test and a second device.
+8. One student's history does not affect another student's test selection.
+9. A previously incorrect item can deliberately return in Mistake Review with `MISTAKE_REVIEW` recorded.
+10. A due spaced-repetition card can deliberately return with its due reason recorded.
+11. A student-requested repeat works and is labelled as requested review.
+12. MTS-generated MCQs are checked against all configured source banks and existing generated records, not merely the current batch.
+13. MTS-generated paraphrases that add no meaningful learning value are rejected.
+14. Flashcard decks do not disguise repeated facts as separate new cards.
+15. Revision Lab changes the learning activity meaningfully and does not repeatedly show an identical mastered item without a reason.
+16. Repeated teaching requests preserve the topic but adapt the explanation approach.
+17. Notes modes have distinct purposes and do not blindly duplicate whole sections.
+18. Shortage of eligible content never causes unrelated chapters, subjects or topics to be inserted.
+19. Requested count, eligible unique count and retrieved records reconcile exactly.
+20. Missing source metadata is shown as unavailable, never fabricated.
+21. No unresolved answer, unapproved item or rights-restricted content is presented as verified/published.
+22. Admin can inspect duplicate groups and all preserved source occurrences.
+
+## 9A.24. FINAL GLOBAL RULE
+
+Optimize every academic experience for:
+
+**SOURCE INTEGRITY + VERIFIED ACCURACY + CONTENT NOVELTY + CONCEPT COVERAGE + PERSONALIZED LEARNING + PURPOSEFUL SPACED REPETITION.**
+
+Do not optimize merely for producing a requested number of items.
+
+Generate the requested quantity only when the eligible, unique, appropriately verified content pool supports it. If it does not, show the true available count and provide controlled alternatives. Repetition is allowed when it is educationally justified, visible in the student's history and recorded with a reason. Never fabricate content, metadata or counts to make a feature appear complete.
+
+---
+
+# 10. SUBJECT SILOS
+
+Use canonical subject IDs:
+
+```text
+BIOLOGY
+CHEMISTRY
+PHYSICS
+ENGLISH
+LOGICAL_REASONING
+```
+
+These are hard boundaries.
+
+A Chemistry filter must never return Biology.
+
+A Biology test must never fall back to Chemistry.
+
+A Physics test must never use Biology because the Biology pool is larger.
+
+A semantic search result must still obey the selected subject.
+
+---
+
+# 11. CHAPTER TAXONOMY
+
+Use:
+
+```text
+Subject
+→ Chapter
+→ Topic
+→ Subtopic
+→ Concept
+→ Question
+```
+
+Map each question using:
+
+1. explicit source heading
+2. section heading
+3. topic heading
+4. MTS Book
+5. Notes Bank
+6. active syllabus
+7. question content
+8. semantic classification
+
+Low-confidence mappings go to Admin Review.
+
+Never randomly distribute questions.
+
+---
+
+# 12. ACTUAL CHAPTER COUNTS
+
+Every chapter card must show its real inventory.
+
+Example:
+
+```text
+BIOLOGY
+Enzymes
+
+Verified MCQs: 184
+Easy: 42
+Moderate: 110
+Difficult: 32
+Notes: Available
+Chapter Tests: Available
+```
+
+The numbers above are design examples only.
+
+Never make every chapter display 150.
+
+Never use requested test count as chapter inventory.
+
+---
+
+# 13. THE ZERO VERIFIED MCQS PROBLEM
+
+If the interface says:
+
+> Only 0 verified MCQs are available.
+
+do not immediately offer random/generated questions.
+
+First inspect:
+
+- Firestore query
+- collection name
+- subject IDs
+- chapter IDs
+- verification status
+- publication status
+- indexing
+- pagination
+- document structure
+- security rules
+- import jobs
+- answer verification fields
+- retrieval service
+
+Fix the real data path.
+
+The number shown on screen must correspond to the same query that actually retrieves questions.
+
+If count = 150, retrieval must be capable of returning those 150 records.
+
+---
+
+# 14. EXACT CUSTOM TEST QUESTION FORMAT
+
+The provided sample questions establish the required presentation style.
+
+Every Custom Test question must visually follow:
+
+**Q1. Biology · Enzymes · PDF Q#42**
+
+**Easy · Conceptual**
+
+[Question]
+
+**A)** Option
+
+**B)** Option
+
+**C)** Option
+
+**D)** Option
+
+This metadata format must be consistent.
+
+Use:
+
+- test question number
+- subject
+- chapter
+- original source/PDF question number where available
+- difficulty
+- question type
+
+---
+
+# 15. KEEP TEST NUMBER AND SOURCE NUMBER SEPARATE
+
+Example:
+
+```text
+Q1
+PDF Q#42
+```
+
+Means:
+
+- Q1 = first question in this student's current test
+- PDF Q#42 = original source question number
+
+Never overwrite source numbering with test numbering.
+
+If no original source question number exists, use the true source record identifier format configured by Admin.
+
+Do not invent a PDF question number.
+
+---
+
+# 16. SINGLE QUESTION PER SCREEN
+
+Never display all 150 questions in one giant page.
+
+Show:
+
+```text
+QUESTION 01 / 150
+
+Biology · Enzymes · PDF Q#42
+Easy · Conceptual
+
+Question
+
+A) ...
+B) ...
+C) ...
+D) ...
+```
+
+Then:
+
+**NEXT QUESTION →**
+
+The student must progress one question at a time.
+
+---
+
+# 17. INSTANT FEEDBACK
+
+In Tutor/Instant Feedback Mode:
+
+Student selects an option.
+
+Immediately:
+
+1. Save answer.
+2. Compare with verified answer.
+3. Show Correct/Incorrect.
+4. Highlight correct answer.
+5. Show detailed explanation.
+6. Explain selected mistake where relevant.
+7. Show key concept.
+8. Show Next Question.
+
+Do not automatically jump to the next question before the student can read the explanation.
+
+---
+
+# 18. EXAM MODE
+
+In Exam Mode:
+
+- no immediate answer
+- no explanation
+- no correct-option highlight
+- autosave
+- navigation
+- mark for review
+- final submission
+- complete report after submission
+
+Never accidentally expose answers during Exam Mode.
+
+---
+
+# 19. FIVE PRIMARY CUSTOM TEST OPTIONS
+
+Show exactly:
+
+1. **Quick 10**
+2. **Focused 25**
+3. **Chapter 50**
+4. **Weak Area Test**
+5. **Exam Simulation**
+
+These are the main student-facing choices.
+
+---
+
+# 20. TEN SAVED SELF-CUSTOM TEST SLOTS
+
+Maintain separately:
+
+- Self-Custom Test 01
+- Self-Custom Test 02
+- Self-Custom Test 03
+- Self-Custom Test 04
+- Self-Custom Test 05
+- Self-Custom Test 06
+- Self-Custom Test 07
+- Self-Custom Test 08
+- Self-Custom Test 09
+- Self-Custom Test 10
+
+These are saved configurable slots.
+
+They are NOT ten replacement preset cards.
+
+Each saved configuration must preserve:
+
+- source
+- subject
+- chapter
+- topic
+- subtopic
+- question count
+- difficulty
+- question type
+- freshness
+- timing
+- mode
+- generation settings
+
+---
+
+# 21. CUSTOM TEST MUST NOT BE LIMITED TO TEN MCQs
+
+This is critical.
+
+The question count must be fully customizable.
+
+Allow:
+
+10
+20
+25
+30
+40
+50
+75
+100
+150
+180
+or any valid custom quantity supported by the actual pool.
+
+Do not hardcode ten questions.
+
+Do not silently reduce a student's 150-question request to ten.
+
+---
+
+# 22. EXACT STUDENT CUSTOMIZATION
+
+If the student selects:
+
+```text
+Subject: Biology
+Chapter: Enzymes
+Topic: Enzyme Inhibition
+Count: 40
+Difficulty: Difficult
+Question Type: Conceptual + Application
+Source: Verified MTS
+```
+
+every selected question must satisfy those filters.
+
+Run a final validation before starting the test.
+
+Reject invalid selections.
+
+Do not silently change them.
+
+---
+
+# 23. AUTOMATIC CHAPTER SELECTION — DO NOT MAKE STUDENTS TYPE
+
+Where the student selects a subject:
+
+**Biology**
+
+show the real Biology chapters as selectable cards/dropdown items.
+
+Student selects:
+
+**Enzymes**
+
+Then the system automatically knows:
+
+```text
+subjectId = BIOLOGY
+chapterId = ENZYMES
+```
+
+Do not force the student to type the chapter manually.
+
+Typing can remain an optional search feature.
+
+Selection controls must always use real database taxonomy.
+
+---
+
+# 24. CUSTOM TOPIC SELECTION
+
+After selecting a chapter:
+
+show the real topics from that chapter.
+
+Example:
+
+```text
+Biology
+→ Enzymes
+   → Classification
+   → Mechanism
+   → Inhibition
+   → Factors Affecting Activity
+   → Kinetics
+```
+
+Do not invent topics.
+
+If the student wants something not displayed:
+
+**Type your own topic**
+
+then use AI retrieval to determine whether the topic exists in the MTS knowledge base.
+
+---
+
+# 25. NO DUPLICATES
+
+Before constructing every test:
+
+check:
+
+- exact duplicate
+- normalized duplicate
+- semantic duplicate
+- canonical question ID
+- same source occurrence
+- recent exposure
+
+A fresh test should not repeat questions when enough alternatives exist.
+
+---
+
+# 26. SOURCE ANSWER + RECOVERED ANSWER
+
+For missing-answer questions:
+
+do not discard automatically.
+
+Process:
+
+```text
+Question
+→ MTS Book
+→ Detailed Notes
+→ verified related questions
+→ academic verification
+→ independent validation
+→ explanation
+→ approval
+```
+
+Store separately:
+
+- source answer
+- recovered answer
+- verified answer
+- verification evidence
+- reviewer
+- status
+
+Never claim a recovered answer was printed in the original PDF.
+
+---
+
+# 27. ZERO-UNSUPPORTED-ANSWER STANDARD
+
+Never publish a guessed answer.
+
+If:
+
+- two options may be correct
+- no option is correct
+- source conflicts
+- OCR is unclear
+- scientific evidence is inconclusive
+
+set:
+
+`REVIEW_REQUIRED`
+
+or:
+
+`QUARANTINED`
+
+Do not use a hallucinated answer to increase question count.
+
+---
+
+# 28. QUESTION EXPLANATION STANDARD
+
+Every published MCQ must have:
+
+### Correct Answer
+
+### Why Correct
+
+### Core Concept
+
+### Step-by-Step Reasoning when needed
+
+### Why Other Options Are Wrong when useful
+
+### MDCAT Exam Insight
+
+### Source/verification information internally
+
+Detailed explanations should be the default for student learning.
+
+---
+
+# 29. NOTES LAB — COMPLETELY REDESIGN THE CURRENT EXPERIENCE
+
+The current Notes Lab incorrectly combines:
+
+**Generate Note + 10 MCQs**
+
+into one overloaded interface.
+
+Fix this.
+
+Create TWO clear, visually separated workspaces:
+
+## TAB 1 — MTS NOTES LAB
+
+## TAB 2 — MTS MCQ GENERATOR
+
+Do not mix the controls.
+
+---
+
+# 30. MTS NOTES LAB
+
+Main heading:
+
+**MTS NOTES LAB**
+
+Subtitle:
+
+**Create detailed, colorful, personalized MDCAT study notes from verified MTS sources.**
+
+Controls:
+
+### Subject
+
+- Biology
+- Chemistry
+- Physics
+- English
+- Logical Reasoning
+
+### Chapter
+
+Automatically populated from the selected subject.
+
+### Topic
+
+Automatically populated from the selected chapter.
+
+### Subtopic
+
+Automatically populated from the selected topic.
+
+### Note Type
+
+- Complete Chapter Notes
+- Detailed Topic Notes
+- Subtopic Notes
+- High-Yield Notes
+- One-Page Revision
+- Formula Sheet
+- Reaction/Pathway Sheet
+- Diagram & Flowchart Pack
+- Comparison Table Pack
+- Common Traps & Exceptions
+- Past-Paper High-Yield Notes
+- Weak-Area Recovery Notes
+- Final-Day Revision
+- Student-Custom Note
+
+---
+
+# 31. NOTES DETAIL LEVEL
+
+Allow:
+
+### Simple
+
+Very easy teaching language.
+
+### Standard MDCAT
+
+Normal MDCAT academic depth.
+
+### Deep
+
+Comprehensive explanation.
+
+### Expert Teacher
+
+Detailed academic treatment.
+
+Never make the Notes unnecessarily complex unless the student selects deep/expert.
+
+---
+
+# 32. NOTES LANGUAGE
+
+Allow:
+
+- English
+- Urdu
+- Roman Urdu
+- Dual Language where appropriate
+
+Maintain scientific terminology correctly.
+
+Do not translate technical scientific terms into incorrect terminology.
+
+---
+
+# 33. NOTES PAGE-LENGTH CONTROL
+
+Student chooses desired output length:
+
+- 1 page
+- 2–3 pages
+- 4–6 pages
+- 7–10 pages
+- 10–15 pages
+- Full Detailed
+- Custom Page Target
+
+The system should fit the content intelligently.
+
+Do not remove scientifically important material merely to force an exact page count.
+
+For "Full Detailed", allow the document to grow naturally.
+
+Show the final rendered page count before download.
+
+---
+
+# 34. NOTES VISUAL QUALITY
+
+The Notes must NOT look like the raw text example currently shown.
+
+Do not create one huge paragraph.
+
+Instead use:
+
+- headings
+- subheadings
+- short paragraphs
+- bullets
+- tables
+- callouts
+- concept cards
+- formula cards
+- comparison panels
+- flowcharts
+- diagrams
+- memory locks
+- MDCAT traps
+- exam radar
+- recap boxes
+- visual summaries
+
+Example:
+
+Instead of a long block about carbohydrates:
+
+## CARBOHYDRATES
+
+### Core Idea
+
+Short readable explanation.
+
+### Classification
+
+| Type | Example | Key Role |
+|---|---|---|
+
+### MDCAT Focus
+
+• Glucose = immediate energy substrate  
+• Starch = plant storage  
+• Glycogen = animal storage
+
+### Memory Lock
+
+**STARCH → PLANTS**
+
+**GLYCOGEN → ANIMALS**
+
+This is the visual/teaching standard.
+
+---
+
+# 35. NOTES SHOULD FEEL LIKE A PREMIUM STUDY BOOK
+
+Design the Notes like a professional educational publication.
+
+Use:
+
+- colored section headers
+- visual hierarchy
+- rounded learning cards
+- subtle depth
+- clean page spacing
+- diagrams
+- scientifically accurate illustrations
+- concept maps
+- comparison tables
+- highlighted definitions
+- important-point cards
+- exam-trap cards
+- "remember this" blocks
+
+Do not make every page look like a generic AI document.
+
+---
+
+# 36. VISUALS AND DIAGRAMS
+
+When the concept genuinely benefits from an image:
+
+add an appropriate educational visual.
+
+Examples:
+
+**Mitochondria**
+
+→ include a scientifically accurate mitochondrion diagram.
+
+**Enzyme inhibition**
+
+→ include a mechanism diagram.
+
+**PCR**
+
+→ include a clear PCR cycle diagram.
+
+**Cell division**
+
+→ include a clear stage diagram.
+
+Use:
+
+- original MTS-created diagrams
+- properly licensed/authorized images
+- approved source images
+- scientifically accurate vector diagrams
+
+Do not use random copyrighted web images without permission.
+
+For every visual, preserve source/rights metadata internally.
+
+---
+
+# 37. NOTES WEBSITE READING EXPERIENCE
+
+Notes should be pleasant to read online.
+
+Implement:
+
+- comfortable reading width
+- large readable headings
+- clear paragraph spacing
+- sticky chapter navigation
+- table of contents
+- progress indicator
+- search inside notes
+- highlight/bookmark
+- dark/light theme where appropriate
+- adjustable text size
+- print/download
+- Ask Dani Guide about this section
+
+Do not show the raw extracted PDF text as the final experience.
+
+---
+
+# 38. NOTES DOWNLOAD
+
+Every permitted downloadable Notes document must have:
+
+- MTS header
+- MTS logo
+- MTS MDCAT MASTERY
+- Your Success, Our First Priority.
+- subject
+- chapter
+- topic
+- unique document serial
+- MTS contact number
+- page numbers
+- date
+- source/verification information where permitted
+
+---
+
+# 39. AUTOMATIC MTS WATERMARK
+
+Every downloadable MTS-created Notes PDF must contain a tasteful watermark:
+
+**MDCAT TESTING SERVICE**
+
+or:
+
+**MTS MDCAT MASTERY**
+
+The watermark must not obstruct readability.
+
+Do not watermark an original third-party document unless permissions allow it.
+
+Watermark the MTS-generated derivative document.
+
+---
+
+# 40. COLORFUL PROFESSIONAL PDF
+
+Use the subject theme:
+
+Biology:
+
+**Emerald + Teal**
+
+Chemistry:
+
+**Purple + Violet**
+
+Physics:
+
+**Amber + Orange**
+
+English:
+
+**Blue**
+
+Logical Reasoning:
+
+**Indigo**
+
+Use professional typography and restrained visual depth.
+
+---
+
+# 41. MTS DOCUMENT SERIAL
+
+Every generated document receives a unique serial:
+
+```text
+MTS-NOTES-2026-000001
+MTS-MCQ-2026-000001
+MTS-TEST-2026-000001
+MTS-REPORT-2026-000001
+MTS-REVISION-2026-000001
+```
+
+Use a server-side sequence.
+
+Never reuse a number.
+
+Do not invent official governmental or accreditation identifiers.
+
+---
+
+# 42. COMPLETELY SEPARATE MCQ GENERATOR
+
+Create a dedicated:
+
+# MTS MCQ GENERATOR
+
+Do NOT limit it to 10.
+
+Controls:
+
+### Subject
+
+### Chapter
+
+### Topic
+
+### Subtopic
+
+### Number of MCQs
+
+Any valid quantity.
+
+### Difficulty
+
+- Easy
+- Moderate
+- Difficult
+- Mixed
+- Custom percentage
+
+### Question Type
+
+- Conceptual
+- Fact-Based
+- Application
+- Numerical
+- Analytical
+- Diagram
+- Graph
+- Comparison
+- Scenario
+- Reasoning
+- Custom
+
+### Source
+
+- Verified MTS
+- Bank A
+- Bank B
+- MTS Original
+- MTS Generated
+- Mixed Verified
+
+### Explanation
+
+- None
+- Brief
+- Standard
+- Detailed
+- Teacher-Level
+
+### Output
+
+- Practice Test
+- Study Set
+- Downloadable PDF
+- Notes-linked Questions
+- Chapter Test
+
+---
+
+# 43. GENERATED MCQs MUST FOLLOW THE STUDENT
+
+Example:
+
+Student selects:
+
+```text
+Chemistry
+Equilibrium
+50 questions
+Difficult
+Conceptual + Application
+Detailed explanations
+```
+
+Generate exactly that.
+
+Do not output:
+
+- Biology
+- Enzymes
+- Easy questions
+- unrelated chapters
+
+Do not generate ten questions because the UI default says ten.
+
+---
+
+# 44. MTS GENERATED QUESTION STYLE
+
+Use:
+
+```text
+MDCAT TESTING SERVICE
+MTS MDCAT MASTERY
+
+MTS GENERATED PRACTICE
+
+Q1. Biology · Enzymes
+Difficult · Application-Based
+
+[Question]
+
+A) ...
+B) ...
+C) ...
+D) ...
+```
+
+Include verified answer and explanation when the selected mode requires it.
+
+Do not expose internal model names.
+
+---
+
+# 45. LEARN DIFFICULT TOPICS — FULL REDESIGN
+
+The existing **Learn Difficult Topics** interface is too limited and repetitive.
+
+Replace it with a dynamic personalized learning workspace.
+
+Heading:
+
+# LEARN DIFFICULT TOPICS
+
+Subtitle:
+
+**Tell MTS what you are struggling with. We will build the lesson around your exact need.**
+
+---
+
+# 46. SUBJECT → CHAPTER → TOPIC FLOW
+
+Student selects:
+
+### Subject
+
+Biology / Chemistry / Physics / English / Logical Reasoning
+
+Then:
+
+### Chapter
+
+Only actual chapters from that subject.
+
+Then:
+
+### Topic
+
+Only topics from that chapter.
+
+Then:
+
+### Subtopic
+
+Only actual subtopics where available.
+
+Then optionally:
+
+### Type Your Own Topic
+
+Student can type a topic.
+
+The AI searches the MTS knowledge base.
+
+---
+
+# 47. PERSONALIZED DIFFICULT-TOPIC AI
+
+The system should consider:
+
+- student's mistakes
+- previous tests
+- weak chapters
+- wrong MCQs
+- revision history
+- bookmarked topics
+- difficulty level
+- selected subject
+- current chapter
+- requested language
+
+Then generate a lesson tailored to the student.
+
+Do not give the same generic explanation to every student.
+
+---
+
+# 48. DIFFICULT-TOPIC LESSON FORMAT
+
+Use:
+
+### 1. Why this topic is difficult
+
+### 2. Core idea
+
+### 3. Simplest explanation
+
+### 4. Step-by-step explanation
+
+### 5. Visual diagram
+
+### 6. Flowchart
+
+### 7. Example
+
+### 8. Common MDCAT trap
+
+### 9. Memory lock
+
+### 10. Quick recall
+
+### 11. Understanding check
+
+### 12. Mini MCQs
+
+### 13. "Try again" section
+
+### 14. Generate personalized notes
+
+This should feel like a real teacher teaching the student, not a large AI paragraph.
+
+---
+
+# 49. DIFFICULT-TOPIC LANGUAGE
+
+Student chooses:
+
+- English
+- Urdu
+- Roman Urdu
+
+Preserve technical scientific terminology correctly.
+
+---
+
+# 50. DIFFICULT-TOPIC ACTIONS
+
+Buttons:
+
+**Make It Simpler**
+
+**Show Diagram**
+
+**Show Flowchart**
+
+**Give Example**
+
+**Test My Understanding**
+
+**Create Notes**
+
+**Generate MCQs**
+
+**Add to Revision**
+
+**Create Flashcards**
+
+**Ask Dani Guide**
+
+Each action must use the actual current topic.
+
+---
+
+# 51. REVISION LAB — COMPLETE REDESIGN
+
+The current Revision Lab is too repetitive and generic.
+
+Redesign it.
+
+Heading:
+
+# MTS REVISION LAB
+
+Subtitle:
+
+**Your revision is generated from what you actually need to remember.**
+
+---
+
+# 52. REVISION LAB PRIMARY SELECTION
+
+Student chooses:
+
+### Subject
+
+### Chapter
+
+### Topic
+
+### Subtopic
+
+Then:
+
+### Revision Goal
+
+- Weak Concepts
+- High Yield
+- Definitions
+- Formulas
+- Tables
+- Common Traps
+- Past-Paper Points
+- Previous Mistakes
+- Diagrams
+- Processes
+- Mixed Revision
+- Final-Day Revision
+
+---
+
+# 53. REVISION COUNT
+
+Allow:
+
+- 10
+- 20
+- 30
+- 40
+- 50
+- Custom
+
+For chapter-level revision, allow:
+
+**30-point default**
+
+or:
+
+**40-point full chapter revision**
+
+or a custom quantity.
+
+Do not restrict revision to four static items.
+
+---
+
+# 54. REVISION BUCKETS
+
+Maintain:
+
+- Today
+- 3-Day
+- 7-Day
+- 14-Day
+- Final Crash
+
+But calculate due dates from actual revision activity.
+
+Do not hardcode old dates.
+
+---
+
+# 55. REVISION ITEM DESIGN
+
+Each revision item should be a visually appealing card.
+
+Example:
+
+## PCR Thermal Cycling
+
+**High-Yield Concept**
+
+Denaturation → Annealing → Extension
+
+**Recall**
+
+What temperature is used for Taq extension?
+
+**Answer**
+
+72°C
+
+**Why it matters**
+
+Frequently tested process sequence.
+
+**Source**
+
+MTS Book / Notes
+
+**Actions**
+
+Review Now | Mark Mastered | Test Me | Ask Dani
+
+Do not turn the whole Revision Lab into giant paragraphs.
+
+---
+
+# 56. PERSONALIZED REVISION AI
+
+The background AI should prioritize actual student needs.
+
+Example:
+
+If the student repeatedly misses:
+
+- enzyme inhibition
+- Km
+- Vmax
+
+Revision Lab should prioritize those.
+
+Do not recommend random popular topics just because they are common.
+
+---
+
+# 57. FULL MDCAT COVERAGE
+
+All real configured chapters must be available.
+
+Do not offer only four or five hard-coded difficult topics.
+
+The system must dynamically load the full MDCAT taxonomy.
+
+---
+
+# 58. FLASHCARDS — COMPLETE REDESIGN
+
+The current Flashcards are too generic.
+
+Create:
+
+# MTS CHAPTER FLASHCARDS
+
+The student selects:
+
+Subject → Chapter → Topic → Deck Type → Number of Cards
+
+---
+
+# 59. DEFAULT CHAPTER FLASHCARD DECK
+
+For a selected chapter:
+
+Default:
+
+**30 High-Yield Flashcards**
+
+Allow:
+
+- 10
+- 20
+- 30
+- 40
+- 50
+- Custom
+
+Never make flashcards identical across unrelated chapters.
+
+Each card must come from the selected chapter/topic.
+
+---
+
+# 60. FLASHCARD TYPES
+
+Allow:
+
+- Definitions
+- Facts
+- Concepts
+- Formulas
+- Processes
+- Comparisons
+- Diagrams
+- Common Traps
+- Past-Paper Points
+- Memory Locks
+- Student Mistakes
+- Mixed
+
+---
+
+# 61. FLASHCARD EXPERIENCE
+
+Each card should show:
+
+Front:
+
+**Question / Recall Prompt**
+
+Back:
+
+**Short verified answer**
+
+Actions:
+
+- Know
+- Unsure
+- Forgot
+- Review Again
+- Bookmark
+
+Use spaced repetition.
+
+Track actual student performance.
+
+---
+
+# 62. CHAPTER FLASHCARD COVERAGE
+
+Every chapter should have a flashcard deck if sufficient verified content exists.
+
+If a chapter lacks enough verified content:
+
+do not fabricate a deck merely to show 30 cards.
+
+Offer:
+
+**Generate Additional MTS Flashcards**
+
+using the approved chapter source material.
+
+---
+
+# 63. PERFORMANCE DASHBOARD
+
+Replace plain statistics with attractive visual analytics.
+
+Use real data.
+
+Show:
+
+### Subject Performance
+
+Pie/donut chart where appropriate.
+
+### Chapter Performance
+
+Bar chart.
+
+### Progress Over Time
+
+Line chart.
+
+### Difficulty Performance
+
+Easy / Moderate / Difficult.
+
+### Question-Type Performance
+
+Conceptual / Numerical / Application etc.
+
+### Accuracy
+
+Actual accuracy.
+
+### Time
+
+Actual average time.
+
+Do not invent values.
+
+If data is insufficient, clearly show:
+
+**Not enough data yet.**
+
+---
+
+# 64. MTS BOT / DANI GUIDE — FIX THE BORING EXPERIENCE
+
+The current AI interaction must not begin with a giant wall of text.
+
+Do NOT display large prewritten content on the face of the chat.
+
+When the student opens the AI:
+
+show a clean interface:
+
+# DANI GUIDE
+
+**Your MDCAT Academic Teacher**
+
+Then only small useful actions:
+
+- Explain This
+- Generate MCQs
+- Make Notes
+- Test Me
+- Analyze My Mistakes
+- Study Plan
+
+The actual AI conversation appears after the student sends a request.
+
+---
+
+# 65. INTENT-BASED DANI GUIDE
+
+The AI must understand intent.
+
+If the student says:
+
+**"How are you?"**
+
+respond naturally:
+
+"I'm doing well and ready to help. What are we working on today?"
+
+Do not display:
+
+- syllabus sources
+- giant resource lists
+- random Biology material
+- unrelated chapter analysis
+- system errors
+
+If the student asks:
+
+**"Explain enzymes."**
+
+switch into teaching mode.
+
+If the student asks:
+
+**"Make 30 MCQs."**
+
+switch into question-generation mode.
+
+If the student asks:
+
+**"Create Notes from this."**
+
+switch into Notes mode.
+
+If the student asks:
+
+**"Why did I get Q7 wrong?"**
+
+retrieve the actual Q7 attempt.
+
+---
+
+# 66. DANI GUIDE MUST FOLLOW CURRENT CONTEXT
+
+Conversation:
+
+Student:
+
+"Explain competitive inhibition."
+
+Dani explains.
+
+Student:
+
+"Make ten questions from this."
+
+Dani must understand "this" = competitive inhibition.
+
+Student:
+
+"Make them difficult."
+
+Dani must understand the same topic and change only the requested difficulty.
+
+No context reset.
+
+---
+
+# 67. DANI GUIDE SOURCE CONTROL
+
+When answering educational questions:
+
+1. retrieve MTS sources
+2. use the student's current context
+3. verify relevant facts
+4. answer clearly
+
+Do not invent facts.
+
+If the MTS sources conflict:
+
+identify the conflict or use an approved verification workflow.
+
+Do not confidently hide uncertainty.
+
+---
+
+# 68. GENERATE NOTES FROM THE CURRENT AI CONVERSATION
+
+When a student asks:
+
+"Turn this explanation into Notes."
+
+Dani Guide should create a polished Notes document according to:
+
+- current subject
+- current chapter
+- current topic
+- current language
+- requested detail level
+- requested length
+- student's common mistakes
+
+Then offer:
+
+**Read Online**
+
+**Download MTS PDF**
+
+**Add to Revision**
+
+**Generate MCQs**
+
+---
+
+# 69. GOOGLE DRIVE — ADMIN ONLY
+
+The Admin may provide a Google Drive link.
+
+Treat it as a private Admin-controlled source.
+
+Students must never see:
+
+- raw Drive URL
+- folder IDs
+- document IDs
+- private credentials
+- Admin Drive content
+
+When Admin supplies a Drive folder/file:
+
+1. Validate ownership/access.
+2. Authenticate through the authorized Google Drive integration.
+3. Import approved source files.
+4. Record source provenance.
+5. Sync updates when permitted.
+6. Preserve file versions.
+
+Do not fake access to a private Drive.
+
+If access is unavailable, tell Admin the real issue.
+
+---
+
+# 70. GOOGLE DRIVE AS BACKUP/SNAPSHOT, NOT PRIMARY DATABASE
+
+Firestore/database remains the live operational source.
+
+Google Drive may be used for:
+
+- Admin source storage
+- exported reports
+- generated PDFs
+- backup snapshots
+- audit exports
+- source archive
+- administrative document collection
+
+Do not make student login or real-time test execution dependent on Google Drive.
+
+If Drive is temporarily unavailable:
+
+student testing and core portal functions must continue.
+
+---
+
+# 71. AUTOMATIC STUDENT DATA BACKUP
+
+The user wants student data automatically saved to the Admin-controlled Drive.
+
+Implement:
+
+**Firestore = live database**
+
+**Google Drive = secure administrative backup/export layer**
+
+Create scheduled/admin-triggered snapshots containing authorized records such as:
+
+- student profile metadata
+- test history
+- test reports
+- performance
+- revision
+- flashcards
+- subscriptions where appropriate
+- audit information
+
+Do not put plaintext passwords into Drive.
+
+Do not export authentication secrets.
+
+Do not expose the backup files to students.
+
+Use versioned backup folders:
+
+```text
+MTS_BACKUPS/
+  2026/
+    12/
+      2026-12-06/
+```
+
+Store the backup timestamp and status.
+
+---
+
+# 72. GOOGLE CHAT — BACKGROUND INTEGRATION RULE
+
+Do not allow the current raw error:
+
+**Invalid Google Chat Request (HTTP 400)**
+
+to appear anywhere in the student interface.
+
+If Google Chat is used as a background Workspace integration:
+
+- keep its internal connector name/configuration
+- use proper server-side authentication
+- handle authorization errors
+- handle disabled API states
+- never expose raw provider errors to students
+- use human-readable fallback states
+
+Google Chat API calls require proper authentication and Cloud/Chat app configuration; do not pretend a disabled Chat API is operational.
+
+The student's generative AI tutor must use the configured AI backend directly.
+
+Do not use Google Workspace Chat as the model-generation API.
+
+If a Google Chat notification/collaboration feature exists, preserve it separately from the MTS generative tutor.
+
+---
+
+# 73. QUESTION REPORT → WHATSAPP ADMIN NOTIFICATION
+
+Every student-reported MCQ issue must:
+
+1. Create the secure Admin report record.
+2. Put the report into the Admin review queue.
+3. Queue an Admin WhatsApp notification to:
+
+**03013634695**
+
+where the authorized WhatsApp Business integration is configured.
+
+The message should contain only necessary operational details, for example:
+
+```text
+MTS Question Report
+
+Question ID: ...
+Subject: ...
+Chapter: ...
+Issue Type: ...
+Student Comment: ...
+Report ID: ...
+```
+
+Never send private passwords or sensitive student authentication information.
+
+Do not claim that WhatsApp has sent a notification unless the authorized WhatsApp API confirms delivery/request success.
+
+The WhatsApp Business Platform supports Cloud API messaging and webhooks; use the authorized business setup rather than a fake message status.
+
+---
+
+# 74. QUESTION REPORT ADMIN SECURITY
+
+Only authorized Admin can inspect:
+
+- complete question report
+- student's identity
+- student's selected answer
+- Admin comments
+- resolution history
+
+Teachers and students cannot see private report conversations unless explicitly authorized.
+
+---
+
+# 75. BROKEN BOOK LINKS
+
+Audit every Book URL.
+
+Remove:
+
+- null links
+- undefined routes
+- malformed URLs
+- temporary URLs
+- invalid document IDs
+- dead Storage links
+
+Replace them with canonical application routes.
+
+Never delete a valid resource just because its link was broken.
+
+---
+
+# 76. REAL-TIME ADMIN UPDATES
+
+When Admin publishes:
+
+- a new chapter
+- Notes
+- MCQs
+- generated test
+- revised explanation
+- flashcard deck
+- resource
+
+students should receive the update through the live database/listener system.
+
+No page rebuild should be required for normal content publication.
+
+---
+
+# 77. MTS STUDENT PORTAL DESIGN
+
+The portal should feel like a premium educational platform.
+
+Use:
+
+- deep navy
+- white
+- slate
+- teal
+- emerald
+- subtle 3D depth
+- subject accents
+- premium typography
+- clean cards
+- strong spacing
+- elegant microanimations
+
+Do not create a childish game interface.
+
+---
+
+# 78. STUDENT DASHBOARD
+
+Display:
+
+### Personalized greeting
+
+Good Morning ☀️
+
+Good Afternoon 🌤️
+
+Good Evening 🌙
+
+Good Night 🌙
+
+Use actual Pakistan time.
+
+### Main actions
+
+- Continue Learning
+- MTS Book
+- Question Bank
+- Custom Test
+- Notes
+- Revision Lab
+- Flashcards
+- MTS BOT
+- Dani Guide
+- Reports
+
+### Real performance
+
+- accuracy
+- questions attempted
+- tests completed
+- weak topics
+- revision due
+
+Never fabricate metrics.
+
+---
+
+# 79. MOBILE DESIGN
+
+Use mobile bottom navigation:
+
+- Home
+- Book
+- QBank
+- MTS AI
+- More
+
+Use responsive cards.
+
+Touch targets should be comfortably clickable.
+
+Chat composer must remain visible above the mobile keyboard.
+
+Notes must be comfortably readable.
+
+MCQ options must be large enough to tap easily.
+
+---
+
+# 80. DOCUMENT DOWNLOAD EXPERIENCE
+
+When student clicks:
+
+**Download PDF**
+
+the system should:
+
+1. Prepare the document.
+2. Render the selected page layout.
+3. Apply MTS branding.
+4. Add watermark.
+5. Add unique document serial.
+6. Add header/footer.
+7. Add page numbers.
+8. Add student information only if authorized.
+9. Validate the final PDF.
+10. Provide a clear Download button.
+
+Do not download raw source files when the student requested an MTS-generated document.
+
+---
+
+# 81. STUDENT PDF PAGE CONTROL
+
+The student can choose:
+
+- Compact
+- Standard
+- Detailed
+- Full
+- Custom Page Target
+
+Where supported, allow target page count.
+
+The renderer should intelligently adjust:
+
+- spacing
+- column layout
+- card density
+- image size
+- heading structure
+
+Never remove critical academic information simply to reach a page target.
+
+---
+
+# 82. MTS DOCUMENT IDENTITY
+
+Every generated MTS document must contain:
+
+**MDCAT TESTING SERVICE**
+
+**MTS MDCAT MASTERY**
+
+**Your Success, Our First Priority.**
+
+Plus:
+
+- MTS contact number
+- unique document serial
+- date
+- subject
+- chapter
+- page number
+
+Do not falsely identify MTS documents as official government documents.
+
+---
+
+# 83. FULL CHAPTER LEARNING PACKAGE
+
+When a student opens a chapter, provide:
+
+### Learn
+
+Detailed Notes.
+
+### Practice
+
+Verified MCQs.
+
+### Understand
+
+Learn Difficult Topics.
+
+### Revise
+
+Revision Lab.
+
+### Memorize
+
+Flashcards.
+
+### Test
+
+Chapter Test.
+
+### Analyze
+
+Chapter Performance.
+
+### Ask
+
+Dani Guide.
+
+This should be one connected learning system rather than separate unrelated pages.
+
+---
+
+# 84. CHAPTER CONTEXT MUST FOLLOW THE STUDENT
+
+If the student is inside:
+
+**Biology → Enzymes**
+
+and clicks:
+
+- Notes
+- Flashcards
+- Revision
+- Difficult Topics
+- MCQs
+- Test
+
+the selected chapter should automatically carry into the next module.
+
+Do not force the student to select Biology and Enzymes again.
+
+Display the current context in the interface.
+
+Allow changing it if needed.
+
+---
+
+# 85. CONTEXT-PASSING MODEL
+
+Maintain a temporary learning context:
+
+```text
+learningContext
+subjectId
+chapterId
+topicId
+subtopicId
+lastQuestionId
+lastNoteId
+lastTestId
+currentConversationId
+```
+
+Use it across the student's session.
+
+Do not confuse temporary UI context with permanent database records.
+
+---
+
+# 86. PERFORMANCE VISUALIZATION
+
+Use attractive:
+
+- donut/pie charts
+- bar charts
+- line charts
+- progress rings
+- chapter heatmaps
+
+All values must come from actual performance.
+
+If a student has zero tests, show a professional empty-state visualization rather than fake percentages.
+
+---
+
+# 87. STUDENT MOTIVATION
+
+Use tasteful encouragement:
+
+- progress milestones
+- achievement badges
+- study streaks
+- chapter completion
+- "You improved" messages
+- revision reminders
+- exam countdown where configured
+- positive language
+
+Never shame the student.
+
+Never fabricate achievements.
+
+---
+
+# 88. AI SAFETY AGAINST HALLUCINATION
+
+For academic answers:
+
+If verified MTS information exists, use it.
+
+If the source does not support the claim:
+
+- retrieve an authorized external source if enabled
+- otherwise clearly label the information as not verified
+- do not invent it
+
+For MCQs:
+
+Every answer must pass the question verification gate before being presented as verified.
+
+For generated Notes:
+
+Clearly distinguish source-derived facts from AI-added teaching explanations.
+
+For scientific diagrams:
+
+Never generate a visual that contradicts the verified content.
+
+---
+
+# 89. MTS BOT QUALITY STANDARD
+
+The AI should behave like a professional private MDCAT teacher.
+
+Not:
+
+"Here are 10 random resources."
+
+Not:
+
+"I don't know."
+
+Not:
+
+"Welcome to MTS Guide. Here are our 424 pages..."
+
+unless the student explicitly asks.
+
+Instead:
+
+Student:
+
+"How are you?"
+
+AI:
+
+"I'm doing well and ready to help. What are we working on today?"
+
+Student:
+
+"I don't understand competitive inhibition."
+
+AI:
+
+Explain competitive inhibition appropriately for the student's chosen level.
+
+Student:
+
+"Now make 15 difficult questions."
+
+AI:
+
+Generate exactly 15 difficult questions about that topic.
+
+---
+
+# 90. NO GIANT AI WALLS
+
+AI responses must be visually structured.
+
+Use:
+
+- short sections
+- headings
+- bullets
+- tables
+- formula cards
+- memory locks
+- examples
+- diagrams
+- step-by-step blocks
+
+Avoid giant continuous paragraphs.
+
+Make the output enjoyable and readable.
+
+---
+
+# 91. NOTES + AI COMMON NEEDS
+
+When the student asks:
+
+"Make Notes from my mistakes."
+
+retrieve actual Mistake Notebook records.
+
+Then create Notes around the student's weak concepts.
+
+When the student asks:
+
+"Make notes from today's chapter."
+
+use the current chapter context.
+
+When the student asks:
+
+"Make only the difficult concepts."
+
+filter based on actual difficulty and student performance.
+
+---
+
+# 92. REVISION AI COMMON NEEDS
+
+When student selects:
+
+Biology → Enzymes
+
+the AI can create:
+
+- 10-point quick revision
+- 20-point revision
+- 30-card memory pack
+- 40-point full chapter revision
+- mistake-only revision
+- high-yield revision
+- final-day revision
+
+Do not always return the same four facts.
+
+---
+
+# 93. FLASHCARD AI COMMON NEEDS
+
+For:
+
+Biology → Enzymes
+
+create a chapter-specific deck.
+
+Default:
+
+30 high-yield cards.
+
+Allow custom count.
+
+Use actual source material.
+
+Cards should be concise and memorable.
+
+Avoid long paragraph cards.
+
+---
+
+# 94. ADMIN SOURCE REPORTING
+
+For each chapter show:
+
+```text
+Original source questions
+Extracted questions
+Unique questions
+Verified answers
+Recovered answers
+Unresolved answers
+Approved explanations
+Published questions
+Notes
+Revision items
+Flashcards
+Tests
+```
+
+This allows Admin to understand exactly what has been built.
+
+---
+
+# 95. ADMIN SOURCE PAGE VIEW
+
+Admin can click a question and see:
+
+LEFT:
+
+Original PDF page.
+
+RIGHT:
+
+Structured question.
+
+Then:
+
+- source answer
+- verified answer
+- explanation
+- chapter mapping
+- difficulty
+- question type
+- source evidence
+- verification history
+
+This is essential for quality control.
+
+---
+
+# 96. TEACHER DASHBOARD
+
+Teachers can select:
+
+- Biology
+- Chemistry
+- Physics
+- English
+- Logical Reasoning
+
+Then:
+
+Subject → Chapter → Topic → Questions → Tests → Reports.
+
+Exports:
+
+- PDF
+- CSV
+- XLSX
+
+Teacher access remains separate from Super Admin.
+
+---
+
+# 97. QUESTION REPORTING SYSTEM
+
+Every question has:
+
+**Report Question**
+
+Student clicks it.
+
+The report automatically contains the question context.
+
+Admin gets it.
+
+WhatsApp notification is queued when the authorized integration is available.
+
+Student sees only:
+
+**Report submitted successfully.**
+
+No internal error information.
+
+---
+
+# 98. GOOGLE CHAT BACKGROUND ERROR HANDLING
+
+The following must never be shown to students:
+
+**Invalid Google Chat Request (HTTP 400)**
+
+**Google Chat is turned off. To use Chat API, turn on Google Chat.**
+
+Instead:
+
+- log the provider error internally
+- show Admin a useful diagnostic
+- retry only where appropriate
+- use configured fallback
+- keep student-facing AI functional through the actual generative AI backend where configured
+
+If Google Chat is an Admin/collaboration channel, preserve it as an internal integration and repair it using proper authenticated Google Workspace configuration. Google Chat API calls require appropriate authentication and configuration.
+
+---
+
+# 99. ADMIN-ONLY GOOGLE DRIVE
+
+When the Admin supplies the Google Drive link:
+
+treat it as a private Admin-controlled integration.
+
+Validate access through the authorized Google Drive API.
+
+Do not assume that possession of a URL means the server has access.
+
+Do not expose the Drive URL to students.
+
+Do not place private Drive IDs into student-facing content.
+
+Use Drive for:
+
+- source imports
+- Admin files
+- exports
+- reports
+- backup snapshots
+
+Firestore remains the live operational database.
+
+---
+
+# 100. STUDENT DATA AUTO-SAVE
+
+Every student action that should persist must be saved.
+
+Examples:
+
+- selected answer
+- test progress
+- completed test
+- Notes bookmark
+- revision completion
+- flashcard status
+- mistake
+- study plan
+- MTS conversation
+- preferences
+- profile changes
+- generated content
+
+Use Firestore/database as primary live storage.
+
+Create automated Admin backup snapshots to the authorized Drive location.
+
+Never store plaintext passwords or authentication secrets in Drive.
+
+---
+
+# 101. REAL-TIME DATA
+
+Where appropriate, use realtime listeners.
+
+Examples:
+
+Admin publishes Notes.
+
+→ Student sees Notes.
+
+Admin updates chapter.
+
+→ Student sees updated content.
+
+Admin enables MTS AI access.
+
+→ Student sees it.
+
+Admin blocks access.
+
+→ Student access is blocked.
+
+Do not require unnecessary logout/login cycles.
+
+---
+
+# 102. QUALITY CONTROL BEFORE PUBLICATION
+
+Every question must pass:
+
+- extraction check
+- subject check
+- chapter check
+- option completeness
+- answer check
+- explanation check
+- duplicate check
+- difficulty check
+- source check
+- rights check
+
+Every Note must pass:
+
+- extraction check
+- subject check
+- chapter check
+- readability check
+- source check
+- diagram check
+- PDF rendering check
+
+---
+
+# 103. FULL STUDENT JOURNEY
+
+Student logs in.
+
+→ Good morning greeting.
+
+→ Dashboard.
+
+→ Select Biology.
+
+→ Select Enzymes.
+
+→ Chapter context is remembered.
+
+→ Open Notes.
+
+→ Read colorful visual Notes.
+
+→ Click a mitochondria/enzyme visual where relevant.
+
+→ Generate personalized Notes if needed.
+
+→ Open Revision Lab.
+
+→ Select 30/40 revision points.
+
+→ Review.
+
+→ Open Flashcards.
+
+→ Study 30 chapter cards.
+
+→ Open Question Bank.
+
+→ Select Custom Test.
+
+→ Choose test configuration.
+
+→ Get only matching questions.
+
+→ One MCQ at a time.
+
+→ Select answer.
+
+→ Immediate feedback in Tutor Mode.
+
+→ Next Question.
+
+→ Finish.
+
+→ Detailed report.
+
+→ Mistakes automatically saved.
+
+→ Weak topics identified.
+
+→ Dani Guide explains mistakes.
+
+→ Student generates another targeted test.
+
+This must function as one integrated ecosystem.
+
+---
+
+# 104. FINAL PRODUCTION TEST MATRIX
+
+Before completion, test with actual records:
+
+### Test A — Biology
+
+Biology → Enzymes → 25 Easy Conceptual.
+
+Verify every question is Biology + Enzymes + Easy + Conceptual where sufficient records exist.
+
+### Test B — Chemistry
+
+Chemistry → Equilibrium/Kinetics → 150.
+
+Verify no Biology questions appear.
+
+### Test C — Notes
+
+Biology → Enzymes → Detailed Notes.
+
+Verify readable visual Notes, not raw paragraph extraction.
+
+### Test D — Learn Difficult Topics
+
+Biology → Enzymes → custom typed topic.
+
+Verify the AI retrieves the actual relevant material.
+
+### Test E — Revision
+
+Biology → Enzymes → 40-point revision.
+
+Verify actual chapter-based content.
+
+### Test F — Flashcards
+
+Biology → Enzymes → 30 cards.
+
+Verify chapter relevance and concise card design.
+
+### Test G — Report
+
+Student reports a question.
+
+Verify Admin sees the report and the notification workflow.
+
+### Test H — Download
+
+Generate Notes PDF.
+
+Verify:
+
+- colorful
+- professional
+- readable
+- watermark
+- MTS header
+- MTS serial
+- contact number
+- correct page count
+
+### Test I — Google Chat
+
+Click the existing Google Chat feature.
+
+Verify that the raw 400 error is never shown to the student.
+
+Repair or gracefully isolate the background Workspace integration.
+
+### Test J — Google Drive
+
+Admin supplies Drive link.
+
+Verify:
+
+- Admin-only access
+- source retrieval
+- backup/export
+- no student exposure
+
+---
+
+### Test K — Global Anti-Repetition and Exposure History
+
+Run repeated Custom Tests, chapter tests, MTS-generated batches, flashcard decks and revision sessions for the same student and chapter. Verify exact and semantic duplicates are suppressed in fresh practice, legitimate variations are retained, recent exposures are deprioritized, intentional mistake/spaced repetition works, and the exposure ledger persists across sessions/devices. Confirm no unrelated content is inserted when the pool is insufficient.
+
+### Test L — Zero Unsupported Claims and Metadata Integrity
+
+Test missing source numbers, missing pages, unresolved answers, conflicting answer keys, unverified generated questions and unavailable integrations. Verify the platform displays an honest unavailable/review status and never invents source metadata, counts, verification labels, student results or delivery status.
+
+---
+
+# 105. FINAL ADMIN INTEGRITY REPORT
+
+The Admin must receive real statistics:
+
+## SOURCE DATA
+
+- Bank A files
+- Bank A pages
+- Bank A extracted records
+- Bank A unique records
+- Bank B files
+- Bank B extracted records
+- Bank B unique records
+- Notes files
+- Notes pages
+- MDCAT_SOURCE_V1 status
+- actual chapters
+- actual source question inventory
+
+## QUALITY
+
+- answer verified
+- recovered answers
+- unresolved answers
+- duplicates
+- chapter review
+- subject review
+- defective questions
+- explanations complete
+
+## STUDENT SYSTEM
+
+- Custom Tests
+- Self-Custom Test slots
+- Notes
+- Revision
+- Flashcards
+- Test Reports
+- Question Reports
+
+## AI
+
+- MTS BOT
+- Dani Guide
+- Free API
+- Paid API
+- retrieval status
+- generation status
+
+## INTEGRATIONS
+
+- Google Drive
+- Google Chat
+- WhatsApp
+
+## WEBSITE
+
+- mobile
+- tablet
+- laptop
+- desktop
+
+Only display actual tested statuses.
+
+---
+
+# 106. FINAL NON-NEGOTIABLE RULES
+
+1. Do not destroy existing data.
+2. Do not overwrite immutable sources.
+3. Do not hardcode source counts.
+4. Do not show false verified counts.
+5. Do not mix subjects.
+6. Do not mix chapters.
+7. Do not generate random MCQs.
+8. Do not show duplicate MCQs in fresh tests.
+9. Do not invent answers.
+10. Do not publish unresolved answers as verified.
+11. Do not produce unreadable Notes.
+12. Do not create giant text walls.
+13. Do not keep the Notes Lab and MCQ Generator mixed together.
+14. Do not limit MCQ generation to ten.
+15. Do not limit Custom Test to ten.
+16. Do not force students to type chapter names when real selections are available.
+17. Do not show all test questions in one giant page.
+18. Do not reveal answers in Exam Mode.
+19. Do not hide explanations in Tutor Mode.
+20. Every completed test must have a report.
+21. Every question must have a Report Question action.
+22. Only authorized Admin can inspect full question reports.
+23. Integrate Admin report notifications with the authorized WhatsApp Business API.
+24. Never fake WhatsApp delivery.
+25. Never expose private Google Drive data.
+26. Firestore remains the live database.
+27. Drive is an Admin source/backup/export layer.
+28. Never put passwords into Drive.
+29. Do not expose raw Google Chat HTTP errors to students.
+30. Do not use Google Chat as a replacement for the Gemini generative engine.
+31. Keep the existing Google Chat integration identity/background configuration unless an explicit Admin change is requested.
+32. Use real generative AI for Dani Guide/MTS AI.
+33. The AI must follow the student's actual request.
+34. AI-generated content must be labelled MTS Generated.
+35. Source questions must retain source provenance.
+36. Notes must retain source provenance.
+37. PDF documents must be professionally branded.
+38. PDFs must include MTS watermark where appropriate.
+39. PDFs must include unique MTS serial numbers.
+40. PDFs must include the configured MTS contact number.
+41. Do not invent an official registration/accreditation number.
+42. Do not use copyrighted visuals without permission.
+43. Use original/licensed/authorized visuals.
+44. Make the website enjoyable and visually premium.
+45. Do not sacrifice academic accuracy for visual effects.
+46. If there is insufficient evidence, mark REVIEW_REQUIRED.
+47. Do not claim 100%, 110% or absolute accuracy without evidence.
+48. Prefer verified quality over inflated question counts.
+49. Test actual functionality before declaring completion.
+50. Report unresolved issues honestly.
+
+51. Apply the global anti-repetition engine to every academic module and every future module.
+52. Preserve every original source occurrence; deduplicate student delivery without deleting immutable source data.
+53. Detect exact and semantic duplicates, but do not collapse genuinely different learning objectives.
+54. Persist student content-exposure history across sessions and devices with secure per-student isolation.
+55. Never repeat content silently in fresh practice; record a valid reason for intentional repetition.
+56. Prefer unseen verified content and suppress confirmed duplicates when eligible alternatives exist.
+57. Never fill a content shortage with unrelated subjects, chapters, topics, difficulty levels or question types.
+58. Never accept a mere paraphrase of an existing question as a new MTS-generated question.
+59. Do not create flashcards or revision items that repeat the same fact merely to satisfy a requested count.
+60. Make repeated teaching explanations meaningfully adaptive while preserving the current topic context.
+61. Keep Notes products distinct by purpose and do not blindly duplicate existing sections.
+62. Use actual database values for counts, exposure, source metadata, verification and publication status.
+63. Show missing metadata as unavailable; never invent source IDs, page numbers, question numbers or verification labels.
+64. Route uncertain duplicate matches and conflicting academic records to review rather than silently deleting or publishing them.
+65. Do not claim zero hallucination or absolute accuracy as a guarantee; enforce source grounding, validation, provenance and honest uncertainty.
+66. Run and report the anti-repetition and zero-unsupported-claims acceptance tests before declaring completion.
+
+# FINAL PRODUCT STANDARD
+
+The finished platform should feel like:
+
+**A PROFESSIONAL MDCAT COACH + DIGITAL COURSEBOOK + VERIFIED QUESTION BANK + PERSONAL AI TEACHER + ADAPTIVE TEST ENGINE + REVISION SYSTEM + FLASHCARD SYSTEM + PERFORMANCE ANALYTICS + DOCUMENT GENERATOR**
+
+not:
+
+**a collection of generic AI pages.**
+
+The student should be able to move naturally:
+
+**Learn → Understand → Practice → Test → Receive Feedback → Analyze → Revise → Memorize → Improve.**
+
+Every module must know the student's current:
+
+**Subject → Chapter → Topic → Goal**
+
+and use that context.
+
+Every generated answer, question, note, revision item and flashcard must follow that context.
+
+Every source must remain traceable.
+
+Every answer presented as verified must pass verification.
+
+Every document must look like a professional MTS educational publication.
+
+Every Admin operation must be auditable.
+
+Every major feature must work on mobile and laptop.
+
+# FINAL IMPLEMENTATION COMMAND
+
+**INSPECT THE CURRENT PROJECT FIRST.**
+
+Then:
+
+**PRESERVE → RECOVER → REPROCESS → CLASSIFY → VERIFY → INDEX → PERSONALIZE → INTEGRATE → RENDER → TEST → FIX → DELIVER.**
+
+Do not simply tell the developer what should exist.
+
+Implement it in the existing MTS MDCAT MASTERY project.
+
+Do not declare completion until the actual runtime workflows have been tested.
+
+The final output must include:
+
+1. Actual source-data reconciliation.
+2. Actual chapter allocation report.
+3. Actual answer-verification report.
+4. Actual Notes ingestion report.
+5. Actual Custom Test runtime test.
+6. Actual Revision Lab test.
+7. Actual Flashcard test.
+8. Actual MTS AI/Dani Guide test.
+9. Actual Google Drive integration test where configured.
+10. Actual Google Chat/background integration status.
+11. Actual WhatsApp reporting status.
+12. Actual PDF generation test.
+13. Actual mobile/laptop test.
+14. Remaining unresolved defects.
+
+**MTS MDCAT MASTERY**
+
+**Your Success, Our First Priority.**

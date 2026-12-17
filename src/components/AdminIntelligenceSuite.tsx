@@ -50,16 +50,31 @@ interface AdminIntelligenceSuiteProps {
 
 interface IntelligenceOverviewPayload {
   curriculum: CurriculumVersion;
-  specialistRoles: { id: number; name: string; domain: string; activeModule: string; status: string }[];
+  specialistRoles: {
+    id?: number;
+    number?: number;
+    name: string;
+    domain: string;
+    responsibility?: string;
+    backingModule?: string;
+    activeModule?: string;
+    status: string;
+  }[];
   generationJob: GenerationJob;
   subjectActualDistribution: Record<SubjectId, { total: number; Easy: number; Moderate: number; Difficult: number }>;
   historicalIntelligence: {
-    verifiedCount: number;
-    yearCoverageStart: number | null;
-    yearCoverageEnd: number | null;
-    availableYears: number[];
-    missingYearsNote: string;
-    byBoard: Record<string, number>;
+    totalVerifiedHistoricalRecords?: number;
+    verifiedCount?: number;
+    earliestVerifiedYear?: number | null;
+    latestVerifiedYear?: number | null;
+    yearCoverageStart?: number | null;
+    yearCoverageEnd?: number | null;
+    yearsWithVerifiedSources?: number[];
+    availableYears?: number[];
+    missingEraNotice?: string;
+    missingYearsNote?: string;
+    byExamBody?: Record<string, number>;
+    byBoard?: Record<string, number>;
     bySubject: Record<SubjectId, number>;
     topRecurringTopics: { topic: string; subjectId: SubjectId; count: number }[];
   };
@@ -928,25 +943,29 @@ export const AdminIntelligenceSuite: React.FC<AdminIntelligenceSuiteProps> = ({
               30 Specialized Educational AI Roles & Backend Service Mapping
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              {overview.specialistRoles.map((role) => (
-                <div
-                  key={role.id}
-                  className="p-3.5 rounded-lg bg-[#0B1324] border border-slate-800 space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-teal-400 font-bold">
-                      #{String(role.id).padStart(2, '0')} · {role.domain}
-                    </span>
-                    <span className="text-[10px] font-mono-tabular text-emerald-400">
-                      {role.status}
-                    </span>
+              {(overview.specialistRoles || []).map((role, idx) => {
+                const roleNum = role.number ?? role.id ?? idx + 1;
+                const modName = role.backingModule || role.activeModule || 'Active Engine';
+                return (
+                  <div
+                    key={roleNum}
+                    className="p-3.5 rounded-lg bg-[#0B1324] border border-slate-800 space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-tabular text-teal-400 font-bold">
+                        #{String(roleNum).padStart(2, '0')} · {role.domain}
+                      </span>
+                      <span className="text-[10px] font-mono-tabular text-emerald-400">
+                        {role.status}
+                      </span>
+                    </div>
+                    <div className="font-bold text-white">{role.name}</div>
+                    <div className="text-[11px] font-mono-tabular text-slate-400">
+                      Module: {modName}
+                    </div>
                   </div>
-                  <div className="font-bold text-white">{role.name}</div>
-                  <div className="text-[11px] font-mono-tabular text-slate-400">
-                    Module: {role.activeModule}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1133,9 +1152,9 @@ export const AdminIntelligenceSuite: React.FC<AdminIntelligenceSuiteProps> = ({
                   {singleResult.duplicateMatch.matchedQuestionId})
                 </div>
               )}
-              {singleResult.report.flags.length > 0 && (
+              {(singleResult.report?.flags || []).length > 0 && (
                 <div className="text-amber-300">
-                  Flags: {singleResult.report.flags.join(' | ')}
+                  Flags: {(singleResult.report?.flags || []).join(' | ')}
                 </div>
               )}
             </div>
@@ -1241,19 +1260,21 @@ export const AdminIntelligenceSuite: React.FC<AdminIntelligenceSuiteProps> = ({
                 Verified Historical Past Paper Intelligence (Zero Fabricated Years)
               </h2>
               <span className="font-mono-tabular text-teal-300 font-bold">
-                Verified Past Paper Records: {hist.verifiedCount}
+                Verified Past Paper Records:{' '}
+                {hist.totalVerifiedHistoricalRecords ?? hist.verifiedCount ?? 0}
               </span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-[#0B1324] border border-amber-700/50 text-amber-200">
-              <strong>Honest Provenance Notice:</strong> {hist.missingYearsNote}
+              <strong>Honest Provenance Notice:</strong>{' '}
+              {hist.missingEraNotice || hist.missingYearsNote}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 space-y-2">
                 <div className="font-bold text-white">Verified Exam Bodies & Boards</div>
                 <div className="flex flex-wrap gap-2 font-mono-tabular">
-                  {Object.entries(hist.byBoard).map(([board, count]) => (
+                  {Object.entries(hist.byExamBody || hist.byBoard || {}).map(([board, count]) => (
                     <span
                       key={board}
                       className="px-2.5 py-1 rounded bg-slate-800 text-teal-300"
@@ -1267,7 +1288,7 @@ export const AdminIntelligenceSuite: React.FC<AdminIntelligenceSuiteProps> = ({
               <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 space-y-2">
                 <div className="font-bold text-white">Highest-Yield Recurring Topics</div>
                 <div className="space-y-1">
-                  {hist.topRecurringTopics.slice(0, 6).map((t, i) => (
+                  {(hist.topRecurringTopics || []).slice(0, 6).map((t, i) => (
                     <div key={i} className="flex items-center justify-between">
                       <span className="text-slate-300 truncate">{t.topic}</span>
                       <span className="font-mono-tabular text-teal-400">{t.count} items</span>

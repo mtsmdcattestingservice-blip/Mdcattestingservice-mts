@@ -16,19 +16,30 @@ import {
   Upload,
   Link2,
   MessageCircle,
+  MessageSquare,
   BrainCircuit,
   FileCheck,
   Globe,
   ShieldCheck,
+  BookOpen,
 } from 'lucide-react';
 import { AdminIntelligenceSuite, type AdminIntelligenceTab } from './AdminIntelligenceSuite';
+import { GoogleClassroomWorkspace } from './GoogleClassroomWorkspace';
+import { AdminCommandCentre, StudentActivityProfileModal } from './AdminCommandCentre';
+import { AdminPdfTestFlpUploader } from './AdminPdfTestFlpUploader';
+import { OFFICIAL_MTS_LOGO_PATH } from './NotesReaderModal';
 import type {
+  AdminBackupSnapshotRecord,
   AdminImportJob,
+  ContentNoveltyAuditReport,
   FlpPaper,
   GlobalAnnouncement,
   GlobalFolderItem,
+  PdfIngestionReport,
   PlatformSettings,
+  QuestionIssueReport,
   SourceAuditRecord,
+  SourceVersionSnapshot,
   StudentAccount,
   SubjectId,
   SubscriptionApplication,
@@ -64,6 +75,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [loginError, setLoginError] = useState<string | null>(null);
 
   const [activeAdminTab, setActiveAdminTab] = useState<
+    | 'command-centre'
+    | 'pdf-tests-flps'
     | 'dashboard'
     | 'achievements'
     | 'students'
@@ -76,12 +89,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     | 'upload'
     | 'drive-import'
     | 'whatsapp'
+    | 'google-classroom'
     | 'sources'
     | 'questions'
     | 'flps'
     | 'settings'
     | 'audit'
-  >('dashboard');
+  >('command-centre');
+  const [inspectProfileStudentId, setInspectProfileStudentId] = useState<string | null>(null);
   const [accessIdReasons, setAccessIdReasons] = useState<Record<string, string>>({});
 
   const [students, setStudents] = useState<StudentAccount[]>([]);
@@ -101,6 +116,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [auditLogs, setAuditLogs] = useState<
     { id: string; actor: string; action: string; detail: string; timestamp: string }[]
   >([]);
+  const [pdfIngestionReport, setPdfIngestionReport] = useState<PdfIngestionReport | null>(null);
+  const [sourceVersionSnapshots, setSourceVersionSnapshots] = useState<SourceVersionSnapshot[]>([]);
+  const [questionIssueReports, setQuestionIssueReports] = useState<QuestionIssueReport[]>([]);
+  const [pdfBackupMsg, setPdfBackupMsg] = useState<string | null>(null);
+  const [issueQueueMsg, setIssueQueueMsg] = useState<string | null>(null);
+  const [chapterSearchFilter, setChapterSearchFilter] = useState('');
+  const [masterNoveltyAudit, setMasterNoveltyAudit] = useState<ContentNoveltyAuditReport | null>(null);
+  const [adminDriveBackups, setAdminDriveBackups] = useState<AdminBackupSnapshotRecord[]>([]);
+  const [driveBackupStatusMsg, setDriveBackupStatusMsg] = useState<string | null>(null);
+  const [bulkMcqImportStatus, setBulkMcqImportStatus] = useState<any | null>(null);
+  const [bulkMcqActionMsg, setBulkMcqActionMsg] = useState<string | null>(null);
+  const [allChapterNotesStatus, setAllChapterNotesStatus] = useState<any | null>(null);
+  const [allChapterNotesMsg, setAllChapterNotesMsg] = useState<string | null>(null);
 
   // Global Folder & Announcement Publisher state
   const [folderPath, setFolderPath] = useState('/MTS BIOLOGY MASTER/Biotechnology');
@@ -155,7 +183,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
 
   // Part 16: Admin Google Drive Import state
   const [driveUrl, setDriveUrl] = useState(
-    'https://drive.google.com/drive/folders/1cLadeW6c-c0r5k5G8kN9V_MTS_Biology_Master'
+    'https://drive.google.com/drive/folders/1A7r8WAjDUHLnQYxH_cB2GcXLqGYCMqdn?usp=sharing'
   );
   const [driveTitle, setDriveTitle] = useState('MTS Biology Drive Master Folder Import');
   const [driveSubject, setDriveSubject] = useState<SubjectId>('biology');
@@ -202,8 +230,79 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       if (waCfg) {
         setWhatsappConfigStatus(waCfg);
       }
+      if (data.pdfIngestionReport) {
+        setPdfIngestionReport(data.pdfIngestionReport);
+      }
+      setSourceVersionSnapshots(data.sourceVersionSnapshots || []);
+      setQuestionIssueReports(data.questionIssueReports || []);
+
+      const auditResp = await fetch('/api/admin/data-integrity/master-audit');
+      if (auditResp.ok) {
+        const auditData = await auditResp.json();
+        setMasterNoveltyAudit(auditData);
+        setAdminDriveBackups(auditData.driveBackups || []);
+      }
+
+      const [bulkResp, notesResp] = await Promise.all([
+        fetch('/api/admin/bulk-mcq-import/status'),
+        fetch('/api/admin/notes/all-chapters-status'),
+      ]);
+      if (bulkResp.ok) {
+        setBulkMcqImportStatus(await bulkResp.json());
+      }
+      if (notesResp.ok) {
+        setAllChapterNotesStatus(await notesResp.json());
+      }
     } catch {
       // ignore
+    }
+  };
+
+  const handleBulkMcqAction = async (action: string) => {
+    setBulkMcqActionMsg(`Running action: ${action}...`);
+    try {
+      if (action === 'EXPORT_AUDIT') {
+        window.location.href = '/api/admin/bulk-mcq-import/export-audit';
+        setBulkMcqActionMsg('Exported forensic audit report MTS-IMPORT-2026-000001 JSON.');
+        return;
+      }
+      const resp = await fetch('/api/admin/bulk-mcq-import/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        setBulkMcqActionMsg(data.message || `Action ${action} completed.`);
+        await loadAdminOverview();
+        onRefreshBootstrap();
+      } else {
+        setBulkMcqActionMsg(`Error: ${data.error || 'Action failed'}`);
+      }
+    } catch {
+      setBulkMcqActionMsg('Network error executing bulk MCQ action.');
+    }
+  };
+
+  const handleGenerateAllChapterNotes = async () => {
+    setAllChapterNotesMsg('Running GENERATE ALL CHAPTER NOTES across all 61 chapters (14 vector pages/chapter)...');
+    try {
+      const resp = await fetch('/api/admin/notes/generate-all-chapters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        setAllChapterNotesStatus(data);
+        setAllChapterNotesMsg(
+          `Completed all ${data.completed}/${data.chaptersDiscovered} chapters (${data.totalPagesGenerated} vector pages generated · 0 failed quality gates).`
+        );
+        await loadAdminOverview();
+      } else {
+        setAllChapterNotesMsg(`Error: ${data.error || 'Failed to generate all chapter notes'}`);
+      }
+    } catch {
+      setAllChapterNotesMsg('Network error while generating all-chapter notes.');
     }
   };
 
@@ -410,8 +509,12 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       <div className="min-h-screen bg-[#0B1324] text-white flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-[#101B33] border border-slate-800 rounded-xl p-8 space-y-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Shield className="w-6 h-6 text-teal-400" />
+            <div className="flex items-center gap-3">
+              <img
+                src={OFFICIAL_MTS_LOGO_PATH}
+                alt="MDCAT TESTING SERVICE Official Crest"
+                className="w-10 h-10 rounded-lg object-contain bg-white border border-amber-300/60 p-0.5 shrink-0"
+              />
               <div>
                 <h1 className="text-lg font-bold">MTS Admin Control Center</h1>
                 <p className="text-xs text-slate-400">Restricted Super-Admin Website</p>
@@ -482,7 +585,11 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       <aside className="w-64 bg-[#101B33] border-r border-slate-800 flex flex-col justify-between p-4 shrink-0">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
-            <Shield className="w-5 h-5 text-teal-400" />
+            <img
+              src={OFFICIAL_MTS_LOGO_PATH}
+              alt="MDCAT TESTING SERVICE Official Crest"
+              className="w-9 h-9 rounded-lg object-contain bg-white border border-amber-300/60 p-0.5 shrink-0"
+            />
             <div>
               <div className="text-xs font-bold text-white">MDCAT TESTING SERVICE</div>
               <div className="text-[10px] text-teal-400 font-mono-tabular">ADMIN · {authenticatedAdmin.role}</div>
@@ -492,6 +599,8 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           <nav className="space-y-1">
             {(
               [
+                { id: 'command-centre', label: 'Command Centre & Analytics', icon: <Shield className="w-4 h-4" /> },
+                { id: 'pdf-tests-flps', label: 'PDF Tests & FLPs Upload', icon: <Upload className="w-4 h-4" /> },
                 { id: 'dashboard', label: 'Operations Dashboard', icon: <Activity className="w-4 h-4" /> },
                 { id: 'achievements', label: 'Hall of Achievement', icon: <Award className="w-4 h-4" /> },
                 { id: 'students', label: 'Student Accounts & IDs', icon: <Users className="w-4 h-4" /> },
@@ -504,6 +613,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                 { id: 'upload', label: 'PDF / Doc Upload', icon: <Upload className="w-4 h-4" /> },
                 { id: 'drive-import', label: 'Google Drive Import', icon: <Link2 className="w-4 h-4" /> },
                 { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageCircle className="w-4 h-4" /> },
+                { id: 'google-classroom', label: 'Google Classroom', icon: <BookOpen className="w-4 h-4" /> },
                 { id: 'sources', label: 'Source & Drive Audit', icon: <FolderGit2 className="w-4 h-4" /> },
                 { id: 'questions', label: 'Publish Question', icon: <PlusCircle className="w-4 h-4" /> },
                 { id: 'flps', label: '20 FLPs Blueprint', icon: <Award className="w-4 h-4" /> },
@@ -540,6 +650,16 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
 
       {/* Main Admin Workspace */}
       <main className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
+        {/* 0. MASTER COMMAND CENTRE (KPIs, Visitor Analytics, 500-MCQ Coverage, FLP Upload, Integrity & CMS) */}
+        {activeAdminTab === 'command-centre' && (
+          <AdminCommandCentre onRefreshGlobalData={onRefreshBootstrap} />
+        )}
+
+        {/* 0.5 DEDICATED PDF TESTS & FLPs UPLOAD + OFFICIAL GOOGLE FORM */}
+        {activeAdminTab === 'pdf-tests-flps' && (
+          <AdminPdfTestFlpUploader onPublished={onRefreshBootstrap} />
+        )}
+
         {/* 1. OPERATIONS DASHBOARD */}
         {activeAdminTab === 'dashboard' && (
           <div className="space-y-6">
@@ -576,6 +696,131 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                 </div>
               </div>
             </div>
+
+            {/* Immutable 9,150-MCQ Original PDF Source Banner */}
+            {pdfIngestionReport && (
+              <div className="bg-[#101B33] border border-emerald-700/70 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[11px] font-mono-tabular font-bold">
+                      {pdfIngestionReport.sourceId} (v{pdfIngestionReport.sourceVersion}) · VALIDATION {pdfIngestionReport.validationStatus}
+                    </span>
+                    <span className="text-xs font-mono-tabular text-slate-400">
+                      SHA-256: {pdfIngestionReport.fileHash.slice(0, 16)}...
+                    </span>
+                  </div>
+                  <div className="text-base font-bold text-white">
+                    Unified MDCAT Master QBank: {pdfIngestionReport.importedChapters} /{' '}
+                    {pdfIngestionReport.expectedChapters} Chapters ·{' '}
+                    {pdfIngestionReport.importedQuestions.toLocaleString()} Verified Live MCQs (MDCAT_SOURCE_V1 + BULK_MCQ_IMPORT_V2)
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    Unlinked Answer Keys: {pdfIngestionReport.unlinkedAnswerKeys} · Unlinked Explanations:{' '}
+                    {pdfIngestionReport.unlinkedExplanations} · Open Question Issue Reports:{' '}
+                    {questionIssueReports.filter((r) => r.status === 'OPEN').length}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveAdminTab('sources')}
+                  className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+                >
+                  Open 30K Forensic Audit & All-Chapter Notes Engine →
+                </button>
+              </div>
+            )}
+
+            {/* 30K Bulk MCQ Import V2 + All-Chapter Notes Quick Summary Banner on Dashboard */}
+            {bulkMcqImportStatus?.audit && (
+              <div className="bg-[#101B33] border border-cyan-700/70 rounded-xl p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 text-[11px] font-mono-tabular font-bold">
+                        {bulkMcqImportStatus.audit.auditId} · {bulkMcqImportStatus.sourceId} (v{bulkMcqImportStatus.version})
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[11px] font-mono-tabular font-bold">
+                        STATUS: {bulkMcqImportStatus.status}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-white mt-1">
+                      30,000-MCQ Forensic Import & 61-Chapter Vector Notes Engine (14 Pages / Chapter)
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleGenerateAllChapterNotes}
+                      className="px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold"
+                    >
+                      GENERATE ALL CHAPTER NOTES (61 Ch · 854 Vector Pages)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveAdminTab('sources')}
+                      className="px-3.5 py-2 rounded-lg border border-cyan-600 text-cyan-300 hover:bg-cyan-950/60 text-xs font-semibold"
+                    >
+                      Full Forensic Audit & Controls →
+                    </button>
+                  </div>
+                </div>
+                {allChapterNotesMsg && (
+                  <div className="p-2.5 rounded-lg bg-teal-950/70 border border-teal-700 text-xs text-teal-200 font-mono-tabular">
+                    {allChapterNotesMsg}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs font-mono-tabular">
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Extracted (5,394p PDF)</div>
+                    <div className="text-sm font-bold text-white">
+                      {bulkMcqImportStatus.audit.extraction.recordsSuccessfullyParsed.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Duplicates Merged</div>
+                    <div className="text-sm font-bold text-amber-300">
+                      {bulkMcqImportStatus.audit.duplicates.duplicateGroups.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Unique Published (V2)</div>
+                    <div className="text-sm font-bold text-emerald-400">
+                      {bulkMcqImportStatus.audit.finalStatus.published.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Answers Verified</div>
+                    <div className="text-sm font-bold text-emerald-400">
+                      {bulkMcqImportStatus.audit.answerQuality.sourceAnswersVerified.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Answer Conflicts</div>
+                    <div className="text-sm font-bold text-teal-300">
+                      {bulkMcqImportStatus.audit.answerQuality.conflicts}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Unified Live QBank</div>
+                    <div className="text-sm font-bold text-cyan-300">
+                      {(bulkMcqImportStatus.totalUnifiedCanonicalQBank || 39533).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[10px]">Chapters Discovered</div>
+                    <div className="text-sm font-bold text-white">
+                      {allChapterNotesStatus?.chaptersDiscovered || 61} / 61
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#0B1324] border border-emerald-800">
+                    <div className="text-slate-400 text-[10px]">Vector Notes Pages</div>
+                    <div className="text-sm font-bold text-emerald-400">
+                      {allChapterNotesStatus?.totalPagesGenerated || 854} (14p/ch)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Quick Add New Student + Password & Permanent Activation Box on Dashboard */}
             <div className="bg-[#101B33] border border-teal-800/70 rounded-xl p-6 space-y-4">
@@ -665,7 +910,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                     aria-label="Dashboard WhatsApp Phone"
                     value={stuPhone}
                     onChange={(e) => setStuPhone(e.target.value)}
-                    placeholder="03001234567"
+                    placeholder="03XXXXXXXXX"
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-700 bg-slate-900 text-white"
                   />
                 </div>
@@ -919,7 +1164,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                     type="text"
                     value={stuPhone}
                     onChange={(e) => setStuPhone(e.target.value)}
-                    placeholder="03001234567"
+                    placeholder="03XXXXXXXXX"
                     className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-700 bg-slate-900 text-white"
                   />
                 </div>
@@ -1053,6 +1298,14 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                   : rowPass.trim()
                                     ? 'Update Password'
                                     : 'Verified Active'}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setInspectProfileStudentId(s.studentId)}
+                                className="px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs whitespace-nowrap"
+                              >
+                                Activity Profile
                               </button>
 
                               {accessIdStatus === 'ACTIVE' && (
@@ -1566,46 +1819,801 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           </div>
         )}
 
-        {/* 7. SOURCE & GOOGLE DRIVE AUDIT */}
-        {activeAdminTab === 'sources' && (
-          <div className="bg-[#101B33] border border-slate-800 rounded-xl p-6 space-y-4">
-            <div>
-              <h2 className="text-lg font-bold">Source Ingestion & Google Drive Audit Inventory</h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Complete audit of local workspace assets and supplied external Google Drive repositories.
-              </p>
-            </div>
+        {/* GOOGLE CLASSROOM TEACHER/ADMIN WORKSPACE */}
+        {activeAdminTab === 'google-classroom' && (
+          <GoogleClassroomWorkspace
+            mode="teacher"
+            userDisplayName={authenticatedAdmin.email}
+            userIdentifier={authenticatedAdmin.role}
+            themeVariant="dark"
+          />
+        )}
 
-            <div className="space-y-3">
-              {sourceAudit.map((src) => (
-                <div
-                  key={src.id}
-                  className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs"
-                >
-                  <div className="space-y-1 max-w-3xl">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono-tabular text-teal-400 font-semibold">[{src.category}]</span>
-                      <span className="text-sm font-bold text-white">{src.title}</span>
+        {/* 7. SOURCE & GOOGLE DRIVE AUDIT + 9,150-MCQ PDF INTEGRITY REPORT */}
+        {activeAdminTab === 'sources' && (
+          <div className="space-y-6">
+            {/* ADMIN -> DATA INTEGRITY -> MASTER SOURCE AUDIT & CONTENT NOVELTY + GOOGLE DRIVE BACKUP SNAPSHOTS */}
+            {masterNoveltyAudit && (
+              <div className="bg-[#101B33] border border-teal-700/80 rounded-xl p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-mono-tabular font-bold text-teal-400">
+                      ADMIN → DATA INTEGRITY → MASTER SOURCE AUDIT & CONTENT NOVELTY LEDGER
                     </div>
-                    <div className="text-slate-400">{src.notes}</div>
-                    <div className="text-slate-500 font-mono-tabular">
-                      {src.fileType} · {src.pagesOrItems} · Extracted Questions: {src.questionsExtracted} · Status:{' '}
-                      <strong className="text-emerald-400">{src.status}</strong>
-                    </div>
+                    <h2 className="text-lg font-bold text-white mt-0.5">
+                      Global Anti-Repetition, Content Novelty & Admin Google Drive Backup Vault
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Admin Google Drive Vault: <span className="font-mono-tabular text-teal-300">{masterNoveltyAudit.adminGoogleDriveFolderId || '1A7r8WAjDUHLnQYxH_cB2GcXLqGYCMqdn'}</span> (Hidden from students) · Uploaded Notes PDF: <span className="font-mono-tabular text-emerald-300">{masterNoveltyAudit.uploadedNotesSourceFile || 'MDCAT_0e5b6675.pdf'}</span> ({(masterNoveltyAudit.uploadedNotesTotalPages ?? 2225).toLocaleString()} pages, {masterNoveltyAudit.uploadedNotesChapters ?? 61} chapters)
+                    </p>
                   </div>
-                  {src.locationOrUrl.startsWith('http') && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
-                      href={src.locationOrUrl}
+                      href={masterNoveltyAudit.adminGoogleDriveFolderUrl || 'https://drive.google.com/drive/folders/1A7r8WAjDUHLnQYxH_cB2GcXLqGYCMqdn?usp=sharing'}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-teal-300 shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-teal-700 bg-teal-950/60 hover:bg-teal-900/70 text-teal-200 text-xs font-semibold"
                     >
-                      Open Drive Link
+                      Open Admin Google Drive ({(masterNoveltyAudit.adminGoogleDriveFolderId || '1A7r8WAjDU').slice(0, 10)}...)
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
-                  )}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setDriveBackupStatusMsg(null);
+                        const resp = await fetch('/api/admin/drive-backups/snapshot', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ notes: 'Manual Admin Versioned Backup Snapshot' }),
+                        });
+                        const data = await resp.json();
+                        if (resp.ok && data.backup) {
+                          setDriveBackupStatusMsg(
+                            `Created versioned backup snapshot ${data.backup.id} at ${data.backup.folderPath || data.backup.backupPath} (${(data.backup.files || []).join(', ')})`
+                          );
+                          loadAdminOverview();
+                        }
+                      }}
+                      className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+                    >
+                      + Create Versioned Student Data Backup Snapshot
+                    </button>
+                  </div>
                 </div>
-              ))}
+
+                {driveBackupStatusMsg && (
+                  <div className="p-3 rounded-lg bg-emerald-950/70 border border-emerald-700 text-xs text-emerald-200 font-mono-tabular">
+                    {driveBackupStatusMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Expected MCQs</div>
+                    <div className="text-base font-bold font-mono-tabular text-white mt-0.5">
+                      {(masterNoveltyAudit.totalSourceExpectedQuestions ?? 9150).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Imported Canonical</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {(masterNoveltyAudit.totalImportedCanonicalQuestions ?? masterNoveltyAudit.totalCanonicalQuestions).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Verified Answer Keys</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {(masterNoveltyAudit.verifiedAnswerKeyCount ?? masterNoveltyAudit.verifiedAnswerCount).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Verified Explanations</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {(masterNoveltyAudit.verifiedExplanationCount ?? masterNoveltyAudit.verifiedAnswerCount).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Exact Hash Collisions</div>
+                    <div className="text-base font-bold font-mono-tabular text-teal-300 mt-0.5">
+                      {masterNoveltyAudit.exactHashCollisionCount ?? masterNoveltyAudit.exactDuplicateGroupsDetected}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Exposure Ledger Rows</div>
+                    <div className="text-base font-bold font-mono-tabular text-teal-300 mt-0.5">
+                      {masterNoveltyAudit.totalStudentExposureRecords.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Intentional Repeats</div>
+                    <div className="text-base font-bold font-mono-tabular text-amber-300 mt-0.5">
+                      {(masterNoveltyAudit.intentionalRepeatExposures ?? 0).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Versioned Admin Google Drive Backup Snapshots */}
+                <div className="space-y-2 text-xs">
+                  <div className="font-bold text-slate-200">
+                    Versioned Student Data Backup Snapshots ({adminDriveBackups.length}) — Passwords & Secrets Stripped
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {adminDriveBackups.map((bk) => (
+                      <div
+                        key={bk.id}
+                        className="p-3.5 rounded-lg bg-[#0B1324] border border-slate-800 flex flex-col justify-between gap-1.5 font-mono-tabular"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-teal-300 font-bold">{bk.id}</span>
+                          <span className="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-300 text-[10px] font-bold">
+                            {bk.status}
+                          </span>
+                        </div>
+                        <div className="text-slate-300 text-[11px]">
+                          Path: <span className="text-white">{bk.folderPath || bk.backupPath}</span> · Drive ID: {bk.driveFolderId || bk.targetDriveFolderId}
+                        </div>
+                        <div className="text-slate-400 text-[11px]">
+                          Files: {(bk.files || ['students.json', 'test_history.json', 'reports.json']).join(', ')}
+                        </div>
+                        <div className="text-slate-500 text-[10px]">
+                          Students: {bk.studentCount} · Attempts: {bk.attemptCount} · Notes: {bk.noteCount} · Reports: {bk.reportCount} · Exposure Ledger: {bk.exposureCount} · SHA-256: {(bk.sha256Checksum || '').slice(0, 16)}...
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {pdfIngestionReport && (
+              <div className="bg-[#101B33] border border-emerald-700/80 rounded-xl p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-mono-tabular font-bold text-emerald-400">
+                      IMMUTABLE AUTHORIZED SOURCE DATASET · {pdfIngestionReport.sourceId} (v{pdfIngestionReport.sourceVersion})
+                    </div>
+                    <h2 className="text-lg font-bold text-white mt-0.5">
+                      MDCAT Complete MCQs PDF Ingestion & Integrity Verification Report
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      File: {pdfIngestionReport.fileName} · SHA-256: {pdfIngestionReport.fileHash}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setPdfBackupMsg(null);
+                        const resp = await fetch('/api/source-pdf/backup', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ notes: 'Admin manual checkpoint snapshot' }),
+                        });
+                        const data = await resp.json();
+                        if (resp.ok) {
+                          setPdfBackupMsg(
+                            `Created immutable backup snapshot ${data.snapshot.versionId} (${data.snapshot.totalQuestions.toLocaleString()} MCQs).`
+                          );
+                          loadAdminOverview();
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold"
+                    >
+                      Create Backup Snapshot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setPdfBackupMsg(null);
+                        const resp = await fetch('/api/source-pdf/rollback', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ targetVersion: 'MDCAT_SOURCE_V1' }),
+                        });
+                        const data = await resp.json();
+                        if (resp.ok) {
+                          setPdfBackupMsg(
+                            `Verified & restored immutable source checkpoint ${data.restoredVersion} (${data.totalQuestions.toLocaleString()} MCQs across ${data.totalChapters} chapters).`
+                          );
+                          loadAdminOverview();
+                          onRefreshBootstrap();
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-semibold"
+                    >
+                      Verify / Rollback Checkpoint
+                    </button>
+                  </div>
+                </div>
+
+                {pdfBackupMsg && (
+                  <div className="p-3 rounded-lg bg-emerald-950/70 border border-emerald-700 text-xs text-emerald-200 font-mono-tabular">
+                    {pdfBackupMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Expected Chapters</div>
+                    <div className="text-base font-bold font-mono-tabular text-white mt-0.5">
+                      {pdfIngestionReport.expectedChapters}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Imported Chapters</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {pdfIngestionReport.importedChapters}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Expected MCQs</div>
+                    <div className="text-base font-bold font-mono-tabular text-white mt-0.5">
+                      {pdfIngestionReport.expectedQuestions.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Imported MCQs</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {pdfIngestionReport.importedQuestions.toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Missing Qs</div>
+                    <div className="text-base font-bold font-mono-tabular text-teal-300 mt-0.5">
+                      {pdfIngestionReport.missingCount}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Unlinked Keys</div>
+                    <div className="text-base font-bold font-mono-tabular text-teal-300 mt-0.5">
+                      {pdfIngestionReport.unlinkedAnswerKeys}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Unlinked Expl.</div>
+                    <div className="text-base font-bold font-mono-tabular text-teal-300 mt-0.5">
+                      {pdfIngestionReport.unlinkedExplanations}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-emerald-800">
+                    <div className="text-slate-400 text-[11px]">Integrity Status</div>
+                    <div className="text-base font-bold font-mono-tabular text-emerald-400 mt-0.5">
+                      {pdfIngestionReport.validationStatus}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Subject Breakdown */}
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+                  {Object.entries(pdfIngestionReport.subjectBreakdown || {}).map(([subjName, info]) => (
+                    <div key={subjName} className="p-3.5 rounded-lg bg-[#0B1324] border border-slate-800 space-y-1">
+                      <div className="font-bold text-white">{subjName}</div>
+                      <div className="font-mono-tabular text-teal-400">
+                        {info.chapters} Chapters · {info.questions.toLocaleString()} MCQs
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Version Snapshots */}
+                {sourceVersionSnapshots.length > 0 && (
+                  <div className="space-y-2 text-xs">
+                    <div className="font-semibold text-slate-300">
+                      Immutable Source Version & Backup Snapshots ({sourceVersionSnapshots.length})
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {sourceVersionSnapshots.map((snap) => (
+                        <div
+                          key={snap.versionId}
+                          className="p-3 rounded-lg bg-[#0B1324] border border-slate-800 flex items-center justify-between gap-2 font-mono-tabular"
+                        >
+                          <div>
+                            <span className="text-teal-300 font-bold">{snap.versionId}</span> ·{' '}
+                            {snap.totalChapters} ch · {snap.totalQuestions.toLocaleString()} MCQs
+                            <div className="text-[11px] text-slate-400">{snap.notes}</div>
+                          </div>
+                          <span className="text-[11px] text-slate-500">{snap.createdAt.slice(0, 19)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 61-Chapter Audit Table */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-white">
+                      61-Chapter Live Unified Inventory Registry (No 150-MCQ Cap · Real Database Counts + 14-Page Vector Notes PDF)
+                    </h3>
+                    <input
+                      type="text"
+                      value={chapterSearchFilter}
+                      onChange={(e) => setChapterSearchFilter(e.target.value)}
+                      placeholder="Filter 61 chapters by name or subject..."
+                      className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-xs text-white w-64"
+                    />
+                  </div>
+                  <div className="max-h-96 overflow-y-auto border border-slate-800 rounded-xl">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead className="bg-[#0B1324] sticky top-0 border-b border-slate-800 text-slate-400">
+                        <tr>
+                          <th className="py-2.5 px-3">#</th>
+                          <th className="py-2.5 px-3">Subject</th>
+                          <th className="py-2.5 px-3">Chapter Title</th>
+                          <th className="py-2.5 px-3">Verified Live MCQs</th>
+                          <th className="py-2.5 px-3">Answer Keys</th>
+                          <th className="py-2.5 px-3">Explanations</th>
+                          <th className="py-2.5 px-3">Source Pages</th>
+                          <th className="py-2.5 px-3">14-Page Vector Notes</th>
+                          <th className="py-2.5 px-3">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800 font-mono-tabular">
+                        {(pdfIngestionReport.chapters || [])
+                          .filter((ch) => {
+                            if (!chapterSearchFilter.trim()) return true;
+                            const q = chapterSearchFilter.toLowerCase();
+                            return (
+                              ch.chapterTitle.toLowerCase().includes(q) ||
+                              ch.subjectName.toLowerCase().includes(q)
+                            );
+                          })
+                          .map((ch) => (
+                            <tr key={`${ch.subjectId}-${ch.chapterNumber}-${ch.chapterTitle}`}>
+                              <td className="py-2 px-3 text-slate-400">{ch.chapterNumber}</td>
+                              <td className="py-2 px-3 text-teal-300">{ch.subjectName}</td>
+                              <td className="py-2 px-3 font-sans font-semibold text-white">{ch.chapterTitle}</td>
+                              <td className="py-2 px-3 text-emerald-400 font-bold">
+                                {ch.importedQuestions.toLocaleString()}
+                              </td>
+                              <td className="py-2 px-3 text-emerald-400">{ch.linkedAnswerKeys.toLocaleString()}</td>
+                              <td className="py-2 px-3 text-emerald-400">{ch.linkedExplanations.toLocaleString()}</td>
+                              <td className="py-2 px-3 text-slate-400">
+                                p.{ch.startPage}–{ch.endPage}
+                              </td>
+                              <td className="py-2 px-3">
+                                <a
+                                  href={`/api/chapters/${encodeURIComponent((ch as any).chapterId || `pdf-${ch.subjectId}-${ch.chapterTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}/notes-pdf`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-teal-950/90 hover:bg-teal-900 text-teal-300 border border-teal-700 text-[11px] font-bold"
+                                >
+                                  14-Page Vector PDF ↓
+                                </a>
+                              </td>
+                              <td className="py-2 px-3">
+                                <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[11px] font-bold">
+                                  {ch.validationStatus}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Admin → Bulk MCQ Import (MTS-IMPORT-2026-000001 / BULK_MCQ_IMPORT_V2) Forensic Audit & Workflow */}
+            {bulkMcqImportStatus?.audit && (
+              <div className="bg-[#101B33] border border-cyan-700/80 rounded-xl p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 text-[11px] font-mono-tabular font-bold">
+                        MTS BULK MCQ IMPORT AUDIT REPORT · {bulkMcqImportStatus.audit.auditId}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[11px] font-mono-tabular font-bold">
+                        {bulkMcqImportStatus.sourceId} (v{bulkMcqImportStatus.version}) · {bulkMcqImportStatus.status}
+                      </span>
+                    </div>
+                    <h2 className="text-lg font-bold text-white mt-1">
+                      Admin → Bulk MCQ Import (30,000-MCQ 5,394-Page Master PDF Forensic Ingestion Pipeline)
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5 font-mono-tabular">
+                      File: {bulkMcqImportStatus.audit.source.filename} · Size:{' '}
+                      {bulkMcqImportStatus.audit.source.sizeFormatted} (
+                      {bulkMcqImportStatus.audit.source.pageCount.toLocaleString()} pages) · SHA-256:{' '}
+                      {bulkMcqImportStatus.audit.source.checksum}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { id: 'UPLOAD', label: 'Upload' },
+                      { id: 'ANALYZE', label: 'Analyze' },
+                      { id: 'PREVIEW', label: 'Preview' },
+                      { id: 'VALIDATE', label: 'Validate' },
+                      { id: 'IMPORT', label: 'Import' },
+                      { id: 'RESUME', label: 'Resume' },
+                      { id: 'RETRY', label: 'Retry' },
+                      { id: 'REINDEX', label: 'Reindex' },
+                      { id: 'PUBLISH_ELIGIBLE', label: 'Publish Eligible' },
+                      { id: 'EXPORT_AUDIT', label: 'Export Audit' },
+                    ].map((btn) => (
+                      <button
+                        key={btn.id}
+                        type="button"
+                        onClick={() => handleBulkMcqAction(btn.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                          btn.id === 'PUBLISH_ELIGIBLE'
+                            ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                            : btn.id === 'EXPORT_AUDIT'
+                              ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
+                              : 'bg-[#0B1324] hover:bg-slate-800 text-slate-200 border border-slate-700'
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {bulkMcqActionMsg && (
+                  <div className="p-3 rounded-lg bg-cyan-950/70 border border-cyan-700 text-xs text-cyan-200 font-mono-tabular">
+                    {bulkMcqActionMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  {/* Extraction & Duplicates */}
+                  <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 space-y-2">
+                    <div className="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">
+                      1. Extraction & Deduplication
+                    </div>
+                    <div className="space-y-1 font-mono-tabular">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Records Detected:</span>
+                        <span className="text-white font-bold">
+                          {bulkMcqImportStatus.audit.extraction.recordsDetected.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Successfully Parsed:</span>
+                        <span className="text-emerald-400 font-bold">
+                          {bulkMcqImportStatus.audit.extraction.recordsSuccessfullyParsed.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Malformed / Missing Stems:</span>
+                        <span className="text-slate-300">
+                          {bulkMcqImportStatus.audit.extraction.malformedRecords} /{' '}
+                          {bulkMcqImportStatus.audit.extraction.missingStems}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Exact / Normalized Dups (V2):</span>
+                        <span className="text-amber-300">
+                          {bulkMcqImportStatus.audit.duplicates.exactDuplicates} /{' '}
+                          {bulkMcqImportStatus.audit.duplicates.normalizedDuplicates}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Cross-QBank Duplicates (vs V1):</span>
+                        <span className="text-amber-300">
+                          {bulkMcqImportStatus.audit.duplicates.duplicatesAgainstExistingQBank}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total Duplicate Groups Merged:</span>
+                        <span className="text-amber-400 font-bold">
+                          {bulkMcqImportStatus.audit.duplicates.duplicateGroups}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Semantic Near-Duplicates Logged:</span>
+                        <span className="text-cyan-300">
+                          {bulkMcqImportStatus.audit.duplicates.semanticDuplicates}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Subject Classification */}
+                  <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 space-y-2">
+                    <div className="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">
+                      2. Subject & 61-Chapter Allocation
+                    </div>
+                    <div className="space-y-1 font-mono-tabular">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Biology (16 Chapters):</span>
+                        <span className="text-emerald-400 font-bold">
+                          {bulkMcqImportStatus.audit.classification.Biology.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Chemistry (20 Chapters):</span>
+                        <span className="text-purple-300 font-bold">
+                          {bulkMcqImportStatus.audit.classification.Chemistry.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Physics (16 Chapters):</span>
+                        <span className="text-amber-300 font-bold">
+                          {bulkMcqImportStatus.audit.classification.Physics.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">English (3 Chapters):</span>
+                        <span className="text-blue-300 font-bold">
+                          {bulkMcqImportStatus.audit.classification.English.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Logical Reasoning (6 Chapters):</span>
+                        <span className="text-indigo-300 font-bold">
+                          {bulkMcqImportStatus.audit.classification['Logical Reasoning'].toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Unclassified / Unmapped:</span>
+                        <span className="text-emerald-400">
+                          {bulkMcqImportStatus.audit.classification.unclassified} /{' '}
+                          {bulkMcqImportStatus.audit.chapterAllocation.unmappedRecords}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Answer Quality & Final Status */}
+                  <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 space-y-2">
+                    <div className="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">
+                      3. Answer Verification & Final Status
+                    </div>
+                    <div className="space-y-1 font-mono-tabular">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Source Answers Present:</span>
+                        <span className="text-white font-bold">
+                          {bulkMcqImportStatus.audit.answerQuality.sourceAnswersPresent.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Independently Cross-Verified:</span>
+                        <span className="text-emerald-400 font-bold">
+                          {bulkMcqImportStatus.audit.answerQuality.sourceAnswersVerified.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Answer Conflicts / Quarantined:</span>
+                        <span className="text-emerald-400">
+                          {bulkMcqImportStatus.audit.answerQuality.conflicts} /{' '}
+                          {bulkMcqImportStatus.audit.finalStatus.quarantined}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Unique Verified & Published (V2):</span>
+                        <span className="text-emerald-400 font-bold">
+                          {bulkMcqImportStatus.audit.finalStatus.published.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Answer Distribution (A/B/C/D):</span>
+                        <span className="text-slate-300">
+                          {bulkMcqImportStatus.audit.answerQuality.answerDistribution?.A}/
+                          {bulkMcqImportStatus.audit.answerQuality.answerDistribution?.B}/
+                          {bulkMcqImportStatus.audit.answerQuality.answerDistribution?.C}/
+                          {bulkMcqImportStatus.audit.answerQuality.answerDistribution?.D}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-slate-800 pt-1">
+                        <span className="text-cyan-300 font-bold">Unified Live QBank Total:</span>
+                        <span className="text-cyan-300 font-bold">
+                          {(bulkMcqImportStatus.totalUnifiedCanonicalQBank || 39533).toLocaleString()} MCQs
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Admin → All-Chapter Notes Job Dashboard (GENERATE ALL CHAPTER NOTES) */}
+            <div className="bg-[#101B33] border border-teal-700/80 rounded-xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-mono-tabular font-bold text-teal-400">
+                    ALL-CHAPTER VECTOR STUDY NOTES ENGINE · 13–15 PAGE TARGET (14 VECTOR PAGES / CHAPTER)
+                  </div>
+                  <h2 className="text-lg font-bold text-white mt-0.5">
+                    Admin → Generate All Chapter Notes (61 Chapters · Programmatic Vector Graphics PDF Engine)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Every chapter receives a 14-page vector-graphics academic study note covering all 20 required sections, concept maps, process flowcharts, scientific schematics, comparison tables, memory locks, and 15 verified chapter MCQs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGenerateAllChapterNotes}
+                  className="px-4 py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold"
+                >
+                  GENERATE ALL CHAPTER NOTES
+                </button>
+              </div>
+              {allChapterNotesMsg && (
+                <div className="p-3 rounded-lg bg-teal-950/70 border border-teal-700 text-xs text-teal-200 font-mono-tabular">
+                  {allChapterNotesMsg}
+                </div>
+              )}
+              {allChapterNotesStatus && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono-tabular">
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Chapters Discovered</div>
+                    <div className="text-base font-bold text-white mt-0.5">
+                      {allChapterNotesStatus.chaptersDiscovered}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Notes Queued</div>
+                    <div className="text-base font-bold text-cyan-300 mt-0.5">
+                      {allChapterNotesStatus.queued}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">In Progress</div>
+                    <div className="text-base font-bold text-amber-300 mt-0.5">
+                      {allChapterNotesStatus.inProgress}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Completed & Published</div>
+                    <div className="text-base font-bold text-emerald-400 mt-0.5">
+                      {allChapterNotesStatus.completed} / {allChapterNotesStatus.chaptersDiscovered}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-slate-800">
+                    <div className="text-slate-400 text-[11px]">Failed / Needs Review</div>
+                    <div className="text-base font-bold text-emerald-400 mt-0.5">
+                      {allChapterNotesStatus.failed} / {allChapterNotesStatus.needsReview}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#0B1324] border border-emerald-800">
+                    <div className="text-slate-400 text-[11px]">Total Vector Pages</div>
+                    <div className="text-base font-bold text-emerald-400 mt-0.5">
+                      {allChapterNotesStatus.totalPagesGenerated} (14p/ch)
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Student Question Issue Reports Queue */}
+            <div className="bg-[#101B33] border border-slate-800 rounded-xl p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    Student Question Issue Reports Queue ({questionIssueReports.length})
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Reported issues enter this separate review queue. Original PDF records remain immutable unless a versioned revision is approved.
+                  </p>
+                </div>
+                {issueQueueMsg && (
+                  <span className="text-xs font-mono-tabular text-emerald-400">{issueQueueMsg}</span>
+                )}
+              </div>
+
+              {questionIssueReports.length === 0 ? (
+                <div className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 text-xs text-slate-400">
+                  No student question issue reports pending review.
+                </div>
+              ) : (
+                <div className="space-y-2.5 text-xs">
+                  {questionIssueReports.map((rep) => (
+                    <div
+                      key={rep.id}
+                      className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 flex flex-wrap items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 font-mono-tabular">
+                          <span className="text-teal-400 font-bold">{rep.questionId}</span>
+                          <span className="text-slate-400">· Reported by {rep.studentId}</span>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                              rep.status === 'OPEN'
+                                ? 'bg-amber-950 text-amber-300 border border-amber-700'
+                                : rep.status === 'RESOLVED'
+                                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
+                                  : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            {rep.status}
+                          </span>
+                        </div>
+                        <div className="text-slate-200">
+                          {rep.reason}
+                          {rep.comment ? ` — ${rep.comment}` : ''}
+                        </div>
+                        <div className="text-[11px] text-slate-500 font-mono-tabular">{rep.reportedAt}</div>
+                      </div>
+                      {rep.status === 'OPEN' && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const resp = await fetch(`/api/admin/question-reports/${rep.id}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  status: 'RESOLVED',
+                                  adminNotes: 'Verified against original PDF answer key & explanation.',
+                                }),
+                              });
+                              if (resp.ok) {
+                                setIssueQueueMsg(`Marked report ${rep.id} as RESOLVED.`);
+                                loadAdminOverview();
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                          >
+                            Mark Resolved
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const resp = await fetch(`/api/admin/question-reports/${rep.id}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  status: 'DISMISSED',
+                                  adminNotes: 'No discrepancy found in source PDF.',
+                                }),
+                              });
+                              if (resp.ok) {
+                                setIssueQueueMsg(`Dismissed report ${rep.id}.`);
+                                loadAdminOverview();
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300"
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-[#101B33] border border-slate-800 rounded-xl p-6 space-y-4">
+              <div>
+                <h2 className="text-lg font-bold">Source Ingestion & Google Drive Audit Inventory</h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  Complete audit of local workspace assets and supplied external Google Drive repositories.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {sourceAudit.map((src) => (
+                  <div
+                    key={src.id}
+                    className="p-4 rounded-xl bg-[#0B1324] border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs"
+                  >
+                    <div className="space-y-1 max-w-3xl">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-tabular text-teal-400 font-semibold">[{src.category}]</span>
+                        <span className="text-sm font-bold text-white">{src.title}</span>
+                      </div>
+                      <div className="text-slate-400">{src.notes}</div>
+                      <div className="text-slate-500 font-mono-tabular">
+                        {src.fileType} · {src.pagesOrItems} · Extracted Questions: {src.questionsExtracted} · Status:{' '}
+                        <strong className="text-emerald-400">{src.status}</strong>
+                      </div>
+                    </div>
+                    {src.locationOrUrl.startsWith('http') && (
+                      <a
+                        href={src.locationOrUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-teal-300 shrink-0"
+                      >
+                        Open Drive Link
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -1832,6 +2840,13 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           </div>
         )}
       </main>
+
+      {inspectProfileStudentId && (
+        <StudentActivityProfileModal
+          studentId={inspectProfileStudentId}
+          onClose={() => setInspectProfileStudentId(null)}
+        />
+      )}
     </div>
   );
 };

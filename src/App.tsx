@@ -8,11 +8,13 @@ import type {
   GlobalAnnouncement,
   GlobalFolderItem,
   PlatformSettings,
+  PdfChapterSummary,
   RevisionTaskItem,
   StudentAccount,
   StudentAchievement,
   StudyTimetablePlan,
   SubjectId,
+  WebsiteCmsConfig,
   WebsiteFaqItem,
 } from './types/mts';
 import { INITIAL_BOOK_SECTIONS, INITIAL_FLASHCARDS, INITIAL_SETTINGS } from './data/mtsSeedData';
@@ -20,6 +22,9 @@ import { INITIAL_STUDENT_ACHIEVEMENTS } from './utils/intelligenceEngine';
 import { PublicWebsite } from './components/PublicWebsite';
 import { StudentPortal } from './components/StudentPortal';
 import { AdminPortal } from './components/AdminPortal';
+import { ZenoLauncher } from './components/ZenoLauncher';
+import { OfflineIndicator } from './components/PWAInstallControls';
+import { closeZenoChat } from './integrations/botpress/botpressLoader';
 
 const ACTIVE_STUDENT_STORAGE_KEY = 'mts_active_student_session';
 
@@ -44,21 +49,21 @@ export default function App() {
     pendingSubscriptionsCount: number;
     subjectCounts: Record<SubjectId, number>;
   }>({
-    publishedQuestionsCount: 1120,
-    verifiedPastPapersCount: 95,
-    generatedQuestionsCount: 0,
+    publishedQuestionsCount: 39533,
+    verifiedPastPapersCount: 126,
+    generatedQuestionsCount: 100,
     bookChaptersCount: 74,
     interactiveBookSectionsCount: INITIAL_BOOK_SECTIONS.length,
     publishedFlpsCount: 20,
-    totalStudentsCount: 2,
-    activeStudentsCount: 2,
-    pendingSubscriptionsCount: 1,
+    totalStudentsCount: 9,
+    activeStudentsCount: 9,
+    pendingSubscriptionsCount: 2,
     subjectCounts: {
-      biology: 526,
-      chemistry: 282,
-      physics: 221,
-      english: 66,
-      'logical-reasoning': 66,
+      biology: 16208,
+      chemistry: 10543,
+      physics: 8451,
+      english: 1883,
+      'logical-reasoning': 2448,
     },
   });
 
@@ -72,13 +77,26 @@ export default function App() {
   const [achievements, setAchievements] = useState<StudentAchievement[]>(INITIAL_STUDENT_ACHIEVEMENTS);
   const [websiteFaqs, setWebsiteFaqs] = useState<WebsiteFaqItem[]>([]);
   const [examNotices, setExamNotices] = useState<ExamNoticeItem[]>([]);
+  const [websiteCmsContent, setWebsiteCmsContent] = useState<WebsiteCmsConfig | null>(null);
+  const [pdfChapters, setPdfChapters] = useState<PdfChapterSummary[]>([]);
   const [studyTimetable, setStudyTimetable] = useState<StudyTimetablePlan | null>(null);
   const [revisionTasks, setRevisionTasks] = useState<RevisionTaskItem[]>([]);
+  const normalizeStudentAccount = (stu: StudentAccount | null): StudentAccount | null => {
+    if (!stu) return null;
+    return {
+      ...stu,
+      completedSectionIds: Array.isArray(stu.completedSectionIds) ? stu.completedSectionIds : [],
+      bookmarkedSectionIds: Array.isArray(stu.bookmarkedSectionIds) ? stu.bookmarkedSectionIds : [],
+      bookmarkedQuestionIds: Array.isArray(stu.bookmarkedQuestionIds) ? stu.bookmarkedQuestionIds : [],
+      uploadedDocuments: Array.isArray(stu.uploadedDocuments) ? stu.uploadedDocuments : [],
+    };
+  };
+
   const [currentStudent, setCurrentStudent] = useState<StudentAccount | null>(() => {
     try {
       const saved = localStorage.getItem(ACTIVE_STUDENT_STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as StudentAccount;
+        const parsed = normalizeStudentAccount(JSON.parse(saved) as StudentAccount);
         const accessAllowed =
           parsed &&
           parsed.accountStatus === 'ACTIVE' &&
@@ -92,7 +110,8 @@ export default function App() {
     return null;
   });
 
-  const saveStudentSession = (stu: StudentAccount | null) => {
+  const saveStudentSession = (rawStu: StudentAccount | null) => {
+    const stu = normalizeStudentAccount(rawStu);
     const accessAllowed =
       Boolean(stu) &&
       stu!.accountStatus === 'ACTIVE' &&
@@ -140,6 +159,8 @@ export default function App() {
       }
       if (Array.isArray(data.websiteFaqs)) setWebsiteFaqs(data.websiteFaqs);
       if (Array.isArray(data.examNotices)) setExamNotices(data.examNotices);
+      if (data.websiteCmsContent) setWebsiteCmsContent(data.websiteCmsContent);
+      if (Array.isArray(data.pdfChapters)) setPdfChapters(data.pdfChapters);
       if (data.studyTimetable) setStudyTimetable(data.studyTimetable);
       if (data.revisionTasks) setRevisionTasks(data.revisionTasks);
 
@@ -172,6 +193,43 @@ export default function App() {
     fetchBootstrap();
   }, []);
 
+  // Record real bot-filtered visitor analytics event on page view / mode switch
+  useEffect(() => {
+    try {
+      let token = localStorage.getItem('mts_visitor_token');
+      if (!token) {
+        token = `vis_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        localStorage.setItem('mts_visitor_token', token);
+      }
+      const pathLabel =
+        routeMode === 'admin' ? '/admin' : routeMode === 'student' ? '/app' : window.location.pathname || '/';
+      fetch('/api/analytics/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visitorToken: token,
+          studentId: currentStudent?.studentId || null,
+          pagePath: pathLabel,
+          resourceTag: routeMode === 'student' ? 'Student Portal' : routeMode === 'admin' ? 'Admin Console' : 'Public Homepage',
+        }),
+      }).catch(() => {});
+    } catch {
+      // ignore storage/network errors
+    }
+  }, [routeMode, currentStudent?.studentId]);
+
+  // Keep Botpress webchat strictly scoped to public and student-facing views, never overlapping Admin Console
+  useEffect(() => {
+    const isAdmin = routeMode === 'admin';
+    document.documentElement.classList.toggle('mts-admin-route', isAdmin);
+    if (isAdmin) {
+      closeZenoChat();
+    }
+    return () => {
+      document.documentElement.classList.remove('mts-admin-route');
+    };
+  }, [routeMode]);
+
   const handleThemeChange = async (theme: 'mts-navy' | 'clean-light' | 'focus-dark') => {
     setSettings((prev) => ({ ...prev, theme }));
     applyThemeTokens(theme);
@@ -202,47 +260,57 @@ export default function App() {
 
   if (routeMode === 'student' && currentStudent && currentStudent.accountStatus === 'ACTIVE') {
     return (
-      <StudentPortal
-        student={currentStudent}
-        stats={stats}
-        settings={settings}
-        bookSections={bookSections}
-        flps={flps}
-        flashcards={flashcards}
-        generatedNotes={generatedNotes}
-        globalFolders={globalFolders}
-        announcements={announcements}
-        studyTimetable={studyTimetable}
-        revisionTasks={revisionTasks}
-        onUpdateStudent={(updated) => saveStudentSession(updated)}
-        onChangeTheme={handleThemeChange}
-        onRefreshBootstrap={fetchBootstrap}
-        onLogout={() => {
-          saveStudentSession(null);
-          window.history.pushState({}, '', '/');
-          setRouteMode('public');
-        }}
-      />
+      <>
+        <StudentPortal
+          student={currentStudent}
+          stats={stats}
+          settings={settings}
+          bookSections={bookSections}
+          flps={flps}
+          pdfChapters={pdfChapters}
+          flashcards={flashcards}
+          generatedNotes={generatedNotes}
+          globalFolders={globalFolders}
+          announcements={announcements}
+          studyTimetable={studyTimetable}
+          revisionTasks={revisionTasks}
+          onUpdateStudent={(updated) => saveStudentSession(updated)}
+          onChangeTheme={handleThemeChange}
+          onRefreshBootstrap={fetchBootstrap}
+          onLogout={() => {
+            saveStudentSession(null);
+            window.history.pushState({}, '', '/');
+            setRouteMode('public');
+          }}
+        />
+        <ZenoLauncher offsetForBottomNav />
+        <OfflineIndicator />
+      </>
     );
   }
 
   return (
-    <PublicWebsite
-      stats={stats}
-      settings={settings}
-      bookSections={bookSections}
-      achievements={achievements}
-      websiteFaqs={websiteFaqs}
-      examNotices={examNotices}
-      onStudentAuthenticated={(stu) => {
-        saveStudentSession(stu);
-        window.history.pushState({}, '', '/app');
-        setRouteMode('student');
-      }}
-      onOpenAdminLogin={() => {
-        window.history.pushState({}, '', '/admin');
-        setRouteMode('admin');
-      }}
-    />
+    <>
+      <PublicWebsite
+        stats={stats}
+        settings={settings}
+        bookSections={bookSections}
+        achievements={achievements}
+        websiteFaqs={websiteFaqs}
+        examNotices={examNotices}
+        websiteCmsContent={websiteCmsContent}
+        onStudentAuthenticated={(stu) => {
+          saveStudentSession(stu);
+          window.history.pushState({}, '', '/app');
+          setRouteMode('student');
+        }}
+        onOpenAdminLogin={() => {
+          window.history.pushState({}, '', '/admin');
+          setRouteMode('admin');
+        }}
+      />
+      <ZenoLauncher />
+      <OfflineIndicator />
+    </>
   );
 }

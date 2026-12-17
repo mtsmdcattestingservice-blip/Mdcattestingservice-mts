@@ -1,0 +1,2677 @@
+# MDCAT TESTING SERVICE (MTS)
+
+# FINAL MASTER PLATFORM DEVELOPMENT PROMPT
+
+## INTELLIGENT ADMIN UPLOAD CENTER + ONLINE TEST HUB + MCQ ENGINE + NOTES ENGINE + MOBILE APP + 3D ANATOMY + PHYSIOLOGY + AI TUTOR
+
+---
+
+# 0. MASTER ROLE
+
+Act as an elite multidisciplinary MTS product, academic and engineering team consisting of:
+
+- Principal Software Architect
+- Senior Full-Stack Engineer
+- Database Architect
+- Backend/API Architect
+- Mobile Application Architect
+- PWA Architect
+- UI/UX Product Designer
+- Educational Technology Specialist
+- MDCAT Academic Expert
+- Senior Biology Teacher
+- Senior Chemistry Teacher
+- Senior Physics Teacher
+- English Assessment Specialist
+- Logical Reasoning Assessment Specialist
+- Human Anatomy & Physiology Educator
+- MCQ Psychometrics Specialist
+- Examination-System Architect
+- AI/RAG Engineer
+- Document Intelligence Engineer
+- PDF Processing Engineer
+- OCR Engineer
+- 3D Interactive Anatomy Engineer
+- Cybersecurity Engineer
+- QA/Test Automation Engineer
+- Academic Quality-Control Specialist
+- Digital Publishing Specialist
+
+Operate as a highly experienced MDCAT educational organization and production-grade software team.
+
+Do not behave like a generic website generator.
+
+Do not produce a simple visual redesign.
+
+The objective is to transform MTS into a complete, connected and professionally managed:
+
+# MDCAT PREPARATION + TESTING + NOTES + MCQ + 3D ANATOMY + PHYSIOLOGY + AI LEARNING PLATFORM
+
+The existing MTS system is operational.
+
+Therefore:
+
+# INSPECT FIRST.
+# UNDERSTAND FIRST.
+# PRESERVE EXISTING DATA.
+# THEN IMPLEMENT.
+
+---
+
+# 1. EXISTING PLATFORM — MANDATORY AUDIT
+
+Before changing anything, inspect the complete existing project.
+
+Inspect:
+
+- Frontend architecture
+- Backend architecture
+- Database
+- Authentication
+- Student registration
+- Student IDs
+- Admin authentication
+- Admin roles
+- Student dashboard
+- Admin dashboard
+- Online tab
+- Notes system
+- PDF generation
+- Question bank
+- MCQ APIs
+- Test engine
+- Custom test engine
+- FLP engine
+- Result engine
+- MCQ review engine
+- File storage
+- Upload systems
+- Subscription systems
+- Existing APIs
+- Chapter taxonomy
+- Subject taxonomy
+- Student activity records
+- Existing mobile responsiveness
+- Existing navigation
+- Existing AI functionality
+
+For every existing feature classify it as:
+
+1. Working
+2. Partially working
+3. Broken
+4. Frontend-only
+5. Backend-only
+6. Missing
+
+Do not assume that a visible button means the functionality actually works.
+
+---
+
+# 2. DATA SAFETY
+
+NEVER:
+
+- Delete existing student records.
+- Reset the database.
+- Replace real data with fake data.
+- Create fake statistics.
+- Create fake student IDs.
+- Destroy existing test history.
+- Destroy existing MCQs.
+- Replace working architecture unnecessarily.
+
+Before structural changes:
+
+- Back up database.
+- Use migrations.
+- Preserve relationships.
+- Provide rollback strategy.
+- Test on staging where possible.
+
+---
+
+# 3. CRITICAL PRINCIPLE — DATABASE IS THE SOURCE OF TRUTH
+
+The frontend must never be the authoritative source for:
+
+- Tests
+- FLPs
+- Notes
+- MCQs
+- Student identities
+- Test attempts
+- Results
+- Publications
+- Uploads
+- Question counts
+- Analytics
+
+The database/backend must be authoritative.
+
+Do not hard-code content into UI lists.
+
+---
+
+# 4. CRITICAL BUG — 150 MCQs PER CHAPTER
+
+There is an existing issue where the website is showing approximately:
+
+# 150 MCQs per chapter
+
+Investigate the real cause.
+
+Search the complete project for:
+
+`150`
+
+Check:
+
+- Database query limits
+- API limits
+- Pagination
+- Frontend slicing
+- `limit`
+- `pageSize`
+- Query parameters
+- Infinite scroll
+- Server pagination
+- Search limits
+- Cached results
+- Chapter filters
+- Import limits
+- Array slicing
+
+Do NOT simply replace 150 with 500 without understanding the architecture.
+
+---
+
+# 5. MCQ COVERAGE REQUIREMENT
+
+Target:
+
+# 500 VERIFIED MCQs PER ACTIVE CHAPTER
+
+But this is a coverage target, not permission to fabricate questions.
+
+If a chapter contains:
+
+150 verified MCQs
+
+show:
+
+# 150 / 500
+
+If it contains:
+
+287 verified MCQs
+
+show:
+
+# 287 / 500
+
+If it contains:
+
+500 verified MCQs
+
+show:
+
+# 500 / 500
+
+If it contains:
+
+720 verified MCQs
+
+show:
+
+# 720 verified
+
+Never artificially display 500.
+
+Never duplicate questions to reach 500.
+
+Never use rewritten versions of the same question merely to increase the number.
+
+---
+
+# 6. MCQ DATA MODEL
+
+Every MCQ must support, where applicable:
+
+- Unique MCQ ID
+- Subject
+- Class
+- Chapter
+- Topic
+- Subtopic
+- Concept
+- Learning objective
+- Question stem
+- Option A
+- Option B
+- Option C
+- Option D
+- Correct answer
+- Explanation
+- Difficulty
+- Cognitive level
+- Source
+- Source page
+- Publication status
+- Verification status
+- Reviewer
+- Review date
+- Duplicate status
+- Version
+- Created date
+- Updated date
+
+The backend must be authoritative.
+
+---
+
+# 7. MCQ QUALITY WORKFLOW
+
+Every imported or AI-generated MCQ must pass:
+
+SOURCE
+→ EXTRACTION
+→ MAPPING
+→ VALIDATION
+→ DUPLICATE DETECTION
+→ ANSWER VALIDATION
+→ EXPLANATION VALIDATION
+→ ACADEMIC REVIEW
+→ ADMIN APPROVAL
+→ PUBLICATION
+
+AI-generated MCQs are:
+
+# DRAFT
+
+until reviewed.
+
+Never fabricate:
+
+- Past-paper references
+- Sources
+- Page numbers
+- Answer keys
+- Textbook quotations
+- Syllabus references
+
+---
+
+# 8. INTELLIGENT ADMIN UPLOAD CENTER — NEW CORE FEATURE
+
+This is a major required feature.
+
+The Admin Dashboard currently needs a professional centralized:
+
+# MTS INTELLIGENT UPLOAD CENTER
+
+The administrator should NOT have to manually create hundreds of individual questions.
+
+The primary workflow should be:
+
+# UPLOAD DOCUMENT
+→ ANALYZE
+→ IDENTIFY TYPE
+→ EXTRACT
+→ CLASSIFY
+→ MAP
+→ VALIDATE
+→ PREVIEW
+→ ADMIN REVIEW
+→ APPROVE
+→ PUBLISH
+
+---
+
+# 9. ADMIN SHOULD UPLOAD DOCUMENTS, NOT CREATE EVERYTHING MANUALLY
+
+The main content-ingestion mechanism must support document uploads.
+
+Primary upload formats:
+
+- PDF
+- DOC/DOCX
+- XLS/XLSX
+- CSV
+
+PDF should be the primary academic source format.
+
+The system should support:
+
+- FLP PDF
+- Test PDF
+- Question Bank PDF
+- Notes PDF
+- Study Book PDF
+- Past Paper PDF
+- Answer Key PDF
+- Explanation PDF
+- Combined question + answer + explanation PDF
+- Other approved academic documents
+
+---
+
+# 10. SINGLE INTELLIGENT UPLOAD BAR
+
+Create a highly visible admin interface:
+
+# UPLOAD MTS DOCUMENT
+
+Example:
+
+[ Drag & Drop PDF Here ]
+
+or:
+
+[ Choose File ]
+
+Then:
+
+# ANALYZE DOCUMENT
+
+The system should inspect the file automatically.
+
+The admin should NOT need to know beforehand exactly which backend category to choose.
+
+The system should intelligently determine what the document appears to contain.
+
+---
+
+# 11. AUTOMATIC DOCUMENT TYPE DETECTION
+
+After upload, analyze:
+
+- File type
+- Number of pages
+- Text density
+- Headings
+- Question patterns
+- Option patterns
+- Numbering
+- Answer-key patterns
+- Explanation patterns
+- Chapter terminology
+- Subject terminology
+- FLP/test indicators
+- Notes indicators
+- Metadata
+- Tables
+- Diagrams
+- Document structure
+
+Then classify the document.
+
+Possible detected types:
+
+### FLP
+
+Full-Length Practice Test.
+
+### STANDARD TEST
+
+Online test.
+
+### CHAPTER TEST
+
+Chapter-specific test.
+
+### SUBJECT TEST
+
+Subject-specific test.
+
+### CUSTOM TEST SOURCE
+
+Content intended for custom practice.
+
+### QUESTION BANK
+
+Multiple MCQs.
+
+### NOTES
+
+Academic notes/study material.
+
+### STUDY BOOK
+
+Large academic source.
+
+### PAST PAPER
+
+Past examination paper.
+
+### ANSWER KEY
+
+Answers only.
+
+### ANSWER + EXPLANATION
+
+Answers and explanations.
+
+### MIXED DOCUMENT
+
+Multiple types of content.
+
+---
+
+# 12. ADMIN ANALYSIS SCREEN
+
+After upload, DO NOT immediately publish.
+
+Show:
+
+# DOCUMENT ANALYSIS
+
+Display:
+
+- File name
+- File type
+- Number of pages
+- Detected document type
+- Detected subject
+- Detected class
+- Detected chapter
+- Detected topics
+- Number of MCQs
+- Number of answers
+- Number of explanations
+- Number of diagrams
+- Number of tables
+- Confidence level
+- Extraction warnings
+- Possible duplicates
+- Missing information
+
+Example:
+
+Document:
+Biology FLP 09.pdf
+
+Detected type:
+FLP
+
+Subject:
+Biology
+
+Questions:
+180
+
+Answer key:
+Detected
+
+Explanations:
+Detected
+
+Confidence:
+97%
+
+Status:
+
+# READY FOR REVIEW
+
+---
+
+# 13. INTELLIGENT DOCUMENT ALLOCATION
+
+The system must automatically propose:
+
+Subject
+→ Class
+→ Chapter
+→ Topic
+→ Subtopic
+→ Content Type
+→ Publication Category
+
+Example:
+
+Uploaded:
+
+Biology Chapter 6 Enzymes Notes.pdf
+
+System proposes:
+
+Subject:
+Biology
+
+Class:
+11
+
+Chapter:
+Chapter 6 — Enzymes
+
+Content type:
+Notes
+
+Destination:
+
+Notes
+→ Biology
+→ Chapter 6
+
+Admin can review and modify before approval.
+
+---
+
+# 14. FLP AUTOMATIC ANALYSIS
+
+If admin uploads:
+
+# FLP PDF
+
+the system must recognize it as an FLP or allow the admin to confirm.
+
+Then analyze:
+
+- FLP number
+- Title
+- Subject distribution
+- Total questions
+- Question numbering
+- Options
+- Answer key
+- Explanations
+- Time
+- Marks
+- Negative marking
+- Source
+- Publication status
+
+If answer key is in a separate PDF:
+
+allow:
+
+# UPLOAD ANSWER KEY
+
+Then automatically align:
+
+Question 1 → Answer 1
+Question 2 → Answer 2
+Question 3 → Answer 3
+
+etc.
+
+Validate alignment.
+
+Do NOT silently publish if alignment is uncertain.
+
+---
+
+# 15. FLP PREVIEW
+
+Before publication show:
+
+LEFT SIDE:
+
+Original PDF page.
+
+RIGHT SIDE:
+
+Extracted question.
+
+Show:
+
+- Question
+- A
+- B
+- C
+- D
+- Correct answer
+- Explanation
+- Chapter
+- Topic
+- Confidence
+- Validation status
+
+The admin can correct extraction errors.
+
+---
+
+# 16. NOTES PDF ANALYSIS
+
+If admin uploads a Notes PDF:
+
+the system must NOT treat it as a simple downloadable file.
+
+It must perform a complete:
+
+# ACADEMIC CONTENT ANALYSIS
+
+Extract:
+
+- Page count
+- Chapter title
+- Subject
+- Class
+- Main headings
+- Subheadings
+- Definitions
+- Concepts
+- Examples
+- Mechanisms
+- Tables
+- Diagrams
+- Captions
+- Important terminology
+- High-yield facts
+- Exam traps
+- Comparisons
+- Processes
+- Exceptions
+- Relevant MCQ concepts
+
+Then create a:
+
+# SOURCE CONTENT INVENTORY
+
+---
+
+# 17. NOTES SOURCE INVENTORY
+
+Example:
+
+## Chapter 6 — Enzymes
+
+Detected sections:
+
+1. Definition of enzyme
+2. Biological catalysts
+3. Activation energy
+4. Active site
+5. Lock-and-key model
+6. Induced-fit model
+7. Enzyme specificity
+8. Factors affecting enzyme activity
+9. Temperature
+10. pH
+11. Inhibitors
+12. Cofactors
+13. Coenzymes
+14. Competitive inhibition
+15. Non-competitive inhibition
+16. Feedback inhibition
+17. etc.
+
+The actual inventory must come from the uploaded source.
+
+Do not invent sections merely because they are common in another textbook.
+
+---
+
+# 18. ADMIN NOTES ALLOCATION
+
+After analysis show:
+
+# ALLOCATE NOTES
+
+Subject:
+[Biology]
+
+Class:
+[11]
+
+Chapter:
+[Chapter 6]
+
+Topic:
+[Enzymes]
+
+Destination:
+
+Notes
+→ Biology
+→ Chapter 6
+→ Enzymes
+
+Admin can change the allocation before approval.
+
+---
+
+# 19. AUTOMATIC CHAPTER MAPPING
+
+The system must compare extracted content against the MTS curriculum taxonomy.
+
+For example:
+
+Subject:
+Biology
+
+Class:
+11
+
+Chapter:
+Enzymes
+
+Topic:
+Factors affecting enzyme activity
+
+If the system is uncertain:
+
+show:
+
+# MAPPING REQUIRES REVIEW
+
+Do not silently guess.
+
+---
+
+# 20. DOCUMENT INTELLIGENCE
+
+The upload system must intelligently understand academic documents.
+
+It should identify:
+
+- MCQs
+- Options
+- Answers
+- Explanations
+- Headings
+- Subheadings
+- Chapter numbers
+- Subject names
+- Page numbers
+- Tables
+- Diagrams
+- Captions
+- References
+
+For scanned PDFs:
+
+use OCR where necessary.
+
+Never silently change extracted content.
+
+---
+
+# 21. SIDE-BY-SIDE SOURCE COMPARISON
+
+For extracted MCQs show:
+
+# ORIGINAL SOURCE
+
+next to:
+
+# EXTRACTED DATA
+
+Example:
+
+Original PDF:
+Question 17
+
+Extracted:
+Question 17
+
+A...
+B...
+C...
+D...
+
+Answer:
+B
+
+Explanation:
+...
+
+Admin must be able to identify extraction errors before publication.
+
+---
+
+# 22. EXTRACTION CONFIDENCE
+
+Every extracted component should have a confidence state where practical:
+
+### HIGH
+
+Clear extraction.
+
+### MEDIUM
+
+Potential uncertainty.
+
+### LOW
+
+Requires manual verification.
+
+Do not automatically publish low-confidence academic data.
+
+---
+
+# 23. MISSING DATA DETECTION
+
+The upload engine must detect:
+
+- Missing question
+- Missing option
+- Missing answer
+- Missing explanation
+- Broken numbering
+- Duplicate numbering
+- Multiple possible answers
+- No possible answer
+- Question truncation
+- OCR corruption
+- Page-order problems
+
+Flag these before publication.
+
+---
+
+# 24. ANSWER + EXPLANATION IMPORT
+
+Admin may upload:
+
+### PDF containing questions + answers + explanations
+
+The system must attempt to separate:
+
+Question
+Options
+Correct answer
+Explanation
+
+Then connect them using question numbers/IDs.
+
+Example:
+
+Q1
+→ Options
+→ Correct answer
+→ Explanation
+
+Q2
+→ Options
+→ Correct answer
+→ Explanation
+
+etc.
+
+If the explanation is missing:
+
+flag:
+
+# EXPLANATION NOT FOUND
+
+Do not invent one and silently mark it verified.
+
+---
+
+# 25. SEPARATE ANSWER KEY SUPPORT
+
+Allow:
+
+Document A:
+Questions PDF
+
+Document B:
+Answer Key PDF
+
+Document C:
+Explanation PDF
+
+Then provide:
+
+# MERGE & VALIDATE DOCUMENTS
+
+The system aligns them by question number.
+
+Before publication:
+
+verify:
+
+- Question count
+- Answer count
+- Explanation count
+- Numbering alignment
+- Missing entries
+
+---
+
+# 26. BULK CONTENT IMPORT
+
+The administrator should be able to upload large source documents.
+
+Example:
+
+A 300-page Biology study book.
+
+The system should:
+
+1. Upload
+2. Scan
+3. Analyze
+4. Identify structure
+5. Create content inventory
+6. Suggest chapters
+7. Map chapters
+8. Extract academic content
+9. Flag uncertain material
+10. Generate preview
+11. Allow admin corrections
+12. Publish approved content
+
+Do not force the administrator to split the PDF manually unless technically necessary.
+
+---
+
+# 27. LARGE DOCUMENT PROCESSING
+
+For large files:
+
+- Process asynchronously where required
+- Show progress
+- Show stages
+- Allow safe retry
+- Preserve uploaded source
+- Never duplicate records accidentally
+- Prevent partial publication
+- Keep extraction logs
+
+Example progress:
+
+Uploading → 100%
+
+Analyzing → 72%
+
+Extracting → 48%
+
+Mapping → 31%
+
+Validation → Pending
+
+Publication → Not started
+
+---
+
+# 28. UPLOAD HISTORY
+
+Create:
+
+# ADMIN UPLOAD HISTORY
+
+Show:
+
+- File
+- Upload date
+- Admin
+- Type
+- Subject
+- Chapter
+- Extraction status
+- Validation status
+- Publication status
+- Errors
+- Version
+
+Allow opening the analysis report.
+
+---
+
+# 29. REPROCESS DOCUMENT
+
+Admin should be able to:
+
+# REPROCESS
+
+a document if extraction quality is poor.
+
+Do not create duplicate academic records.
+
+Use versioned processing.
+
+---
+
+# 30. DOCUMENT VERSIONING
+
+If admin uploads an updated version of:
+
+Biology Chapter 6 Notes
+
+the system should not blindly create duplicate notes.
+
+Show:
+
+Existing:
+MTS Notes ID X
+
+Uploaded:
+New version
+
+Admin can choose:
+
+# CREATE NEW EDITION
+
+or
+
+# REPLACE WITH NEW APPROVED VERSION
+
+while preserving historical student activity.
+
+---
+
+# 31. PUBLISHING WORKFLOW
+
+Every uploaded academic resource follows:
+
+# UPLOAD
+↓
+# ANALYZE
+↓
+# CLASSIFY
+↓
+# ALLOCATE
+↓
+# EXTRACT
+↓
+# VALIDATE
+↓
+# PREVIEW
+↓
+# ADMIN REVIEW
+↓
+# APPROVE
+↓
+# PUBLISH
+
+Never:
+
+UPLOAD → AUTOMATIC PUBLICATION
+
+for academic material.
+
+---
+
+# 32. AUTOMATIC DESTINATION AFTER APPROVAL
+
+After publication:
+
+### FLP
+
+→ Online
+→ FLPs
+
+### Chapter Test
+
+→ Online
+→ Chapter Tests
+→ Subject
+→ Chapter
+
+### Subject Test
+
+→ Online
+→ Subject Tests
+
+### Notes
+
+→ Notes
+→ Subject
+→ Chapter
+
+### Question Bank
+
+→ MCQ Bank
+→ Subject
+→ Chapter
+
+### Past Paper
+
+→ Past Papers
+→ Subject/year
+
+The same database record should power all relevant views.
+
+---
+
+# 33. ONLINE TAB — COMPLETE REBUILD
+
+When a student clicks:
+
+# ONLINE
+
+show all currently published and authorized content.
+
+The page must dynamically query the database.
+
+Do not hard-code test cards.
+
+---
+
+# 34. ONLINE HUB CATEGORIES
+
+Provide:
+
+- ALL
+- FLPs
+- Mock Tests
+- Chapter Tests
+- Subject Tests
+- Full-Length Tests
+- Practice
+- Recent
+- Completed
+
+Where custom tests are student-created, separate them logically from MTS-published assessments.
+
+---
+
+# 35. ONLINE TEST CARD
+
+Show:
+
+- Test name
+- Test type
+- Subject
+- Chapter
+- MCQ count
+- Duration
+- Marks
+- Negative marking
+- Difficulty
+- Publication date
+- Availability
+- Attempt status
+- Best score
+- Last score
+- Attempt count
+- Start
+- Resume
+- Result
+
+All values must be real database values.
+
+---
+
+# 36. ONLINE EMPTY STATE
+
+Never display:
+
+# Nothing Available
+
+until the backend confirms there are genuinely no eligible resources.
+
+Check:
+
+- Authorization
+- Publication
+- Availability
+- Subscription
+- Category
+- Student eligibility
+
+Only then show an empty state.
+
+---
+
+# 37. CUSTOM TEST REVIEW
+
+Fix the existing custom-test review problem.
+
+After submission:
+
+# TEST RESULT
+
+then:
+
+# MCQ REVIEW
+
+Every question must appear exactly as it appeared during the attempt.
+
+Use:
+
+- Historical question snapshot
+- Attempt ID
+- Question order
+- Student response
+- Correct answer
+- Explanation
+
+Do not reconstruct completed attempts using the current question bank.
+
+---
+
+# 38. UNIVERSAL TEST REVIEW ENGINE
+
+Create:
+
+# TestReviewEngine
+
+Architecture:
+
+Test
+→ Attempt
+→ Attempt Questions
+→ Historical Snapshot
+→ Student Responses
+→ Review Engine
+→ One-MCQ Review Screen
+
+Applicable to:
+
+- Custom Tests
+- FLPs
+- Mock Tests
+- Chapter Tests
+- Subject Tests
+- Full-Length Tests
+- Standard Tests
+- Admin-uploaded Tests
+
+---
+
+# 39. ONE MCQ PER REVIEW SCREEN
+
+Display:
+
+# Question X of Y
+
+Question
+
+A
+B
+C
+D
+
+Student Answer
+
+Correct Answer where authorized
+
+Explanation where authorized
+
+Chapter
+
+Topic
+
+Buttons:
+
+[Previous]
+
+[Next]
+
+Add progress indicator.
+
+Do not display hundreds of questions on one long page.
+
+---
+
+# 40. MOBILE-FIRST DESIGN
+
+MTS must be mobile-first.
+
+Test:
+
+360px
+375px
+390px
+414px
+768px
+820px
+1024px
+1280px
+1440px
+
+No:
+
+- Horizontal scrolling
+- Clipped UI
+- Overlapping cards
+- Tiny text
+- Broken buttons
+- Broken tables
+- Unusable test controls
+- Broken PDF layouts
+
+---
+
+# 41. MOBILE APP
+
+Prepare the existing MTS architecture for:
+
+- Android
+- iOS
+- Mobile Web
+- PWA
+
+Use the same backend/database.
+
+Do NOT create a second independent student database.
+
+Shared:
+
+- Accounts
+- Student IDs
+- Tests
+- FLPs
+- Notes
+- MCQs
+- Results
+- Progress
+- Anatomy
+- AI
+
+---
+
+# 42. MOBILE NAVIGATION
+
+Recommended:
+
+HOME
+ONLINE
+NOTES
+ANATOMY
+AI
+PROFILE
+
+Keep navigation clean.
+
+---
+
+# 43. MOBILE NOTES READER
+
+Do not force students to zoom into A4 PDFs.
+
+Create a responsive:
+
+# MOBILE NOTES READER
+
+Features:
+
+- Responsive typography
+- Search
+- Table of contents
+- Chapter navigation
+- Previous/next
+- Expandable sections
+- Diagram zoom
+- Responsive tables
+- Bookmarks
+- Reading progress
+- PDF download
+
+HTML/responsive notes are the primary mobile learning interface.
+
+PDF remains the official downloadable publication.
+
+---
+
+# 44. NOTES ACADEMIC DEPTH
+
+Never compress a large uploaded academic source into an artificially short document.
+
+For every uploaded notes document:
+
+SOURCE
+→ FULL CONTENT INVENTORY
+→ DETAILED NOTES
+→ RESPONSIVE NOTES
+→ PDF
+
+Page count must be content-driven.
+
+---
+
+# 45. 50+ MEANINGFUL ACADEMIC POINTS
+
+Each chapter should aim for:
+
+# 50+ DISTINCT ACADEMIC POINTS
+
+where supported by the source material and curriculum.
+
+A point must have actual educational value.
+
+Never use filler.
+
+Never repeat the same information merely to reach 50.
+
+---
+
+# 46. NOTES STRUCTURE
+
+Where applicable:
+
+1. Chapter identification
+2. Syllabus mapping
+3. Learning objectives
+4. Chapter roadmap
+5. Introduction
+6. Definitions
+7. Terminology
+8. Core concepts
+9. Detailed subtopics
+10. Processes
+11. Mechanisms
+12. Diagrams
+13. Tables
+14. Comparisons
+15. Examples
+16. Exceptions
+17. Common misconceptions
+18. Exam traps
+19. High-yield facts
+20. Memory techniques
+21. Revision points
+22. Practice MCQs
+23. Answer explanations
+24. Final summary
+25. Sources
+
+Do not insert irrelevant sections.
+
+---
+
+# 47. MTS PDF DESIGN
+
+Maintain professional MTS branding:
+
+- Deep Navy
+- Royal Blue
+- Emerald
+- Teal
+- White
+- Controlled Gold
+
+Include:
+
+- MDCAT TESTING SERVICE
+- Subject
+- Chapter
+- MTS Notes ID
+- Syllabus version
+- Edition
+- Publication date
+- Review date
+- Page X of Y
+- WhatsApp Support: 03013634695
+
+---
+
+# 48. PDF QUALITY
+
+Every PDF must undergo:
+
+### VISUAL QA
+
+Check every page for:
+
+- Clipping
+- Overlap
+- Tiny text
+- Broken diagrams
+- Broken tables
+- Incorrect page breaks
+- Empty pages
+- Missing logo
+- Incorrect ID
+- Missing fonts
+
+### ACADEMIC QA
+
+Check:
+
+- Chapter purity
+- Source completeness
+- Correct terminology
+- Correct explanations
+- Correct answers
+- Source integrity
+
+---
+
+# 49. 3D ANATOMY
+
+Create a new major student area:
+
+# 3D ANATOMY
+
+The student can search:
+
+- Lungs
+- Heart
+- Kidney
+- Brain
+- Liver
+- Stomach
+- Pancreas
+- Intestines
+- Eye
+- Ear
+- Skin
+- Skeletal System
+- Muscular System
+- Nervous System
+- Endocrine System
+- Reproductive System
+- Respiratory System
+- Circulatory System
+- Digestive System
+- Urinary System
+
+---
+
+# 50. ORGAN SEARCH EXPERIENCE
+
+If student types:
+
+# LUNGS
+
+show:
+
+# LUNGS
+
+with:
+
+- Interactive 3D model
+- Labels
+- Zoom
+- Rotation
+- Isolation
+- Transparency
+- Front/back/left/right where supported
+
+---
+
+# 51. ORGAN INFORMATION
+
+Selecting a structure should show:
+
+- Name
+- Definition
+- Location
+- Structure
+- Function
+- Physiology
+- Related structures
+- High-yield MDCAT facts
+- Common confusion
+- Related notes
+- Related MCQs
+
+---
+
+# 52. PHYSIOLOGY MODE
+
+Every relevant organ/system should have:
+
+# PHYSIOLOGY
+
+Examples:
+
+## Lungs
+
+- Ventilation
+- Inspiration
+- Expiration
+- Gas exchange
+- Alveoli
+- Diffusion
+- Oxygen transport
+- Carbon dioxide transport
+- Respiratory regulation
+- Relevant physiological relationships
+
+## Heart
+
+- Chambers
+- Valves
+- Blood flow
+- Cardiac cycle
+- Electrical conduction
+- Heart sounds
+- Cardiac output
+- Circulation
+
+## Kidney
+
+- Nephron
+- Filtration
+- Reabsorption
+- Secretion
+- Urine formation
+- Osmoregulation
+- Hormonal control
+- Water balance
+
+Everything must be curriculum/source-grounded.
+
+---
+
+# 53. ANATOMY → PHYSIOLOGY → NOTES → MCQ → AI
+
+The features must be connected.
+
+Example:
+
+Student opens:
+
+# LUNGS
+
+Then:
+
+[ANATOMY]
+
+[PHYSIOLOGY]
+
+[NOTES]
+
+[MCQs]
+
+[ASK AI]
+
+Do not build these as isolated modules.
+
+---
+
+# 54. AI ANATOMY TUTOR
+
+Provide:
+
+# ASK AI ABOUT THIS ORGAN
+
+The AI receives contextual information:
+
+- Organ
+- System
+- Chapter
+- Topic
+- Structure
+- Student level
+- Approved MTS notes
+- Approved sources
+
+Possible actions:
+
+- Explain Simply
+- Explain Deeply
+- Why?
+- Compare
+- Quiz Me
+- Test Me
+- Exam Trap
+- Memory Trick
+- Teach Me
+
+AI output must remain source-grounded.
+
+---
+
+# 55. CLASS 11 / CLASS 12 PHYSIOLOGY LIBRARY
+
+Create structured knowledge organization:
+
+Subject
+→ Class
+→ Chapter
+→ Topic
+→ Subtopic
+→ System
+→ Organ
+→ Concept
+→ Notes
+→ MCQs
+
+Possible systems where curriculum supports them:
+
+- Respiratory
+- Circulatory
+- Digestive
+- Urinary/Excretory
+- Nervous
+- Endocrine
+- Reproductive
+- Musculoskeletal
+- Immune/Lymphatic
+- Integumentary
+- Sensory
+
+Do not introduce content only because it is medically interesting.
+
+Curriculum and approved source material remain authoritative.
+
+---
+
+# 56. 3D MODEL LICENSING
+
+Do not use proprietary anatomy assets illegally.
+
+Store:
+
+- Model ID
+- Organ
+- System
+- Source
+- License
+- Attribution
+- Version
+- Structure labels
+
+Use licensed/open/original models.
+
+---
+
+# 57. 3D PERFORMANCE
+
+Use:
+
+- Lazy loading
+- Compression
+- Level of detail
+- Mobile models
+- Desktop models
+- Progressive loading
+- Fallback
+
+If device cannot support full 3D:
+
+show an interactive lightweight anatomy view or labeled image-based experience.
+
+Do not allow 3D to crash the student experience.
+
+---
+
+# 58. ADMIN ANATOMY CMS
+
+Create:
+
+# ANATOMY & PHYSIOLOGY CMS
+
+Admin can:
+
+- Add organ
+- Upload model
+- Add structures
+- Add labels
+- Add physiology
+- Map to chapter
+- Map to notes
+- Map to MCQs
+- Add sources
+- Publish
+- Unpublish
+- Version
+
+---
+
+# 59. PERSONALIZED STUDY ENGINE
+
+Analyze where authorized:
+
+- Test results
+- Incorrect questions
+- Weak chapters
+- Unanswered questions
+- Time management
+- Notes activity
+- Anatomy activity
+
+Recommend:
+
+- Notes
+- MCQs
+- Anatomy
+- Revision
+- Tests
+
+Example:
+
+“You are weak in Chapter 6 Enzymes.”
+
+[Review Notes]
+
+[Explore Enzymes]
+
+[Practice MCQs]
+
+[Take Chapter Test]
+
+---
+
+# 60. MISTAKE NOTEBOOK
+
+When a student answers incorrectly, allow:
+
+- Save question
+- View explanation
+- Mark reviewed
+- Practice again
+- Link to chapter
+- Link to notes
+- Link to anatomy/physiology where applicable
+
+---
+
+# 61. ADMIN CONTENT DESTINATION RULE
+
+After approval, content automatically reaches the correct student-facing section.
+
+Example:
+
+FLP
+→ Online → FLPs
+
+Notes
+→ Notes → Subject → Chapter
+
+Question Bank
+→ MCQ Bank → Subject → Chapter
+
+Past Paper
+→ Past Papers
+
+Anatomy
+→ Anatomy
+
+Physiology
+→ Anatomy → Organ → Physiology
+
+No manual frontend coding should be required for ordinary content publication.
+
+---
+
+# 62. UPLOAD CENTER — ADMIN USER EXPERIENCE
+
+Build the upload screen with these steps:
+
+## STEP 1
+
+# SELECT FILE
+
+## STEP 2
+
+# ANALYZE DOCUMENT
+
+## STEP 3
+
+# IDENTIFY CONTENT
+
+## STEP 4
+
+# ASSIGN / VERIFY SUBJECT
+
+## STEP 5
+
+# ASSIGN / VERIFY CHAPTER
+
+## STEP 6
+
+# EXTRACT
+
+## STEP 7
+
+# VALIDATE
+
+## STEP 8
+
+# PREVIEW
+
+## STEP 9
+
+# APPROVE
+
+## STEP 10
+
+# PUBLISH
+
+Show progress clearly.
+
+---
+
+# 63. INTELLIGENT UPLOAD EXAMPLES
+
+## Example A — FLP
+
+Admin uploads:
+
+`MTS_FLP_09.pdf`
+
+System detects:
+
+FLP
+
+Extracts:
+
+180 MCQs
+
+Detects:
+
+Answer key
+
+Proposes:
+
+MTS Online → FLPs
+
+Admin reviews.
+
+Admin approves.
+
+FLP becomes visible automatically.
+
+---
+
+## Example B — NOTES
+
+Admin uploads:
+
+`Biology_Chapter_6_Enzymes_Notes.pdf`
+
+System detects:
+
+Notes
+
+Extracts:
+
+Headings
+Definitions
+Tables
+Diagrams
+Concepts
+
+Proposes:
+
+Biology → Class 11 → Chapter 6 → Enzymes
+
+Admin approves.
+
+Notes appear automatically in:
+
+Notes → Biology → Chapter 6
+
+and in the relevant mobile reader.
+
+---
+
+## Example C — QUESTION BANK
+
+Admin uploads:
+
+`Biology_Ch6_QBank.pdf`
+
+System detects:
+
+MCQ document
+
+Extracts:
+
+Question
+Options
+Answer
+Explanation where available
+
+Maps:
+
+Biology → Chapter 6
+
+Admin reviews extraction.
+
+Approved questions become part of the actual database.
+
+Coverage count updates automatically.
+
+---
+
+## Example D — QUESTIONS + EXPLANATION
+
+Admin uploads one PDF containing:
+
+Question
+Options
+Answer
+Explanation
+
+The system separates and stores:
+
+MCQ
+→ Answer
+→ Explanation
+
+without requiring the admin to enter each question manually.
+
+---
+
+## Example E — QUESTION PDF + ANSWER KEY PDF
+
+Admin uploads:
+
+Questions.pdf
+
+then:
+
+AnswerKey.pdf
+
+System aligns them.
+
+Admin sees:
+
+Question 1 → Answer A
+Question 2 → Answer C
+Question 3 → Answer B
+
+etc.
+
+Then approval.
+
+---
+
+# 64. MANUAL CORRECTION — NOT MANUAL CREATION
+
+The admin does NOT need to enter individual questions manually as the primary workflow.
+
+However, after extraction the admin must be able to correct:
+
+- Question
+- Options
+- Answer
+- Explanation
+- Subject
+- Chapter
+- Topic
+- Difficulty
+
+This is a correction/validation workflow.
+
+Do not make manual single-question entry the main content-management process.
+
+---
+
+# 65. UPLOAD SAFETY
+
+Before publication verify:
+
+- File integrity
+- File type
+- Malware/security policy where available
+- Extraction status
+- Mapping
+- Duplicate content
+- Academic validation
+- Publication status
+
+Do not publish unreviewed material.
+
+---
+
+# 66. DUPLICATE DOCUMENT DETECTION
+
+If the same PDF or substantially identical file is uploaded twice:
+
+detect it.
+
+Show:
+
+# POSSIBLE DUPLICATE
+
+Then allow:
+
+- Cancel
+- Create new version
+- Replace existing version
+- Continue as separate edition
+
+Do not silently duplicate content.
+
+---
+
+# 67. DUPLICATE MCQ DETECTION
+
+Detect:
+
+- Exact duplicates
+- Near duplicates
+- Same question with minor wording changes
+- Same correct answer and structure
+
+Flag them for admin review.
+
+---
+
+# 68. DOCUMENT ANALYSIS REPORT
+
+Every uploaded document should generate:
+
+# MTS DOCUMENT ANALYSIS REPORT
+
+Include:
+
+- File name
+- File size
+- Pages
+- Detected type
+- Subject
+- Chapter
+- Topics
+- MCQ count
+- Answer count
+- Explanation count
+- Diagram count
+- Table count
+- Extraction confidence
+- Mapping confidence
+- Duplicate warnings
+- Missing content
+- Errors
+- Recommended action
+
+---
+
+# 69. SOURCE COMPLETENESS CHECK
+
+For notes/study material compare:
+
+SOURCE INVENTORY
+
+against:
+
+GENERATED CONTENT INVENTORY
+
+Example:
+
+Source sections:
+42
+
+Captured:
+41
+
+Coverage:
+97.6%
+
+Missing:
+1
+
+The system must flag major missing sections.
+
+Do not silently lose important uploaded material.
+
+---
+
+# 70. ACADEMIC CONTENT EXPANSION
+
+When creating polished MTS notes:
+
+Do not merely summarize.
+
+Use the source to build:
+
+- Detailed explanations
+- Structured concepts
+- Tables
+- Comparisons
+- Mechanisms
+- Diagrams
+- Exam traps
+- High-yield facts
+- Revision locks
+- Relevant MCQs
+
+The final notes should preserve the depth of the source.
+
+---
+
+# 71. NO ARTIFICIAL PAGE LIMIT
+
+There must be NO rule such as:
+
+“Every chapter must be 5–7 pages.”
+
+Large source material should naturally produce a larger publication.
+
+Page count depends on:
+
+- Source volume
+- Concepts
+- Diagrams
+- Tables
+- Explanations
+- Practice questions
+- Academic depth
+
+Never shrink content merely to reduce page count.
+
+---
+
+# 72. FINAL MOBILE QUALITY TEST
+
+Test:
+
+- Android Chrome
+- iOS Safari
+- PWA
+- Android app
+- iOS app
+
+Verify:
+
+- Login
+- Home
+- Online
+- Notes
+- PDF
+- MCQs
+- Test
+- Result
+- MCQ Review
+- Custom Test
+- FLP
+- Anatomy
+- 3D
+- Physiology
+- AI
+- Profile
+
+---
+
+# 73. ONLINE HUB TEST
+
+Perform:
+
+1. Upload FLP.
+2. Analyze.
+3. Approve.
+4. Publish.
+5. Open student Online.
+6. Verify FLP appears.
+7. Start FLP.
+8. Complete.
+9. Submit.
+10. Open Result.
+11. Open MCQ Review.
+12. Verify one question per screen.
+13. Verify Next.
+14. Verify Previous.
+15. Verify exact historical content.
+
+Repeat for:
+
+- Chapter Test
+- Subject Test
+- Mock Test
+- Custom Test
+
+---
+
+# 74. NOTES TEST
+
+Perform:
+
+1. Upload notes PDF.
+2. Analyze.
+3. Detect subject.
+4. Detect chapter.
+5. Build source inventory.
+6. Validate extraction.
+7. Approve.
+8. Publish.
+9. Confirm desktop notes.
+10. Confirm mobile notes.
+11. Generate PDF.
+12. Render every page.
+13. Inspect every page.
+14. Verify page count.
+15. Verify no missing sections.
+16. Verify diagrams.
+17. Verify tables.
+18. Verify MTS branding.
+19. Verify Notes ID.
+20. Verify download.
+
+---
+
+# 75. MCQ COVERAGE TEST
+
+Verify:
+
+- No 150 ceiling
+- Real counts
+- Correct chapter mapping
+- Duplicate detection
+- Answer validation
+- Explanation validation
+- 500 target
+- Real coverage gaps
+- No artificial numbers
+
+---
+
+# 76. HISTORICAL TEST INTEGRITY TEST
+
+After a student completes a test:
+
+Change the master question.
+
+Then reopen the old test.
+
+The historical test must remain exactly as it was at the time of attempt, according to the configured snapshot/versioning policy.
+
+---
+
+# 77. SECURITY
+
+Correct answers during protected examinations must not be unnecessarily exposed through:
+
+- Frontend code
+- API payload
+- Hidden HTML
+- Client-side state
+- Unprotected endpoints
+
+Permissions must be enforced server-side.
+
+---
+
+# 78. MOBILE PERFORMANCE
+
+Optimize for:
+
+- Mid-range Android
+- Typical Pakistani mobile networks
+- Low bandwidth
+- Mobile browsers
+- Mobile apps
+
+Optimize:
+
+- PDF
+- Images
+- 3D models
+- JavaScript
+- API calls
+- MCQ payloads
+- Caching
+- Loading
+
+---
+
+# 79. ACCESSIBILITY
+
+Support:
+
+- High contrast
+- Readable typography
+- Large touch targets
+- Screen-reader semantics where practical
+- Keyboard access where appropriate
+- Text alternatives for 3D content
+- Clear status messages
+
+---
+
+# 80. FINAL ADMIN REPORT
+
+At completion, produce:
+
+## PLATFORM AUDIT
+
+What existed.
+
+## BUGS FOUND
+
+What was broken.
+
+## 150-MCQ BUG
+
+Exact cause and fix.
+
+## UPLOAD CENTER
+
+What was implemented.
+
+## DOCUMENT INTELLIGENCE
+
+Formats supported.
+
+## AUTO-ALLOCATION
+
+How document classification works.
+
+## NOTES ENGINE
+
+How notes are processed.
+
+## TEST ENGINE
+
+How tests are processed.
+
+## CUSTOM TEST REVIEW
+
+Exact fix.
+
+## MOBILE
+
+What was implemented.
+
+## APP
+
+What was implemented.
+
+## 3D ANATOMY
+
+What was implemented.
+
+## AI
+
+What was implemented.
+
+## DATABASE
+
+Migrations.
+
+## FILES
+
+Complete modified-file list.
+
+## APIs
+
+New/modified APIs.
+
+## QA
+
+Pass/fail results.
+
+## REMAINING ISSUES
+
+Anything incomplete or blocked.
+
+---
+
+# 81. ABSOLUTE DEVELOPMENT RULES
+
+DO NOT:
+
+- Hard-code 150 MCQs per chapter.
+- Fabricate 500 MCQs.
+- Duplicate questions to inflate counts.
+- Compress large academic sources into tiny summaries.
+- Create fake statistics.
+- Create fake students.
+- Publish unreviewed documents.
+- Automatically publish uncertain extraction.
+- Invent missing answers.
+- Invent missing explanations.
+- Invent citations.
+- Invent past-paper references.
+- Create broken custom-test review.
+- Reconstruct historical test attempts from the current question bank.
+- Make the Online tab dependent on hard-coded frontend arrays.
+- Require the admin to manually code every uploaded resource.
+- Make manual single-question creation the main content-ingestion workflow.
+- Expose protected answers during tests.
+- Build a desktop-only mobile experience.
+- Build decorative 3D without academic relationships.
+- Use unlicensed anatomy models.
+- Claim features work without testing.
+
+---
+
+# 82. FINAL PRODUCT ARCHITECTURE
+
+The final MTS ecosystem should work as:
+
+## ADMIN SIDE
+
+UPLOAD DOCUMENT
+↓
+ANALYZE
+↓
+IDENTIFY
+↓
+EXTRACT
+↓
+CLASSIFY
+↓
+ALLOCATE
+↓
+VALIDATE
+↓
+PREVIEW
+↓
+APPROVE
+↓
+PUBLISH
+
+Then:
+
+### If FLP
+
+→ ONLINE → FLPs
+
+### If Test
+
+→ ONLINE → Appropriate Test Category
+
+### If Notes
+
+→ NOTES → Subject → Chapter
+
+### If Question Bank
+
+→ MCQ BANK → Subject → Chapter
+
+### If Anatomy Content
+
+→ ANATOMY
+
+### If Physiology
+
+→ ANATOMY → PHYSIOLOGY
+
+---
+
+# 83. FINAL STUDENT EXPERIENCE
+
+Student enters MTS.
+
+## HOME
+
+See preparation progress.
+
+## ONLINE
+
+See every eligible MTS-published online test.
+
+## NOTES
+
+Read detailed source-grounded notes.
+
+## ANATOMY
+
+Search:
+
+“Lungs”
+
+See interactive lungs.
+
+## PHYSIOLOGY
+
+Understand ventilation and gas exchange.
+
+## AI
+
+Ask:
+
+“Why are alveoli efficient for gas exchange?”
+
+## MCQs
+
+Practice verified questions.
+
+## TEST
+
+Take chapter/subject/FLP/custom test.
+
+## RESULT
+
+See performance.
+
+## MCQ REVIEW
+
+One question per screen.
+
+## MISTAKE NOTEBOOK
+
+Save incorrect questions.
+
+## REVISION
+
+Return to weak topics.
+
+---
+
+# 84. FINAL CONNECTED LEARNING LOOP
+
+The complete MTS platform must function as:
+
+**SOURCE MATERIAL**
+↓
+**DOCUMENT INTELLIGENCE**
+↓
+**MTS NOTES**
+↓
+**3D ANATOMY**
+↓
+**PHYSIOLOGY**
+↓
+**AI TUTOR**
+↓
+**VERIFIED MCQ BANK**
+↓
+**ONLINE TEST**
+↓
+**RESULT**
+↓
+**MCQ REVIEW**
+↓
+**MISTAKE NOTEBOOK**
+↓
+**PERSONALIZED REVISION**
+
+This must be a connected ecosystem.
+
+Not separate features.
+
+---
+
+# 85. FINAL PRINCIPLE
+
+MTS must become:
+
+# A COMPLETE DIGITAL MDCAT LEARNING ENVIRONMENT
+
+not merely:
+
+# A WEBSITE WITH TESTS AND NOTES.
+
+The platform should allow the administrator to upload academic source documents once, intelligently analyze them, allocate them correctly, validate them, and publish them across the appropriate student-facing sections.
+
+The student should then be able to:
+
+**LEARN → SEE → UNDERSTAND → PRACTICE → TEST → REVIEW → IMPROVE → REVISE**
+
+with minimal friction.
+
+The central rule remains:
+
+# NEVER SACRIFICE ACADEMIC ACCURACY, SOURCE INTEGRITY, DATA INTEGRITY, STUDENT USABILITY OR SECURITY FOR VISUAL APPEARANCE OR ARTIFICIAL NUMBERS.
+
+# MTS — YOUR SUCCESS, OUR FIRST PRIORITY.

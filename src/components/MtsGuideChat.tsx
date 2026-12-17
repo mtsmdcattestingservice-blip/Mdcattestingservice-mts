@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Send,
   Volume2,
@@ -24,32 +24,65 @@ interface ChatMessage {
 
 interface MtsGuideChatProps {
   initialPrompt?: string;
+  learningContext?: {
+    subjectId: SubjectId;
+    chapterTitle: string;
+    topic?: string;
+    subtopic?: string;
+  };
   onGenerateStudyPdf: (topicTitle: string, subjectId: SubjectId) => Promise<void>;
+  onTurnExplanationIntoNotes?: (topicTitle: string, subjectId: SubjectId, explanationText: string) => void;
 }
+
+const QUICK_ACTION_CHIPS: { label: string; promptTemplate: (ctx?: { subjectId: SubjectId; chapterTitle: string; topic?: string }) => string }[] = [
+  {
+    label: 'Explain This',
+    promptTemplate: (ctx) =>
+      `Explain ${ctx?.topic || ctx?.chapterTitle || 'Enzyme Catalysis & Inhibition'} (${ctx?.subjectId?.toUpperCase() || 'BIOLOGY'}) simply with a step-by-step flowchart and common MDCAT traps.`,
+  },
+  {
+    label: 'Generate MCQs',
+    promptTemplate: (ctx) =>
+      `Make 10 verified MDCAT MCQs from ${ctx?.chapterTitle || 'Enzymes'} (${ctx?.topic || 'Core Chapter Concepts'}) with explanations.`,
+  },
+  {
+    label: 'Make Notes',
+    promptTemplate: (ctx) =>
+      `Create structured MDCAT revision notes for ${ctx?.chapterTitle || 'Enzymes'} — ${ctx?.topic || 'Key Mechanisms, Formulas & Comparison Tables'}.`,
+  },
+  {
+    label: 'Test Me',
+    promptTemplate: (ctx) =>
+      `Quiz me with 3 challenging conceptual MDCAT questions on ${ctx?.chapterTitle || 'Enzymes'} and explain each answer.`,
+  },
+  {
+    label: 'Analyze My Mistakes',
+    promptTemplate: (ctx) =>
+      `Analyze the most common MDCAT student mistakes in ${ctx?.chapterTitle || 'Enzymes'} and show me how to avoid each trap.`,
+  },
+  {
+    label: 'Study Plan',
+    promptTemplate: (ctx) =>
+      `Build a focused high-yield revision plan for ${ctx?.chapterTitle || 'Enzymes'} and related PM&DC 2026 chapters.`,
+  },
+];
 
 export const MtsGuideChat: React.FC<MtsGuideChatProps> = ({
   initialPrompt,
+  learningContext,
   onGenerateStudyPdf,
+  onTurnExplanationIntoNotes,
 }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome_msg',
-      role: 'model',
-      intent: 'EDUCATIONAL',
-      text: `Assalam-o-Alaikum! Welcome to **MTS Guide** — your dedicated MDCAT academic teacher.
-
-I search the **424-page MTS Digital Coursebook**, **1998–2026 Past Paper Archive**, and **Official PM&DC 2026 Syllabus** first before answering any educational question, and I can explain concepts in **English, Urdu, or Roman Urdu**.
-
-Try asking:
-- *"I have a problem in Biotechnology."*
-- *"Explain Michaelis-Menten enzyme inhibition (Km and Vmax) in Roman Urdu."*
-- *"Make colorful study notes on Chemical Equilibrium & Haber Process."*`,
-      mtsSourcesUsed: [
-        'MTS Digital Coursebook (424 Pages · Biology, Chemistry, Physics, English, Logical Reasoning)',
-        'PM&DC Official MDCAT Syllabus 2026 Baseline',
-      ],
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [activeTopicMemory, setActiveTopicMemory] = useState<{
+    subjectId: SubjectId;
+    chapterTitle: string;
+    topic: string;
+  }>({
+    subjectId: learningContext?.subjectId || 'biology',
+    chapterTitle: learningContext?.chapterTitle || 'Enzymes',
+    topic: learningContext?.topic || learningContext?.chapterTitle || 'Enzymes',
+  });
 
   const [input, setInput] = useState(initialPrompt || '');
   const [mode, setMode] = useState<'general' | 'complex' | 'fast'>('general');
@@ -58,6 +91,22 @@ Try asking:
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const threadContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (learningContext?.chapterTitle) {
+      setActiveTopicMemory({
+        subjectId: learningContext.subjectId || 'biology',
+        chapterTitle: learningContext.chapterTitle,
+        topic: learningContext.topic || learningContext.chapterTitle,
+      });
+    }
+  }, [learningContext?.subjectId, learningContext?.chapterTitle, learningContext?.topic]);
+
+  useEffect(() => {
+    if (initialPrompt && initialPrompt.trim()) {
+      setInput(initialPrompt);
+    }
+  }, [initialPrompt]);
 
   const scrollToBottom = () => {
     if (threadContainerRef.current) {
@@ -138,15 +187,29 @@ Try asking:
     setTimeout(scrollToBottom, 50);
 
     try {
+      const effectiveCtx = {
+        subjectId: activeTopicMemory.subjectId || learningContext?.subjectId || 'biology',
+        chapterTitle: activeTopicMemory.chapterTitle || learningContext?.chapterTitle || 'Enzymes',
+        topic: activeTopicMemory.topic || learningContext?.topic || activeTopicMemory.chapterTitle || 'Enzymes',
+      };
       const resp = await fetch('/api/mts-guide/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: nextHistory.map((m) => ({ role: m.role, text: m.text })),
           mode,
+          learningContext: effectiveCtx,
         }),
       });
       const data = await resp.json();
+      const firstRelated = Array.isArray(data.relatedQuestions) && data.relatedQuestions[0];
+      if (firstRelated) {
+        setActiveTopicMemory({
+          subjectId: firstRelated.subjectId || activeTopicMemory.subjectId,
+          chapterTitle: firstRelated.chapterTitle || activeTopicMemory.chapterTitle,
+          topic: firstRelated.topic || firstRelated.chapterTitle || activeTopicMemory.topic,
+        });
+      }
       const modelMsg: ChatMessage = {
         id: `m_${Date.now()}`,
         role: 'model',
@@ -164,7 +227,7 @@ Try asking:
         {
           id: `m_err_${Date.now()}`,
           role: 'model',
-          text: 'MTS Guide encountered a temporary connection issue. Please try your question again.',
+          text: 'Dani Guide encountered a temporary connection issue. Please try your question again.',
         },
       ]);
     } finally {
@@ -222,19 +285,21 @@ Try asking:
     }
   };
 
+  const currentCtx = learningContext || activeTopicMemory;
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Main Multi-Turn Chat Thread */}
       <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col h-[740px]">
-        {/* Header */}
+        {/* Header — Clean Dani Guide Academic Identity */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Compass className="w-4 h-4 text-teal-600" />
-              MTS Guide — Source-Grounded MDCAT Teacher
+              DANI GUIDE
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Retrieves MTS Coursebook & Past Papers first · Supports English, Urdu & Roman Urdu
+              Your MDCAT Academic Teacher · Active Context: <span className="font-semibold text-teal-700 dark:text-teal-400">{currentCtx.subjectId.toUpperCase()} · {currentCtx.chapterTitle}</span>
             </p>
           </div>
 
@@ -263,8 +328,37 @@ Try asking:
           </div>
         </div>
 
+        {/* 6 Quick-Action Chips Bar (Section 65) */}
+        <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          {QUICK_ACTION_CHIPS.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={() => sendPrompt(chip.promptTemplate(currentCtx))}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
         {/* Scrollable Message Thread */}
         <div ref={threadContainerRef} className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
+          {messages.length === 0 && (
+            <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3 py-12">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 flex items-center justify-center text-teal-600">
+                <Compass className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                DANI GUIDE — Your MDCAT Academic Teacher
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Ask any question in English, Urdu, or Roman Urdu, or select a quick action above for{' '}
+                <strong className="text-slate-700 dark:text-slate-200">{currentCtx.chapterTitle}</strong>.
+              </p>
+            </div>
+          )}
+
           {messages.map((msg) => (
             <div
               key={msg.id}
@@ -340,13 +434,13 @@ Try asking:
                   </div>
                 )}
 
-                {/* Voice Read-Aloud & PDF Export Controls on Educational Teacher Replies */}
+                {/* Voice Read-Aloud, Turn Explanation Into Notes & PDF Export Controls */}
                 {msg.role === 'model' && msg.intent !== 'CASUAL_GREETING' && (
                   <div className="pt-2 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleSpeakMessage(msg)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
                     >
                       {speakingMsgId === msg.id ? (
                         <>
@@ -364,11 +458,27 @@ Try asking:
                     <button
                       type="button"
                       disabled={pdfGenerating}
-                      onClick={() => handleQuickPdf('Biotechnology & Recombinant DNA Technology', 'biology')}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors"
+                      onClick={() => {
+                        if (onTurnExplanationIntoNotes) {
+                          onTurnExplanationIntoNotes(currentCtx.chapterTitle, currentCtx.subjectId, msg.text);
+                        } else {
+                          handleQuickPdf(currentCtx.chapterTitle, currentCtx.subjectId);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-teal-600 hover:bg-teal-700 text-white transition-colors cursor-pointer"
+                    >
+                      <BookOpen className="w-3 h-3" />
+                      Turn this explanation into Notes
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={pdfGenerating}
+                      onClick={() => handleQuickPdf(currentCtx.chapterTitle, currentCtx.subjectId)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-colors cursor-pointer"
                     >
                       <FileDown className="w-3 h-3 text-teal-600" />
-                      {pdfGenerating ? 'Generating PDF...' : 'Download Verified Study PDF'}
+                      {pdfGenerating ? 'Generating PDF...' : 'Download Watermarked PDF'}
                     </button>
                   </div>
                 )}
@@ -379,11 +489,10 @@ Try asking:
           {loading && (
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2 w-fit">
               <Compass className="w-4 h-4 text-teal-600 animate-spin" />
-              MTS Guide is preparing your response...
+              Dani Guide is preparing your response...
             </div>
           )}
         </div>
-
 
         {/* Input Composer */}
         <form
@@ -395,46 +504,46 @@ Try asking:
         >
           <input
             type="text"
-            aria-label="Ask MTS Guide a question in English, Urdu, or Roman Urdu"
+            aria-label="Ask Dani Guide a question in English, Urdu, or Roman Urdu"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask MTS Guide anything (e.g., 'I have a problem in Biotechnology' or Roman Urdu)..."
+            placeholder="Ask Dani Guide anything (e.g., 'Explain Enzymes', 'Make 10 questions from this', or Roman Urdu)..."
             className="flex-1 px-4 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Send className="w-4 h-4" />
-            Ask MTS Guide
+            Ask Dani Guide
           </button>
         </form>
       </div>
 
-      {/* Right Column: Mandatory Test Prompts & Instant PDF Study Note Generator */}
+      {/* Right Column: Follow-Up Context Prompts & Watermarked PDF Study Notes */}
       <aside className="lg:col-span-4 space-y-5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <HelpCircle className="w-4 h-4 text-teal-600" />
-            High-Yield Diagnostic Prompts
+            Multi-Turn Teacher Prompts
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Click any topic to test MTS-first book retrieval, flowcharts, and board comparisons:
+            Dani Guide remembers your active topic across turns. Click any prompt below:
           </p>
           <div className="space-y-2">
             {[
-              'I have a problem in Biotechnology.',
-              'Explain Competitive vs Non-Competitive Enzyme Inhibition (Km & Vmax).',
-              'How do I solve Henderson-Hasselbalch Buffer pH and Ksp numericals?',
-              'Projectile Motion: Why do 30° and 60° launch angles give the same range?',
-              'Subject-Verb Agreement rules for Neither...nor and Scarcely...when.',
+              `Explain ${currentCtx.chapterTitle} in simple language with a diagram.`,
+              'Make ten questions from this.',
+              'Make them difficult.',
+              'Explain the wrong options in detail.',
+              'Explain Competitive vs Non-Competitive Enzyme Inhibition in Roman Urdu.',
             ].map((prompt, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => sendPrompt(prompt)}
-                className="w-full text-left p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 transition-colors"
+                className="w-full text-left p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 “{prompt}”
               </button>
@@ -445,18 +554,18 @@ Try asking:
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            Instant Verified PDF Study Notes
+            Instant Watermarked PDF Study Notes
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Generate and download an official MTS-watermarked PDF study guide with flowcharts, tables, and MCQs:
+            Generate and download an official MTS-watermarked PDF study guide with serial number, flowcharts, and MCQs:
           </p>
           <div className="space-y-2">
             {(
               [
+                { title: 'Enzymes', subj: 'biology' as SubjectId },
                 { title: 'Biotechnology & Recombinant DNA Technology', subj: 'biology' as SubjectId },
-                { title: 'Biological Molecules & Protein Hierarchy', subj: 'biology' as SubjectId },
                 { title: 'Chemical Equilibrium & Buffer Systems', subj: 'chemistry' as SubjectId },
-                { title: 'Kinematics & Projectile Motion', subj: 'physics' as SubjectId },
+                { title: 'Force and Motion', subj: 'physics' as SubjectId },
               ] as const
             ).map((item, idx) => (
               <button
@@ -464,7 +573,7 @@ Try asking:
                 type="button"
                 disabled={pdfGenerating}
                 onClick={() => handleQuickPdf(item.title, item.subj)}
-                className="w-full flex items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
+                className="w-full flex items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
               >
                 <span className="truncate">{item.title}</span>
                 <FileDown className="w-4 h-4 text-teal-600 shrink-0" />

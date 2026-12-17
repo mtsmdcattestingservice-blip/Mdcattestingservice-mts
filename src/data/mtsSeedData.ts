@@ -8,8 +8,8 @@ import type {
   StudentAccount,
   SubjectId,
   SubscriptionApplication,
-} from '../types/mts';
-import { PMDC_2026_BLUEPRINT, computeQuestionHash } from '../utils/examEngine';
+} from '../types/mts.ts';
+import { PMDC_2026_BLUEPRINT, computeQuestionHash } from '../utils/examEngine.ts';
 
 export const INITIAL_SETTINGS: PlatformSettings = {
   theme: 'mts-navy',
