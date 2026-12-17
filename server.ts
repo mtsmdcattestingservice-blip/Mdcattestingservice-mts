@@ -158,6 +158,7 @@ dotenv.config();
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'mts_database.json');
+const TMP_DB_FILE = path.join(os.tmpdir(), 'mts_database.json');
 const DB_BACKUP_FILE = path.join(DATA_DIR, 'mts_database.backup.json');
 const ACHIEVEMENTS_ASSET_DIR = path.resolve(process.cwd(), 'public', 'assets', 'achievements');
 const ADMIN_GOOGLE_DRIVE_FOLDER_ID = '1A7r8WAjDUHLnQYxH_cB2GcXLqGYCMqdn';
@@ -1206,13 +1207,19 @@ function buildTenBiotechPracticeMcqs() {
 
 function loadOrInitializeDatabase(): MtsDatabase {
   if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    } catch {
+      // Read-only serverless filesystem (e.g., Vercel /var/task)
+    }
   }
   const superAdmin = getSuperAdminCredentials();
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const candidateDbPath = isServerless && fs.existsSync(TMP_DB_FILE) ? TMP_DB_FILE : DB_FILE;
 
-  if (fs.existsSync(DB_FILE)) {
+  if (fs.existsSync(candidateDbPath)) {
     try {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const raw = fs.readFileSync(candidateDbPath, 'utf-8');
       const parsed = JSON.parse(raw) as MtsDatabase;
       if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 1000) {
         const hasExplicitEnvAdminPass = Boolean(
@@ -1739,11 +1746,18 @@ function findCanonicalQuestionById(id: string): CanonicalQuestion | undefined {
 }
 
 function saveDb() {
+  const serialized = JSON.stringify(db, null, 2);
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+    fs.writeFileSync(DB_FILE, serialized, 'utf-8');
+    return;
+  } catch {
+    // Fallback to writable /tmp on read-only serverless filesystems (e.g., Vercel)
+  }
+  try {
+    fs.writeFileSync(TMP_DB_FILE, serialized, 'utf-8');
   } catch (err) {
     console.warn('MTS DB write skipped (read-only or ephemeral filesystem):', err instanceof Error ? err.message : err);
   }
@@ -2964,12 +2978,45 @@ async function verifyFirebaseIdToken(idToken: string): Promise<{
   }
 }
 
-async function startServer() {
+function allocateNextPermanentStudentId(): string {
+  const existingIds = new Set(db.students.map((s) => s.studentId.toUpperCase()));
+  let seq = Number(db.studentIdSequence || Math.max(120, db.students.length + db.subscriptions.length + 101));
+  let candidate = '';
+  do {
+    seq += 1;
+    candidate = `MTS-2026-${String(seq).padStart(6, '0')}`;
+  } while (existingIds.has(candidate.toUpperCase()));
+  db.studentIdSequence = seq;
+  return candidate;
+}
+
+function resolveEffectiveStudentId(req: express.Request, bodyStudentId?: string): string {
+  const session = readMtsSession(req);
+  if (session?.role === 'student' && session.studentId) {
+    return session.studentId;
+  }
+  return (bodyStudentId || req.params.studentId || '').trim();
+}
+
+export function createMtsApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '25mb' }));
-  fs.mkdirSync(ACHIEVEMENTS_ASSET_DIR, { recursive: true });
+  try {
+    fs.mkdirSync(ACHIEVEMENTS_ASSET_DIR, { recursive: true });
+  } catch {
+    // Read-only serverless filesystem
+  }
   app.use('/assets/achievements', express.static(ACHIEVEMENTS_ASSET_DIR));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'MTS MDCAT Mastery API',
+      studentsCount: db.students.length,
+      timestamp: new Date().toISOString(),
+    });
+  });
 
   // Server-side RBAC enforcement for all /api/admin/* endpoints
   app.use('/api/admin', (req, res, next) => {
@@ -2988,6 +3035,39 @@ async function startServer() {
     res.status(403).json({
       error: 'Access denied: Administrative or authorized Staff role is required for this endpoint.',
     });
+  });
+
+  // Server-side ownership isolation for all /api/student/:studentId/* endpoints
+  app.use('/api/student/:studentId', (req, res, next) => {
+    const paramId = (req.params.studentId || '').trim();
+    if (paramId === 'attempts' || paramId === 'mistakes') {
+      next();
+      return;
+    }
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required to access student records.' });
+      return;
+    }
+    const isPrivileged =
+      session.role === 'admin' ||
+      session.role === 'super_admin' ||
+      session.role === 'teacher' ||
+      session.role === 'staff';
+    if (isPrivileged) {
+      next();
+      return;
+    }
+    const cleanParam = paramId.toLowerCase();
+    const ownsRecord =
+      (session.studentId && session.studentId.toLowerCase() === cleanParam) ||
+      (session.uid && session.uid.toLowerCase() === cleanParam) ||
+      (session.email && session.email.toLowerCase() === cleanParam);
+    if (!ownsRecord) {
+      res.status(403).json({ error: 'Access denied: You can only access your own student records.' });
+      return;
+    }
+    next();
   });
 
   // 1. Public & Website Bootstrap Endpoint (Sanitizes Admin-only Drive URLs and folder IDs for student privacy)
@@ -3196,9 +3276,148 @@ async function startServer() {
     res.json({ student: safeStudent });
   });
 
-  // Verify active student session & independent Access ID status across reloads/logins
+  // 2b. Atomic Zero-Duplication New Student Registration (creates canonical StudentAccount + HttpOnly session)
+  app.post('/api/auth/register', (req, res) => {
+    const { name, email, phone, password } = req.body as {
+      name?: string;
+      email?: string;
+      phone?: string;
+      password?: string;
+    };
+
+    const cleanName = (name || '').trim();
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanPhone = (phone || '').trim();
+    const cleanPassword = (password || '').trim();
+
+    if (!cleanName || cleanName.length < 2) {
+      res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
+      return;
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+    if (cleanPassword.length < 8) {
+      res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+      return;
+    }
+    if (
+      cleanEmail === db.adminCredentials.email.toLowerCase() ||
+      cleanEmail === MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL
+    ) {
+      res.status(409).json({ error: 'This email address is reserved for MTS administration. Please sign in through the Admin portal.' });
+      return;
+    }
+
+    const existingByEmail = db.students.find((s) => s.email.trim().toLowerCase() === cleanEmail);
+    if (existingByEmail) {
+      res.status(409).json({
+        error: `An MTS student account with this email already exists (Student ID: ${existingByEmail.studentId}). Please sign in instead.`,
+        code: 'DUPLICATE_EMAIL',
+      });
+      return;
+    }
+
+    const phoneDigits = normalizePhoneDigits(cleanPhone);
+    if (phoneDigits.length >= 10) {
+      const existingByPhone = db.students.find(
+        (s) => normalizePhoneDigits(s.phone).length >= 10 && normalizePhoneDigits(s.phone) === phoneDigits
+      );
+      if (existingByPhone) {
+        res.status(409).json({
+          error: `An MTS student account with this phone number already exists (Student ID: ${existingByPhone.studentId}). Please sign in or recover your Student ID.`,
+          code: 'DUPLICATE_PHONE',
+        });
+        return;
+      }
+    }
+
+    const permanentStudentId = allocateNextPermanentStudentId();
+    const nowIso = new Date().toISOString();
+    const startDate = nowIso.slice(0, 10);
+    const expiryDate = new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10);
+
+    const newStudent: StudentAccount & { passwordHash: string } = {
+      id: `stu_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+      studentId: permanentStudentId,
+      name: cleanName.slice(0, 120),
+      email: cleanEmail,
+      phone: cleanPhone.slice(0, 32),
+      profilePhoto: '',
+      passwordHash: hashPassword(cleanPassword),
+      accountStatus: 'ACTIVE',
+      accessIdStatus: 'ACTIVE',
+      subscriptionStatus: 'ACTIVE',
+      role: 'STUDENT',
+      planName: db.settings.subscriptionPlanName || 'MTS MDCAT Mastery',
+      startDate,
+      expiryDate,
+      studyStreak: 1,
+      createdAt: nowIso,
+      lastLoginAt: nowIso,
+      completedSectionIds: [],
+      bookmarkedSectionIds: [],
+      bookmarkedQuestionIds: [],
+      uploadedDocuments: [],
+      documentUploadStatus: 'NONE',
+      customTestSlots: buildDefaultTenSelfCustomTestSlots(),
+    };
+
+    db.students.unshift(newStudent);
+    if (!Array.isArray(db.studentActivityEvents)) db.studentActivityEvents = [];
+    db.studentActivityEvents.unshift({
+      id: `act_reg_${Date.now()}`,
+      studentId: permanentStudentId,
+      category: 'APPLICATION',
+      summary: `New student registered directly and issued permanent Student ID ${permanentStudentId}.`,
+      timestamp: nowIso,
+    });
+    appendAudit({
+      actor_id: permanentStudentId,
+      actor_role: 'STUDENT',
+      action: 'STUDENT_SELF_REGISTERED',
+      entity_type: 'STUDENT_ACCOUNT',
+      entity_id: permanentStudentId,
+      after_state: `email=${cleanEmail}, accessIdStatus=ACTIVE`,
+      detail: `Registered new student ${cleanName} (${permanentStudentId}).`,
+    });
+    saveDb();
+
+    setMtsSessionCookie(req, res, {
+      role: 'student',
+      email: newStudent.email,
+      uid: newStudent.id,
+      studentId: newStudent.studentId,
+      displayName: newStudent.name,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+    });
+
+    const { passwordHash: _ph, ...safeStudent } = newStudent;
+    res.status(201).json({ ok: true, student: safeStudent });
+  });
+
+  // Verify active student session & independent Access ID status across reloads/logins (Auth & Ownership guarded)
   app.get('/api/auth/student-session/:studentId', (req, res) => {
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
     const cleanId = req.params.studentId.trim().toLowerCase();
+    const isPrivileged =
+      session.role === 'admin' ||
+      session.role === 'super_admin' ||
+      session.role === 'teacher' ||
+      session.role === 'staff';
+    if (
+      !isPrivileged &&
+      session.studentId?.toLowerCase() !== cleanId &&
+      session.uid.toLowerCase() !== cleanId
+    ) {
+      res.status(403).json({ error: 'Access denied: You can only view your own student session.' });
+      return;
+    }
     const student = db.students.find(
       (s) => s.studentId.toLowerCase() === cleanId || s.id.toLowerCase() === cleanId
     );
@@ -3219,7 +3438,7 @@ async function startServer() {
     res.json({ student: safeStudent });
   });
 
-  // Establish verified HttpOnly server session from Firebase ID Token (preserves existing MTS records)
+  // Establish verified HttpOnly server session from Firebase ID Token (links/creates canonical Student record so Student & Admin portals share one source of truth)
   app.post('/api/auth/firebase-session', async (req, res) => {
     const authHeader = req.headers.authorization || '';
     const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
@@ -3234,13 +3453,54 @@ async function startServer() {
         cleanEmail === db.adminCredentials.email.toLowerCase()) &&
       verified.emailVerified;
 
-    const matchedStudent = db.students.find((s) => s.email.toLowerCase() === cleanEmail) || null;
+    let matchedStudent = db.students.find((s) => s.email.toLowerCase() === cleanEmail) || null;
     const role: MtsServerSessionPayload['role'] = isBootstrapAdmin ? 'super_admin' : 'student';
+
+    if (!isBootstrapAdmin && !matchedStudent) {
+      const permanentStudentId = allocateNextPermanentStudentId();
+      const nowIso = new Date().toISOString();
+      const created: StudentAccount & { passwordHash: string } = {
+        id: `fb_${verified.uid}`,
+        studentId: permanentStudentId,
+        name: (verified.displayName || cleanEmail.split('@')[0] || 'MTS Student').slice(0, 120),
+        email: cleanEmail,
+        phone: '',
+        profilePhoto: '',
+        passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
+        accountStatus: 'ACTIVE',
+        accessIdStatus: 'ACTIVE',
+        subscriptionStatus: 'ACTIVE',
+        role: 'STUDENT',
+        planName: db.settings.subscriptionPlanName || 'MTS MDCAT Mastery',
+        startDate: nowIso.slice(0, 10),
+        expiryDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10),
+        studyStreak: 1,
+        createdAt: nowIso,
+        lastLoginAt: nowIso,
+        completedSectionIds: [],
+        bookmarkedSectionIds: [],
+        bookmarkedQuestionIds: [],
+        uploadedDocuments: [],
+        documentUploadStatus: 'NONE',
+        customTestSlots: buildDefaultTenSelfCustomTestSlots(),
+      };
+      db.students.unshift(created);
+      if (!Array.isArray(db.studentActivityEvents)) db.studentActivityEvents = [];
+      db.studentActivityEvents.unshift({
+        id: `act_fb_${Date.now()}`,
+        studentId: permanentStudentId,
+        category: 'LOGIN',
+        summary: `Firebase student linked to canonical MTS Student ID ${permanentStudentId}.`,
+        timestamp: nowIso,
+      });
+      saveDb();
+      matchedStudent = created;
+    }
 
     setMtsSessionCookie(req, res, {
       role,
       email: cleanEmail,
-      uid: verified.uid,
+      uid: matchedStudent?.id || verified.uid,
       studentId: matchedStudent?.studentId,
       displayName: verified.displayName || matchedStudent?.name || cleanEmail,
       exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
@@ -3880,7 +4140,7 @@ async function startServer() {
   const handleQuestionIssueReport = (req: express.Request, res: express.Response) => {
     const { questionId } = req.params;
     const {
-      studentId = 'MTS-2026-001',
+      studentId: reqStudentId,
       studentName = 'MTS Student',
       reason = 'Incorrect Answer',
       comment = '',
@@ -3894,6 +4154,7 @@ async function startServer() {
       selectedOption?: 'A' | 'B' | 'C' | 'D' | null;
       studentAttemptContext?: string;
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId) || 'ANONYMOUS';
     const q = findCanonicalQuestionById(questionId);
     const reportRecord: QuestionIssueReport = {
       id: `qrep_${Date.now()}`,
@@ -3998,7 +4259,7 @@ async function startServer() {
   app.post('/api/custom-tests/start', async (req, res) => {
     try {
       const body = req.body || {};
-      const studentId = body.studentId || 'MTS-2026-001';
+      const studentId = resolveEffectiveStudentId(req, body.studentId);
       const rawSource = body.source || body.sourceCategory || 'MIXED_VERIFIED';
       const normalizedSource: 'MTS_QBANK' | 'PAST_PAPERS' | 'MTS_GENERATED' | 'MIXED_VERIFIED' =
         rawSource === 'Past Papers' || rawSource === 'PAST_PAPERS'
@@ -4165,7 +4426,7 @@ async function startServer() {
   // 5. Dynamic Original Question Generation (PART 4: /api/questions/generate AND /api/mts-guide/generate-questions)
   const handleGenerateQuestionsRoute = async (req: express.Request, res: express.Response) => {
     const {
-      studentId = 'MTS-2026-001',
+      studentId: reqStudentId,
       subjectId = 'biology',
       chapterId = 'bio-ch-21',
       chapterTitle = 'Biotechnology & Recombinant DNA Technology',
@@ -4191,6 +4452,7 @@ async function startServer() {
       explanationDetail?: string;
       count?: number;
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId) || 'SESSION_STUDENT';
 
     const requestedCount = Math.min(1000, Math.max(1, Number(count) || 10));
     const createdQuestions: CanonicalQuestion[] = [];
@@ -4477,11 +4739,16 @@ async function startServer() {
       return;
     }
 
-    const { studentId = 'MTS-2026-001', responses = {}, timeUsedSeconds = 0 } = req.body as {
+    const { studentId: reqStudentId, responses = {}, timeUsedSeconds = 0 } = req.body as {
       studentId?: string;
       responses?: Record<string, 'A' | 'B' | 'C' | 'D' | null>;
       timeUsedSeconds?: number;
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId);
+    if (!studentId) {
+      res.status(401).json({ error: 'Authentication required to submit FLP attempts.' });
+      return;
+    }
 
     const qMap = new Map(db.questions.map((q) => [q.id, q]));
     const paperQuestions = flp.questionIds.map((id) => qMap.get(id)).filter((q): q is CanonicalQuestion => Boolean(q));
@@ -4548,18 +4815,28 @@ async function startServer() {
     res.json({
       mistakes,
       flpResults: db.flpResults.filter((r) => r.studentId === studentId),
-      studyTimetable: db.studyTimetables.find((t) => t.studentId === studentId) || db.studyTimetables[0],
+      studyTimetable: db.studyTimetables.find((t) => t.studentId === studentId) || null,
       revisionTasks: db.revisionTasks,
     });
   });
 
   app.post('/api/student/attempts', (req, res) => {
-    const { studentId = 'MTS-2026-001', questionId, selectedOption, timeSpentSeconds = 30 } = req.body as {
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required to record question attempts.' });
+      return;
+    }
+    const { studentId: reqStudentId, questionId, selectedOption, timeSpentSeconds = 30 } = req.body as {
       studentId?: string;
       questionId: string;
       selectedOption: 'A' | 'B' | 'C' | 'D';
       timeSpentSeconds?: number;
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId);
+    if (!studentId) {
+      res.status(400).json({ error: 'Student ID is required.' });
+      return;
+    }
     const q = findCanonicalQuestionById(questionId);
     if (!q) {
       res.status(404).json({ error: 'Question not found.' });
@@ -4584,11 +4861,27 @@ async function startServer() {
   });
 
   app.patch('/api/student/mistakes/:attemptId/resolve', (req, res) => {
-    const att = db.questionAttempts.find((a) => a.id === req.params.attemptId);
-    if (att) {
-      att.resolvedInMistakeBook = true;
-      saveDb();
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
     }
+    const att = db.questionAttempts.find((a) => a.id === req.params.attemptId);
+    if (!att) {
+      res.status(404).json({ error: 'Attempt not found.' });
+      return;
+    }
+    const isPrivileged =
+      session.role === 'admin' ||
+      session.role === 'super_admin' ||
+      session.role === 'teacher' ||
+      session.role === 'staff';
+    if (!isPrivileged && att.studentId.toLowerCase() !== (session.studentId || '').toLowerCase()) {
+      res.status(403).json({ error: 'Access denied: You can only resolve your own mistakes.' });
+      return;
+    }
+    att.resolvedInMistakeBook = true;
+    saveDb();
     res.json({ success: true });
   });
 
@@ -4646,7 +4939,7 @@ async function startServer() {
   // 8c. Custom Study Timetable Creation & Task Update/Rescheduling (PART 9)
   const handleCreateStudyPlan = (req: express.Request, res: express.Response) => {
     const {
-      studentId = 'MTS-2026-001',
+      studentId: reqStudentId,
       targetExam = 'PM&DC MDCAT 2026',
       examDate = '2026-11-22',
       dailyStudyHours = 6,
@@ -4655,6 +4948,11 @@ async function startServer() {
       weakChapters = ['Biotechnology & Recombinant DNA Technology', 'Chemical Equilibrium & Buffers'],
       targetScore = 172,
     } = req.body as Partial<StudyTimetablePlan>;
+    const studentId = resolveEffectiveStudentId(req, reqStudentId);
+    if (!studentId) {
+      res.status(401).json({ error: 'Authentication required to create a study timetable.' });
+      return;
+    }
 
     const baseDate = new Date();
     const generatedItems: StudyTimetableItem[] = [
@@ -5606,7 +5904,7 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
   // 11. Study Note & Real Downloadable PDF Generation (PART 7: /api/notes/generate AND /api/mts-guide/generate-notes)
   const handleGenerateNotesRoute = async (req: express.Request, res: express.Response) => {
     const {
-      studentId = 'MTS-2026-001',
+      studentId: reqStudentId,
       subjectId = 'biology',
       chapterTitle: reqChapterTitle,
       topicTitle = 'Biotechnology & Recombinant DNA Technology',
@@ -5630,6 +5928,7 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
       language?: 'English' | 'Urdu' | 'Roman Urdu' | 'Dual Language';
       detailLevel?: 'Concise' | 'Simple' | 'Standard MDCAT' | 'Deep' | 'Deep Comprehensive' | 'Expert Teacher';
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId) || 'SESSION_STUDENT';
 
     const searchTitle = (reqChapterTitle || topicTitle || '').toLowerCase();
     const matchedBook =
@@ -9915,11 +10214,16 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
 
   // Part 8.1–8.3: Start a Managed Online Test Attempt (Server-side Hidden Answer Protection!)
   app.post('/api/tests/:testId/start', (req, res) => {
-    const { studentId = 'MTS-2026-001', warningAcknowledged = false, resumeAttemptId } = req.body as {
+    const { studentId: reqStudentId, warningAcknowledged = false, resumeAttemptId } = req.body as {
       studentId?: string;
       warningAcknowledged?: boolean;
       resumeAttemptId?: string;
     };
+    const studentId = resolveEffectiveStudentId(req, reqStudentId);
+    if (!studentId) {
+      res.status(401).json({ error: 'Authentication required to start an online test.' });
+      return;
+    }
 
     if (!warningAcknowledged && !resumeAttemptId) {
       res.status(400).json({ error: 'You must acknowledge the Important Examination Notice before starting.' });
@@ -10511,10 +10815,13 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
   app.get('/api/admin/students/:studentId/profile', (req, res) => {
     const cleanId = req.params.studentId.trim().toLowerCase();
     const student = db.students.find(
-      (s) => s.studentId.toLowerCase() === cleanId || s.id.toLowerCase() === cleanId
+      (s) =>
+        s.studentId.toLowerCase() === cleanId ||
+        s.id.toLowerCase() === cleanId ||
+        s.email.toLowerCase() === cleanId
     );
     if (!student) {
-      res.status(404).json({ error: 'Student profile not found.' });
+      res.status(404).json({ error: `Student profile not found for identifier "${req.params.studentId}".` });
       return;
     }
     const sid = student.studentId;
@@ -10546,7 +10853,10 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
   app.get('/api/admin/students/:studentId/export-csv', (req, res) => {
     const cleanId = req.params.studentId.trim().toLowerCase();
     const student = db.students.find(
-      (s) => s.studentId.toLowerCase() === cleanId || s.id.toLowerCase() === cleanId
+      (s) =>
+        s.studentId.toLowerCase() === cleanId ||
+        s.id.toLowerCase() === cleanId ||
+        s.email.toLowerCase() === cleanId
     );
     if (!student) {
       res.status(404).json({ error: 'Student not found.' });
@@ -11675,6 +11985,11 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
   });
 
   // Mount Static Production Bundle (Cloud Run / npm start / NODE_ENV=production) or Vite Dev Server
+  return app;
+}
+
+async function startServer() {
+  const app = createMtsApiApp();
   const distPath = path.resolve(process.cwd(), 'dist');
   const isProdRuntime =
     process.env.NODE_ENV === 'production' ||
@@ -11700,4 +12015,6 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
   });
 }
 
-startServer();
+if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && process.env.MTS_SKIP_AUTO_LISTEN !== '1') {
+  startServer();
+}

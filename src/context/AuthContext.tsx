@@ -6,6 +6,7 @@ import {
   loginStaffOrAdminWithCredentials,
   loginStudentWithCredentials,
   logoutMtsSession,
+  registerStudentWithCredentials,
   resolveFirestoreUserProfile,
   syncFirebaseSessionWithBackend,
   type MtsUserProfile,
@@ -26,6 +27,10 @@ interface AuthContextValue {
   studentAccount: StudentAccount | null;
   authError: string | null;
   signInStudent: (identifier: string, password: string) => Promise<MtsUserProfile>;
+  registerStudent: (input: { name: string; email: string; phone: string; password: string }) => Promise<{
+    profile: MtsUserProfile;
+    studentAccount: StudentAccount;
+  }>;
   signInStaffOrAdmin: (email: string, password: string) => Promise<MtsUserProfile>;
   updateStudentAccount: (updated: StudentAccount) => void;
   logout: () => Promise<void>;
@@ -153,8 +158,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  const clearStudentBrowserCache = () => {
+    try {
+      localStorage.removeItem('mts_active_student_session');
+      localStorage.removeItem('mts_bookmarked_notes');
+      for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+        const key = sessionStorage.key(i);
+        if (key && key.toLowerCase().startsWith('mts')) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const signInStudent = useCallback(async (identifier: string, password: string) => {
     setAuthError(null);
+    clearStudentBrowserCache();
     const { profile, studentAccount: stu } = await loginStudentWithCredentials(identifier, password);
     setUser(profile);
     setStudentAccount(normalizeStudentAccount(stu));
@@ -162,8 +183,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return profile;
   }, []);
 
+  const registerStudent = useCallback(
+    async (input: { name: string; email: string; phone: string; password: string }) => {
+      setAuthError(null);
+      clearStudentBrowserCache();
+      const { profile, studentAccount: stu } = await registerStudentWithCredentials(input);
+      const normalized = normalizeStudentAccount(stu)!;
+      setUser(profile);
+      setStudentAccount(normalized);
+      setStatus('AUTHENTICATED');
+      return { profile, studentAccount: normalized };
+    },
+    []
+  );
+
   const signInStaffOrAdmin = useCallback(async (email: string, password: string) => {
     setAuthError(null);
+    clearStudentBrowserCache();
     const { profile } = await loginStaffOrAdminWithCredentials(email, password);
     if (!isStaffOrAdminRole(profile.role)) {
       throw new Error('Access denied: Staff, Teacher, or Administrator privileges required.');
@@ -180,11 +216,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(async () => {
     await logoutMtsSession();
-    try {
-      localStorage.removeItem('mts_active_student_session');
-    } catch {
-      // ignore storage errors
-    }
+    clearStudentBrowserCache();
     setUser(null);
     setStudentAccount(null);
     setAuthError(null);
@@ -201,6 +233,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         studentAccount,
         authError,
         signInStudent,
+        registerStudent,
         signInStaffOrAdmin,
         updateStudentAccount,
         logout,

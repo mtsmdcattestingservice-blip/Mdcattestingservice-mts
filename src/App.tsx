@@ -291,6 +291,7 @@ export default function App() {
     }
     return (
       <AdminPortal
+        key={user.uid}
         currentAdmin={user}
         stats={stats}
         settings={settings}
@@ -326,6 +327,7 @@ export default function App() {
     }
     return (
       <StaffTeacherPortal
+        key={user.uid}
         user={user}
         onOpenStudentPortal={() => navigateTo('student')}
         onOpenAdminPortal={isAdminRole(user.role) ? () => navigateTo('admin') : undefined}
@@ -348,6 +350,7 @@ export default function App() {
     return (
       <>
         <StudentPortal
+          key={studentAccount.studentId || studentAccount.id}
           student={studentAccount}
           stats={stats}
           settings={settings}

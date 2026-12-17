@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{data/mts_database.json,firebase-applet-config.json}"
+      "includeFiles": "{data/mts_database.json,data/mdcat_pdf_source_v1.json,data/bulk_mcq_import_v2.json.gz,data/bulk_mcq_import_v2_audit.json,firebase-applet-config.json}"
     }
   },
   "rewrites": [

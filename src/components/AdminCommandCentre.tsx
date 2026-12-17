@@ -100,19 +100,50 @@ export const StudentActivityProfileModal: React.FC<{
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<string>('');
 
+  const [loadNonce, setLoadNonce] = useState(0);
+
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    fetch(`/api/admin/students/${encodeURIComponent(studentId)}/profile`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed to load student profile'))))
+    setError(null);
+    fetch(`/api/admin/students/${encodeURIComponent(studentId)}/profile`, {
+      credentials: 'same-origin',
+    })
+      .then(async (res) => {
+        let payload: any = null;
+        try {
+          payload = await res.json();
+        } catch {
+          payload = null;
+        }
+        if (!res.ok) {
+          if (res.status === 401) {
+            throw new Error('Your administrator session has expired. Please sign in again to inspect student profiles.');
+          }
+          if (res.status === 403) {
+            throw new Error('Access denied: Administrator privileges are required to view student activity profiles.');
+          }
+          if (res.status === 404) {
+            throw new Error(payload?.error || `Student record "${studentId}" was not found in the MTS database.`);
+          }
+          throw new Error(payload?.error || `Unable to load student profile (HTTP ${res.status}).`);
+        }
+        return payload as StudentProfileResponse;
+      })
       .then((data: StudentProfileResponse) => {
+        if (!active) return;
         setProfile(data);
         setLoading(false);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Unable to load profile');
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Unable to load student profile due to a network error.');
         setLoading(false);
       });
-  }, [studentId]);
+    return () => {
+      active = false;
+    };
+  }, [studentId, loadNonce]);
 
   return (
     <div
@@ -128,8 +159,13 @@ export const StudentActivityProfileModal: React.FC<{
               Individual Student Activity &amp; Audit Profile
             </div>
             <h3 className="text-lg font-extrabold">
-              {profile?.student?.name || studentId} ({studentId})
+              {profile?.student?.name || studentId} ({profile?.student?.studentId || studentId})
             </h3>
+            {profile?.student && (
+              <div className="mt-0.5 text-xs text-slate-300">
+                {profile.student.email} {profile.student.phone ? `• ${profile.student.phone}` : ''}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <a
@@ -154,7 +190,17 @@ export const StudentActivityProfileModal: React.FC<{
           {loading ? (
             <div className="py-12 text-center text-sm text-slate-500">Loading student record...</div>
           ) : error || !profile ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 flex flex-wrap items-center justify-between gap-3">
+              <span>{error || 'Student record could not be loaded.'}</span>
+              <button
+                type="button"
+                onClick={() => setLoadNonce((n) => n + 1)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800 cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry
+              </button>
+            </div>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-4">

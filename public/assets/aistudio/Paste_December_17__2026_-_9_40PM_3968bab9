@@ -1,0 +1,1695 @@
+# MTS MDCAT TESTING SERVICE — FINAL ULTRA PRODUCTION INTERNAL AUDIT, REPAIR & VERIFICATION
+
+## PRODUCTION SYSTEM
+
+Live application:
+
+https://mtsmdcat.vercel.app/
+
+This is an **existing, already-developed production MTS MDCAT Testing Service application**.
+
+### THIS IS NOT A REBUILD REQUEST.
+
+Everything required is already present in the existing application.
+
+The existing:
+
+- UI
+- Student Portal
+- Staff/Teacher Portal
+- Admin Portal
+- Super Admin Portal
+- Firebase
+- authentication
+- database
+- student records
+- tests
+- MCQs
+- notes
+- results
+- analytics
+- APIs/services
+- routing
+- role system
+- Google Classroom integration
+- WhatsApp integration
+- existing data structures
+- existing business logic
+
+must be treated as the **source of truth**.
+
+Your task is to perform a **deep internal production audit**, identify the actual broken connections, repair them at their root causes, and verify the entire application end-to-end.
+
+---
+
+# 🚨 ABSOLUTE PRIMARY RULE
+
+## DO NOT REBUILD MTS.
+
+Do not replace the existing system with a simplified implementation.
+
+Do not create a second architecture.
+
+Do not create duplicate collections.
+
+Do not create duplicate authentication systems.
+
+Do not create duplicate student records.
+
+Do not create demo data.
+
+Do not create fake APIs.
+
+Do not create placeholder profiles.
+
+Do not create mock student accounts.
+
+Do not replace existing modules with simplified versions.
+
+Do not remove existing functionality just because it is currently broken.
+
+Do not change working functionality unnecessarily.
+
+### PRESERVE EVERYTHING THAT ALREADY WORKS.
+
+The correct approach is:
+
+```text
+AUDIT
+↓
+TRACE
+↓
+IDENTIFY ROOT CAUSE
+↓
+REPAIR
+↓
+INTEGRATE
+↓
+TEST
+↓
+VERIFY
+```
+
+---
+
+# 1. ACT AS A SENIOR PRODUCTION SYSTEM AUDITOR
+
+Before modifying anything, perform a complete internal audit of the existing application.
+
+Think like a senior:
+
+- Full-stack engineer
+- Firebase architect
+- Security engineer
+- API engineer
+- React/Next.js engineer
+- Database engineer
+- QA engineer
+- DevOps engineer
+- Production incident investigator
+
+Do not make assumptions.
+
+Do not guess the database structure.
+
+Do not assume which collection contains students.
+
+Do not assume which API is responsible for a page.
+
+Trace the actual code and actual production data flow.
+
+---
+
+# 2. CURRENT KNOWN PRODUCTION PROBLEMS
+
+The following issues have been observed and MUST be investigated.
+
+## ISSUE A — FIRESTORE PERMISSION ERROR
+
+Current error:
+
+```text
+Missing or insufficient permissions.
+
+authInfo:
+providerInfo: []
+
+operationType:
+list
+
+path:
+users
+```
+
+Find the exact component/service causing this request.
+
+Do NOT simply make `/users` publicly readable.
+
+Do NOT use:
+
+```text
+allow read, write: if true;
+```
+
+Do NOT weaken Firebase security.
+
+Determine:
+
+1. Which component requests `/users`.
+2. Why it requests `/users`.
+3. Which authenticated UID is making the request.
+4. What role that UID has.
+5. Whether the requested operation is actually necessary.
+6. Whether the query matches the existing Firestore rules.
+7. Whether the document structure matches the existing application.
+8. Whether the problem is authentication, authorization, query structure, role resolution, or incorrect collection usage.
+
+Then repair the actual root cause.
+
+---
+
+# 3. ISSUE B — "FAILED TO LOAD STUDENT PROFILE"
+
+This is a critical production issue.
+
+The system currently reports:
+
+```text
+Failed to load student profile
+```
+
+Do NOT merely change the error message.
+
+Trace the complete chain:
+
+```text
+Login
+↓
+Firebase authenticated user
+↓
+Firebase UID
+↓
+MTS Student ID / account mapping
+↓
+Student record
+↓
+Profile query
+↓
+Firestore/API
+↓
+Profile response
+↓
+Frontend state
+↓
+Student Profile UI
+```
+
+Identify exactly where the chain breaks.
+
+Repair the actual connection.
+
+---
+
+# 4. STUDENT PROFILE MUST USE THE EXISTING DATA
+
+Do not create a new profile structure if one already exists.
+
+Find the existing student schema.
+
+Use the existing student record.
+
+Use the existing identifiers.
+
+Use the existing relationships.
+
+Preserve existing fields.
+
+If the system currently stores student information in multiple related records, correctly resolve those relationships instead of creating duplicate data.
+
+The Student Portal and Admin Portal must ultimately refer to the **same real student account**.
+
+---
+
+# 5. NEW STUDENT REGISTRATION IS CURRENTLY NOT WORKING
+
+A completely new student must be able to register successfully.
+
+Audit the entire registration pipeline:
+
+```text
+Registration Form
+↓
+Validation
+↓
+Student ID generation / existing ID logic
+↓
+Email/account creation where applicable
+↓
+Firebase Authentication
+↓
+Firebase UID
+↓
+MTS student record
+↓
+User/role mapping
+↓
+Student profile
+↓
+Subscription/account status
+↓
+Student dashboard
+↓
+Student modules
+```
+
+Find every broken link.
+
+---
+
+# 6. NEW STUDENT REGISTRATION — ZERO DUPLICATION
+
+When a new student registers:
+
+- do not create duplicate users
+- do not create duplicate student profiles
+- do not create duplicate Firebase accounts
+- do not create multiple student IDs
+- do not create orphaned authentication records
+- do not create an Auth account without the required MTS profile
+- do not create an MTS profile without the required Auth relationship
+
+Registration must be **atomic or safely recoverable**.
+
+If one step fails, do not leave corrupted partial data.
+
+Handle:
+
+```text
+existing email
+existing student ID
+duplicate account
+network failure
+Firebase failure
+Firestore failure
+validation failure
+session interruption
+```
+
+correctly.
+
+---
+
+# 7. EXISTING STUDENTS MUST REMAIN UNTOUCHED
+
+This is extremely important.
+
+Do NOT delete, recreate, migrate, or reset existing student accounts simply to fix registration.
+
+Existing students must retain:
+
+- their account
+- student ID
+- profile
+- test attempts
+- results
+- progress
+- subscription
+- payments
+- analytics
+- history
+- existing relationships
+
+The repair must be backward-compatible with existing records.
+
+---
+
+# 8. MULTI-STUDENT AUTHENTICATION AUDIT
+
+The system must not behave as though only one student exists.
+
+Test:
+
+```text
+Student A
+↓
+Login
+↓
+Dashboard
+↓
+Logout
+
+Student B
+↓
+Login
+↓
+Dashboard
+↓
+Logout
+
+Student C
+↓
+Login
+↓
+Dashboard
+```
+
+Each student must receive only their own data.
+
+No hardcoded:
+
+- UID
+- email
+- student ID
+- profile
+- dashboard data
+- student record
+
+may exist.
+
+Search the entire codebase for hardcoded student identity.
+
+---
+
+# 9. SESSION ISOLATION
+
+Audit:
+
+- Firebase auth persistence
+- auth state listeners
+- React state
+- context providers
+- cached queries
+- local storage
+- session storage
+- global variables
+- singleton services
+- subscriptions/listeners
+
+After logout, Student A's data must be removed from active application state.
+
+Then Student B logs in.
+
+Student B must receive Student B's data.
+
+No stale Student A data may remain.
+
+---
+
+# 10. REFRESH TEST
+
+Verify:
+
+```text
+Student login
+↓
+Dashboard
+↓
+Refresh browser
+↓
+Session restored
+↓
+Correct Student profile
+↓
+Correct Student data
+```
+
+Then:
+
+```text
+Logout
+↓
+Different student login
+↓
+Correct new student data
+```
+
+---
+
+# 11. GOOGLE LOGIN
+
+Google Sign-In must NOT be part of MTS authentication.
+
+MTS authentication must use the existing intended MTS credentials/email-password mechanism.
+
+Keep Google Classroom completely separate.
+
+Do NOT reintroduce Google login merely because Google Classroom exists.
+
+---
+
+# 12. COMPLETE STUDENT PORTAL AUDIT
+
+This is mandatory.
+
+Every existing Student Portal tab must be tested individually.
+
+Do not test only the dashboard.
+
+Audit every existing route/module, including whatever is currently present such as:
+
+- Dashboard
+- Online
+- FLP
+- Mock Tests
+- Chapter Tests
+- Subject Tests
+- Custom Tests
+- Full-Length Tests
+- Test Review
+- Results
+- Performance
+- Analytics
+- Notes
+- Revision
+- Flashcards
+- Dani Guide
+- Videos
+- Past Papers
+- Profile
+- Subscription
+- Payment
+- Account
+- any existing additional module
+
+Use the **actual current application modules**, not this list as a replacement for the application's existing navigation.
+
+For EVERY tab:
+
+```text
+CLICK
+↓
+ROUTE
+↓
+COMPONENT
+↓
+AUTH
+↓
+ROLE
+↓
+API/SERVICE
+↓
+DATABASE
+↓
+DATA
+↓
+STATE
+↓
+UI
+```
+
+must be verified.
+
+---
+
+# 13. NO BROKEN TABS
+
+Every Student tab must result in one of:
+
+```text
+Working page with actual data
+```
+
+or:
+
+```text
+Legitimate empty state because no data exists
+```
+
+Never:
+
+```text
+blank screen
+infinite spinner
+uncaught exception
+permission error
+broken route
+undefined component
+fake data
+```
+
+---
+
+# 14. API END-TO-END AUDIT
+
+Do not assume an API is connected because a function exists.
+
+Trace every production API from:
+
+```text
+Frontend
+↓
+Service
+↓
+Endpoint
+↓
+Authentication
+↓
+Authorization
+↓
+Database
+↓
+Response
+↓
+Frontend state
+↓
+UI
+```
+
+Check:
+
+- endpoint
+- HTTP method
+- request payload
+- authentication
+- authorization
+- headers
+- environment variables
+- production URL
+- response schema
+- error handling
+- timeout
+- retry behavior
+- frontend state handling
+
+Remove development-only endpoints such as:
+
+```text
+localhost
+127.0.0.1
+```
+
+from production paths where inappropriate.
+
+---
+
+# 15. FIREBASE AUDIT
+
+Inspect the actual Firebase project configuration.
+
+Verify:
+
+- Firebase project
+- Firebase Auth
+- Email/Password provider
+- Firebase initialization
+- Firestore
+- Storage if used
+- App configuration
+- production environment variables
+- authorized domains
+- Firestore rules
+- indexes
+- collection names
+- document IDs
+- query structures
+
+Do not create a new Firebase project.
+
+Do not migrate data to another Firebase project.
+
+Do not reset Firebase.
+
+---
+
+# 16. FIRESTORE DATA-MODEL AUDIT
+
+Map the actual database.
+
+Identify:
+
+```text
+Users
+Students
+Staff
+Teachers
+Admins
+Super Admins
+Profiles
+Tests
+Attempts
+Results
+Notes
+MCQs
+Subscriptions
+Payments
+Analytics
+Progress
+```
+
+and every other existing collection.
+
+Determine the actual relationships.
+
+Create an internal dependency map:
+
+```text
+Auth UID
+↓
+User
+↓
+Role
+↓
+Student/Staff/Admin record
+↓
+Profile
+↓
+Related application data
+```
+
+Use the existing architecture.
+
+---
+
+# 17. ROLE SYSTEM AUDIT
+
+Roles must be derived from trusted application data.
+
+Roles:
+
+```text
+Student
+Staff
+Teacher
+Admin
+Super Admin
+```
+
+Do not allow users to choose their privileged role from the login page.
+
+Do not trust:
+
+```text
+localStorage.role
+sessionStorage.role
+URL parameters
+frontend state
+```
+
+for security decisions.
+
+A Student must not be able to modify their role to:
+
+```text
+admin
+super_admin
+```
+
+from the browser.
+
+---
+
+# 18. ADMIN PORTAL — STUDENT PROFILE
+
+Repair:
+
+```text
+Admin
+↓
+Students
+↓
+Select Student
+↓
+View Profile
+```
+
+The profile must load the actual existing student's data.
+
+No:
+
+```text
+Failed to load student profile
+```
+
+unless the record genuinely does not exist.
+
+If a student genuinely does not have optional data, show a proper empty state.
+
+Do not fabricate information.
+
+---
+
+# 19. ADMIN STUDENT LIST → PROFILE CONSISTENCY
+
+The student shown in the Admin list must be the same student shown in the profile.
+
+Use stable identifiers.
+
+Never use name-only matching.
+
+Never use array index as identity.
+
+Never use an unstable temporary identifier.
+
+Verify:
+
+```text
+Student List ID
+=
+Student Profile ID
+=
+Auth Mapping
+=
+Student Record
+```
+
+where applicable in the existing architecture.
+
+---
+
+# 20. STUDENT PORTAL → ADMIN PORTAL CONSISTENCY
+
+For a given student:
+
+```text
+Student Portal
+```
+
+and:
+
+```text
+Admin Portal
+```
+
+must refer to the same underlying account.
+
+If Student A updates permitted profile information, Admin should see the corresponding updated information where the existing system supports it.
+
+If Admin updates permitted student information, Student should see the corresponding change where intended.
+
+Do not create duplicate profile sources.
+
+---
+
+# 21. DATA FETCHING AUDIT
+
+Audit every query.
+
+Check for:
+
+- incorrect collection
+- incorrect document ID
+- incorrect UID
+- incorrect student ID
+- incorrect field name
+- incorrect capitalization
+- stale schema assumptions
+- missing indexes
+- unauthorized query
+- over-broad query
+- incorrect query constraints
+- race conditions
+- fetching before authentication resolves
+
+A major possibility is that data is being requested before the Firebase auth state is fully resolved.
+
+Correct this where applicable.
+
+---
+
+# 22. AUTH STATE RACE CONDITIONS
+
+Ensure the application does NOT execute protected queries before authentication has resolved.
+
+Correct sequence:
+
+```text
+Application starts
+↓
+Firebase auth state resolving
+↓
+Wait
+↓
+Authenticated user identified
+↓
+UID available
+↓
+Role resolved
+↓
+Student/profile mapping resolved
+↓
+Protected data requests begin
+```
+
+Do not query protected student data with:
+
+```text
+uid = undefined
+```
+
+or:
+
+```text
+studentId = undefined
+```
+
+---
+
+# 23. LOADING STATES
+
+Every protected page must distinguish:
+
+```text
+AUTH_LOADING
+DATA_LOADING
+SUCCESS
+EMPTY
+PERMISSION_DENIED
+AUTH_REQUIRED
+NOT_FOUND
+API_ERROR
+DATABASE_ERROR
+```
+
+Do not display:
+
+```text
+Failed to load student profile
+```
+
+for every possible error.
+
+Show the correct internal state and a useful user-facing message.
+
+---
+
+# 24. ERROR HANDLING
+
+Find and repair swallowed errors such as:
+
+```text
+catch {
+   return [];
+}
+```
+
+or:
+
+```text
+catch {
+   return null;
+}
+```
+
+if they hide production failures.
+
+Errors must be logged appropriately for debugging without exposing secrets or sensitive student data to users.
+
+---
+
+# 25. QUERY EFFICIENCY
+
+Do not fetch the entire `/users` collection if the page only needs one user's record.
+
+Avoid:
+
+```text
+list every user
+↓
+filter on frontend
+```
+
+when the existing data model supports an authorized direct lookup.
+
+Use the existing identifiers and appropriate Firestore queries.
+
+Do not unnecessarily load thousands of student records into a Student browser.
+
+---
+
+# 26. SECURITY AUDIT
+
+Verify:
+
+- no public Firestore access
+- no public student data
+- no password storage
+- no passwords in Firestore
+- no passwords in localStorage
+- no secrets in frontend
+- no hardcoded admin password
+- no master password
+- no authentication bypass
+- no role escalation
+- no fake authorization
+- no insecure API endpoint
+- no unrestricted `/users` access
+
+Preserve least-privilege access.
+
+---
+
+# 27. EXISTING DATA = SOURCE OF TRUTH
+
+If existing data and a new implementation disagree:
+
+**DO NOT overwrite the existing data.**
+
+Inspect the existing data first.
+
+Adapt the code to the existing data wherever possible.
+
+The goal is to make the application work with the existing MTS system.
+
+---
+
+# 28. DO NOT CREATE DUPLICATE SOURCES OF TRUTH
+
+There must not be:
+
+```text
+Firebase Student
++
+Firestore Student
++
+localStorage Student
++
+hardcoded Student
+```
+
+with conflicting information.
+
+The existing architecture must determine the authoritative source.
+
+Use caches only as temporary presentation/state layers.
+
+---
+
+# 29. ADMIN / STAFF / TEACHER / SUPER ADMIN AUDIT
+
+Do the same internal audit for every existing privileged portal.
+
+Verify:
+
+```text
+Authentication
+↓
+Role
+↓
+Route
+↓
+Permission
+↓
+API
+↓
+Database
+↓
+UI
+```
+
+Do not repair Student Portal while leaving Admin or Staff authentication broken.
+
+---
+
+# 30. GOOGLE CLASSROOM MUST REMAIN SEPARATE
+
+Preserve the existing Google Classroom functionality.
+
+Do not merge Google Classroom authentication into MTS authentication.
+
+Do not remove the existing Classroom integration.
+
+Do not alter working Classroom functionality unnecessarily.
+
+---
+
+# 31. WHATSAPP INTEGRATION
+
+Preserve the existing MTS WhatsApp functionality.
+
+Verify that existing links/actions still work after authentication repairs.
+
+---
+
+# 32. RESPONSIVENESS
+
+After repairing functionality, verify that existing Student Portal modules work on:
+
+- desktop
+- laptop
+- tablet
+- mobile
+
+Do not redesign the entire UI.
+
+Fix only functionality/layout problems discovered during the audit.
+
+---
+
+# 33. NO DESTRUCTIVE MIGRATION
+
+NEVER:
+
+- delete collections
+- delete student accounts
+- delete test attempts
+- delete results
+- reset Firebase
+- reset authentication
+- recreate all users
+- overwrite existing student data
+- replace existing records with demo data
+
+unless an explicitly verified production migration is absolutely required.
+
+If migration is genuinely required, stop and identify the exact migration requirement instead of performing a destructive operation.
+
+---
+
+# 34. PRODUCTION BUILD AUDIT
+
+Run the actual project build.
+
+Fix:
+
+- TypeScript errors
+- runtime errors
+- broken imports
+- route errors
+- Firebase errors
+- API errors
+- undefined variables
+- environment configuration errors
+- component crashes
+
+Do not consider the application repaired merely because it compiles.
+
+---
+
+# 35. REAL END-TO-END TEST MATRIX
+
+Create and execute an internal test matrix.
+
+## Authentication
+
+```text
+[ ] Existing Student login
+[ ] Existing Student logout
+[ ] Different Student login
+[ ] New Student registration
+[ ] New Student login
+[ ] Staff login
+[ ] Teacher login
+[ ] Admin login
+[ ] Super Admin login
+[ ] Wrong credentials
+[ ] Refresh after login
+[ ] Logout
+[ ] Re-login
+```
+
+## Student
+
+```text
+[ ] Dashboard
+[ ] Profile
+[ ] Online
+[ ] FLP
+[ ] Mock
+[ ] Chapter
+[ ] Subject
+[ ] Custom
+[ ] Full Length
+[ ] Test Review
+[ ] Results
+[ ] Performance
+[ ] Analytics
+[ ] Notes
+[ ] Revision
+[ ] Flashcards
+[ ] Dani Guide
+[ ] Videos
+[ ] Past Papers
+[ ] Subscription
+[ ] Payment
+[ ] Every other existing Student module
+```
+
+## Admin
+
+```text
+[ ] Student list
+[ ] Student profile
+[ ] Student search
+[ ] Student data
+[ ] Student activity
+[ ] Existing admin modules
+```
+
+## Security
+
+```text
+[ ] Student cannot access Admin
+[ ] Student cannot access another student's private data
+[ ] Staff cannot escalate
+[ ] Admin cannot escalate to Super Admin
+[ ] Unauthenticated user cannot access protected data
+[ ] Firestore remains protected
+```
+
+---
+
+# 36. TWO-STUDENT DATA ISOLATION TEST
+
+This test is mandatory.
+
+Use two real existing student accounts where available.
+
+If a genuinely new test account is required, use the application's normal registration process.
+
+Test:
+
+```text
+Student A
+↓
+Login
+↓
+Profile
+↓
+Dashboard
+↓
+Results
+↓
+Logout
+
+Student B
+↓
+Login
+↓
+Profile
+↓
+Dashboard
+↓
+Results
+```
+
+Confirm:
+
+```text
+Student A data ≠ Student B data
+```
+
+No stale state may carry over.
+
+---
+
+# 37. NEW STUDENT FULL-LIFECYCLE TEST
+
+A newly registered student must be tested through:
+
+```text
+Register
+↓
+Account created
+↓
+Profile created
+↓
+Role assigned correctly
+↓
+Login
+↓
+Dashboard
+↓
+Profile
+↓
+Student modules
+↓
+Test attempt
+↓
+Result
+↓
+Logout
+↓
+Login again
+↓
+Existing profile restored
+↓
+Existing progress restored
+```
+
+No manual database repair should be required for a normal registration.
+
+---
+
+# 38. ADMIN FULL-LIFECYCLE TEST
+
+For the same newly registered student:
+
+```text
+Admin
+↓
+Students
+↓
+Find new student
+↓
+Open profile
+↓
+See correct student information
+↓
+See correct account status
+```
+
+The Admin should not see:
+
+```text
+Failed to load student profile
+```
+
+---
+
+# 39. NETWORK / FAILURE TESTING
+
+Where practical, test:
+
+- slow network
+- temporary API failure
+- Firebase timeout
+- expired authentication
+- missing document
+- permission denial
+- empty data
+- malformed response
+
+The UI must fail gracefully.
+
+Never leave a broken blank page.
+
+---
+
+# 40. PERFORMANCE AUDIT
+
+Look for:
+
+- unnecessary repeated queries
+- duplicate listeners
+- memory leaks
+- repeated authentication calls
+- excessive Firestore reads
+- fetching all users unnecessarily
+- repeated profile requests
+- requests before auth initialization
+- listeners that remain active after logout
+
+Repair where found.
+
+---
+
+# 41. FINAL INTERNAL ARCHITECTURE
+
+The system should logically operate as:
+
+```text
+                    MTS APPLICATION
+                           │
+                           ▼
+                  Firebase Authentication
+                           │
+                           ▼
+                    Authenticated UID
+                           │
+                           ▼
+                 Trusted User / Role Map
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+       Student           Staff/Admin     Super Admin
+          │
+          ▼
+   Existing Student Record
+          │
+          ▼
+       Profile
+          │
+          ├──────────────► Tests
+          ├──────────────► Attempts
+          ├──────────────► Results
+          ├──────────────► Progress
+          ├──────────────► Analytics
+          ├──────────────► Notes
+          ├──────────────► Revision
+          └──────────────► Other Existing Modules
+```
+
+Do not create a second competing architecture.
+
+---
+
+# 42. ROOT-CAUSE-FIRST RULE
+
+For every error:
+
+### Do not patch the symptom.
+
+Find:
+
+```text
+WHY?
+```
+
+Example:
+
+```text
+Failed to load student profile
+```
+
+Do NOT simply add:
+
+```text
+if (!profile) show something
+```
+
+Instead determine:
+
+```text
+Why is profile missing?
+
+Wrong UID?
+Wrong collection?
+Wrong document ID?
+Auth not ready?
+Wrong role?
+Firestore permission?
+Incorrect field?
+API failure?
+Race condition?
+Broken mapping?
+Missing registration transaction?
+```
+
+Then repair that cause.
+
+---
+
+# 43. ZERO-REGRESSION RULE
+
+Every repair must be checked against existing functionality.
+
+A fix to:
+
+```text
+Student login
+```
+
+must not break:
+
+```text
+Admin login
+```
+
+A fix to:
+
+```text
+Firestore rules
+```
+
+must not break:
+
+```text
+Student tests
+```
+
+A fix to:
+
+```text
+Student registration
+```
+
+must not break:
+
+```text
+existing students
+```
+
+A fix to:
+
+```text
+Student profile
+```
+
+must not break:
+
+```text
+Admin profile
+```
+
+A fix to:
+
+```text
+API
+```
+
+must not break:
+
+```text
+existing dashboard modules
+```
+
+---
+
+# 44. IMPORTANT — DO NOT CLAIM "100% ERROR FREE" WITHOUT TESTING
+
+The target quality is production-grade reliability.
+
+But do not simply report:
+
+```text
+Everything is fixed.
+```
+
+unless you actually tested it.
+
+Every PASS must represent a real verification.
+
+If something cannot be verified because of missing production credentials/configuration, explicitly report:
+
+```text
+BLOCKED — production configuration required
+```
+
+rather than pretending it works.
+
+---
+
+# 45. FINAL PRODUCTION ACCEPTANCE CRITERIA
+
+The repair is complete only when:
+
+### Authentication
+
+- Existing students can log in.
+- Multiple students can log in independently.
+- New students can register.
+- New students can log in.
+- Logout works.
+- Re-login works.
+- Refresh works.
+- Google login is removed from MTS authentication.
+- Sessions are isolated.
+
+### Student Profile
+
+- Student profile loads correctly.
+- Existing profile data is preserved.
+- New student profile is created correctly.
+- Student sees only their own profile.
+
+### Admin
+
+- Admin can list students.
+- Admin can open student profiles.
+- Existing student profile data loads.
+- Newly registered students appear.
+- Admin data matches the actual student record.
+
+### Firestore
+
+- `/users` permission error is resolved correctly.
+- Rules remain secure.
+- No public database access exists.
+- No unauthorized student data exposure exists.
+
+### Student Portal
+
+Every existing tab works.
+
+No:
+
+```text
+blank page
+infinite spinner
+permission error
+broken route
+undefined data
+fake data
+```
+
+### APIs
+
+Every required production API/service works end-to-end.
+
+### Data
+
+Existing data remains intact.
+
+No duplicate records are created.
+
+No data is lost.
+
+### Security
+
+No authentication bypass.
+
+No role escalation.
+
+No exposed secrets.
+
+No public Firestore.
+
+### Production
+
+The final application works on:
+
+```text
+https://mtsmdcat.vercel.app/
+```
+
+---
+
+# 46. FINAL REPORT
+
+After completing the audit and repair, provide a technical report with:
+
+## 1. Root causes discovered
+
+List every actual root cause.
+
+## 2. Repairs performed
+
+List every important repair.
+
+## 3. Authentication
+
+Explain the final authentication/session architecture.
+
+## 4. Registration
+
+Explain how new student registration now works.
+
+## 5. Student profile
+
+Explain why the previous profile failure occurred and how it was repaired.
+
+## 6. Firestore
+
+Explain the `/users` permission issue and the secure resolution.
+
+## 7. API
+
+List repaired API/service connections.
+
+## 8. Student Portal
+
+List every tab tested and its result.
+
+## 9. Admin Portal
+
+Confirm Student List → Student Profile works.
+
+## 10. Security
+
+Confirm that no security rules were weakened.
+
+## 11. Data integrity
+
+Confirm that existing data was preserved.
+
+## 12. Test results
+
+Use:
+
+```text
+PASS
+FAIL
+BLOCKED
+```
+
+Do not use PASS without actual verification.
+
+---
+
+# FINAL DIRECTIVE
+
+This is the **FINAL production repair instruction**.
+
+Do not stop after fixing the first error.
+
+Do not stop after fixing authentication.
+
+Do not stop after making the build successful.
+
+Do not stop after making one Student account work.
+
+Do not stop after making the Student Profile page load.
+
+Perform the **complete internal audit of the entire existing MTS application**.
+
+Trace every critical dependency.
+
+Repair every broken internal connection.
+
+Verify every existing Student Portal tab.
+
+Verify registration.
+
+Verify authentication.
+
+Verify sessions.
+
+Verify roles.
+
+Verify Firestore.
+
+Verify APIs.
+
+Verify Admin → Student Profile.
+
+Verify data consistency.
+
+Verify security.
+
+Verify production deployment.
+
+### THE GOAL:
+
+```text
+EXISTING MTS SYSTEM
+        ↓
+FULL INTERNAL AUDIT
+        ↓
+ROOT-CAUSE REPAIR
+        ↓
+EXISTING DATA PRESERVED
+        ↓
+ALL INTERNAL SERVICES CONNECTED
+        ↓
+ALL ROLES WORKING
+        ↓
+NEW STUDENT REGISTRATION WORKING
+        ↓
+MULTI-STUDENT LOGIN WORKING
+        ↓
+STUDENT PROFILE WORKING
+        ↓
+ADMIN STUDENT PROFILE WORKING
+        ↓
+EVERY STUDENT TAB WORKING
+        ↓
+EVERY REQUIRED API WORKING
+        ↓
+SECURITY VERIFIED
+        ↓
+END-TO-END PRODUCTION TEST
+        ↓
+MTS PRODUCTION READY
+```
+
+**Do not rebuild. Do not fake. Do not bypass. Do not weaken security. Do not delete data. Diagnose the existing system and repair it properly.**

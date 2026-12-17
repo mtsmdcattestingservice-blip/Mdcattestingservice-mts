@@ -16,8 +16,10 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { auth } from '../services/firebase';
 import { useMtsAuth } from '../context/AuthContext';
 import {
+  listBackendUsersForAdmin,
   listFirestoreUsersForAdmin,
   requestPasswordReset,
   updateFirestoreUserRoleAndStatus,
@@ -371,9 +373,14 @@ export const StudentRouteSignInView: React.FC<{
   onAuthenticated: (profile: MtsUserProfile) => void;
   onExitPublic: () => void;
 }> = ({ onAuthenticated, onExitPublic }) => {
-  const { signInStudent } = useMtsAuth();
+  const { signInStudent, registerStudent } = useMtsAuth();
+  const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [regName, setRegName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regPassword, setRegPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -391,6 +398,25 @@ export const StudentRouteSignInView: React.FC<{
       onAuthenticated(profile);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Incorrect email/ID or password. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const { profile } = await registerStudent({
+        name: regName,
+        email: regEmail,
+        phone: regPhone,
+        password: regPassword,
+      });
+      onAuthenticated(profile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to register student account. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -424,9 +450,13 @@ export const StudentRouteSignInView: React.FC<{
               className="w-9 h-9 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"
             />
             <div>
-              <h1 className="text-base font-bold">MTS Student Login</h1>
+              <h1 className="text-base font-bold">
+                {authTab === 'login' ? 'MTS Student Login' : 'Create MTS Student Account'}
+              </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sign in with your MTS Student account
+                {authTab === 'login'
+                  ? 'Sign in with your MTS Student account'
+                  : 'Register once to receive your permanent MTS Student ID'}
               </p>
             </div>
           </div>
@@ -439,6 +469,38 @@ export const StudentRouteSignInView: React.FC<{
           </button>
         </div>
 
+        <div className="grid grid-cols-2 rounded-lg bg-slate-100 dark:bg-slate-900 p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              setAuthTab('login');
+              setError(null);
+            }}
+            className={`py-2 rounded-md transition-colors cursor-pointer ${
+              authTab === 'login'
+                ? 'bg-white dark:bg-[#162445] text-[#071A3D] dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAuthTab('register');
+              setError(null);
+              setShowReset(false);
+            }}
+            className={`py-2 rounded-md transition-colors cursor-pointer ${
+              authTab === 'register'
+                ? 'bg-white dark:bg-[#162445] text-[#071A3D] dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            New Student Register
+          </button>
+        </div>
+
         {error && (
           <div
             role="alert"
@@ -448,61 +510,134 @@ export const StudentRouteSignInView: React.FC<{
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="route-stu-id" className="block text-xs font-medium mb-1">
-              Student Email / Student ID
-            </label>
-            <input
-              id="route-stu-id"
-              type="text"
-              autoComplete="username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="student@email.com or MTS-2026-001"
-              className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label htmlFor="route-stu-pass" className="block text-xs font-medium">
-                Password
+        {authTab === 'login' ? (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="route-stu-id" className="block text-xs font-medium mb-1">
+                Student Email / Student ID
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowReset((p) => !p);
-                  if (identifier.includes('@')) setResetEmail(identifier);
-                  setResetStatus(null);
-                }}
-                className="text-[11px] font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
-              >
-                {showReset ? 'Hide Reset' : 'Forgot Password'}
-              </button>
+              <input
+                id="route-stu-id"
+                type="text"
+                autoComplete="username"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="student@email.com or MTS-2026-001"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
             </div>
-            <input
-              id="route-stu-pass"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
-            />
-          </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#0D47C9] hover:bg-[#0A3BA8] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
-          >
-            <LogIn className="w-3.5 h-3.5" />
-            {submitting ? 'Signing In…' : 'Sign In'}
-          </button>
-        </form>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="route-stu-pass" className="block text-xs font-medium">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowReset((p) => !p);
+                    if (identifier.includes('@')) setResetEmail(identifier);
+                    setResetStatus(null);
+                  }}
+                  className="text-[11px] font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
+                >
+                  {showReset ? 'Hide Reset' : 'Forgot Password'}
+                </button>
+              </div>
+              <input
+                id="route-stu-pass"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
+            </div>
 
-        {showReset && (
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#0D47C9] hover:bg-[#0A3BA8] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              {submitting ? 'Signing In…' : 'Sign In'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleRegister} className="space-y-3.5">
+            <div>
+              <label htmlFor="route-reg-name" className="block text-xs font-medium mb-1">
+                Full Name
+              </label>
+              <input
+                id="route-reg-name"
+                type="text"
+                autoComplete="name"
+                required
+                value={regName}
+                onChange={(e) => setRegName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
+            </div>
+            <div>
+              <label htmlFor="route-reg-email" className="block text-xs font-medium mb-1">
+                Email Address
+              </label>
+              <input
+                id="route-reg-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={regEmail}
+                onChange={(e) => setRegEmail(e.target.value)}
+                placeholder="student@example.com"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
+            </div>
+            <div>
+              <label htmlFor="route-reg-phone" className="block text-xs font-medium mb-1">
+                WhatsApp Phone Number
+              </label>
+              <input
+                id="route-reg-phone"
+                type="tel"
+                autoComplete="tel"
+                value={regPhone}
+                onChange={(e) => setRegPhone(e.target.value)}
+                placeholder="03XXXXXXXXX"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
+            </div>
+            <div>
+              <label htmlFor="route-reg-pass" className="block text-xs font-medium mb-1">
+                Create Password (minimum 8 characters)
+              </label>
+              <input
+                id="route-reg-pass"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={regPassword}
+                onChange={(e) => setRegPassword(e.target.value)}
+                placeholder="Choose a strong password"
+                className="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              {submitting ? 'Creating Account…' : 'Create Student Account'}
+            </button>
+          </form>
+        )}
+
+        {authTab === 'login' && showReset && (
           <form
             onSubmit={handleReset}
             className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3.5 space-y-2.5"
@@ -732,12 +867,22 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
   >({});
 
   const actorIsSuperAdmin = isSuperAdminRole(currentAdmin.role);
+  const canQueryLiveFirestore =
+    currentAdmin.authProvider === 'firebase' && Boolean(auth.currentUser);
+  const [directorySource, setDirectorySource] = useState<'firestore' | 'mts_database'>(
+    canQueryLiveFirestore ? 'firestore' : 'mts_database'
+  );
 
   const loadUsers = async () => {
     setLoading(true);
     setError(null);
     try {
-      const list = await listFirestoreUsersForAdmin();
+      const useFirestore =
+        currentAdmin.authProvider === 'firebase' && Boolean(auth.currentUser);
+      const list = useFirestore
+        ? await listFirestoreUsersForAdmin()
+        : await listBackendUsersForAdmin();
+      setDirectorySource(useFirestore ? 'firestore' : 'mts_database');
       setUsers(list);
       const nextDrafts: Record<
         string,
@@ -764,7 +909,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
 
   useEffect(() => {
     void loadUsers();
-  }, []);
+  }, [currentAdmin.uid, currentAdmin.authProvider]);
 
   const handleSave = async (u: ManagedFirestoreUserRecord) => {
     const draft = drafts[u.uid];
@@ -777,15 +922,31 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
     setStatusMsg(null);
     setError(null);
     try {
-      await updateFirestoreUserRoleAndStatus(u.uid, {
-        role: draft.role,
-        status: draft.status,
-        studentId: draft.studentId || undefined,
-      });
-      setStatusMsg(`Updated role (${draft.role}) and status (${draft.status}) in Firestore.`);
+      if (directorySource === 'firestore' && auth.currentUser) {
+        await updateFirestoreUserRoleAndStatus(u.uid, {
+          role: draft.role,
+          status: draft.status,
+          studentId: draft.studentId || undefined,
+        });
+        setStatusMsg(`Updated role (${draft.role}) and status (${draft.status}) in Firestore.`);
+      } else {
+        const resp = await fetch(`/api/admin/students/${encodeURIComponent(u.uid)}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            accountStatus: draft.status === 'active' ? 'ACTIVE' : 'SUSPENDED',
+          }),
+        });
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to update account status.');
+        }
+        setStatusMsg(`Updated student account status (${draft.status}) in MTS Database.`);
+      }
       await loadUsers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update user role in Firestore.');
+      setError(err instanceof Error ? err.message : 'Failed to update user account.');
     } finally {
       setSavingUid(null);
     }
@@ -797,7 +958,15 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
         <div>
           <h2 className="text-xl font-bold text-white">MTS User Accounts & Role Management</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Live Firestore <code className="text-teal-300">users/&#123;uid&#125;</code> directory enforced by production Firestore Security Rules. Assign authorized <code className="text-teal-300">student</code>, <code className="text-teal-300">teacher</code>, <code className="text-teal-300">staff</code>, or <code className="text-teal-300">admin</code> roles here.
+            {directorySource === 'firestore' ? (
+              <>
+                Live Firestore <code className="text-teal-300">users/&#123;uid&#125;</code> directory enforced by production Firestore Security Rules.
+              </>
+            ) : (
+              <>
+                Authenticated MTS Student &amp; Account Directory served via verified administrator session (Firestore rules remain protected; zero unauthenticated reads).
+              </>
+            )}
           </p>
         </div>
         <button
@@ -809,12 +978,6 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
           Refresh Directory
         </button>
       </div>
-
-      {currentAdmin.authProvider === 'backend_legacy' && (
-        <div className="p-3.5 rounded-lg bg-amber-950/60 border border-amber-700 text-xs text-amber-200">
-          You are currently signed in through the legacy server admin session. Sign in with your verified MTS Administrator email/password account to manage live Firestore user roles directly.
-        </div>
-      )}
 
       {statusMsg && (
         <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-700 text-xs text-emerald-200 flex items-center gap-2">

@@ -687,6 +687,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   };
 
   useEffect(() => {
+    setEditProfileName(student.name);
+    setEditProfilePhone(student.phone || '');
+    void fetchMistakesAndResults();
+  }, [student.studentId, student.name, student.phone]);
+
+  useEffect(() => {
     fetchPdfChaptersCatalog();
     fetch('/api/uploaded-notes')
       .then((r) => (r.ok ? r.json() : null))
@@ -5004,17 +5010,27 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   <button
                     type="button"
                     onClick={async () => {
-                      const resp = await fetch(`/api/student/${student.studentId}/profile`, {
-                        method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ name: editProfileName, phone: editProfilePhone }),
-                      });
-                      const data = await resp.json();
-                      if (resp.ok && data.student) {
-                        onUpdateStudent(data.student);
-                        setProfileSaveMsg(
-                          `Profile saved! Access ID ${data.student.studentId} remains permanently ${data.student.accessIdStatus || 'ACTIVE'}.`
-                        );
+                      setProfileSaveMsg(null);
+                      try {
+                        const resp = await fetch(`/api/student/${encodeURIComponent(student.studentId)}/profile`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'same-origin',
+                          body: JSON.stringify({ name: editProfileName, phone: editProfilePhone }),
+                        });
+                        const data = await resp.json().catch(() => ({}));
+                        if (resp.ok && data.student) {
+                          onUpdateStudent(data.student);
+                          setProfileSaveMsg(
+                            `Profile saved! Access ID ${data.student.studentId} remains permanently ${data.student.accessIdStatus || 'ACTIVE'}.`
+                          );
+                        } else {
+                          setProfileSaveMsg(
+                            data.error || `Unable to save profile changes (HTTP ${resp.status}). Please sign in again.`
+                          );
+                        }
+                      } catch {
+                        setProfileSaveMsg('Network error while saving profile changes. Please try again.');
                       }
                     }}
                     className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold"
