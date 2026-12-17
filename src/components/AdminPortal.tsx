@@ -22,6 +22,7 @@ import {
   Globe,
   ShieldCheck,
   BookOpen,
+  Trash2,
 } from 'lucide-react';
 import { AdminIntelligenceSuite, type AdminIntelligenceTab } from './AdminIntelligenceSuite';
 import { GoogleClassroomWorkspace } from './GoogleClassroomWorkspace';
@@ -104,6 +105,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     | 'audit'
   >(currentAdmin.authProvider === 'firebase' ? 'firebase-users' : 'students');
   const [inspectProfileStudentId, setInspectProfileStudentId] = useState<string | null>(null);
+  const [studentPendingDelete, setStudentPendingDelete] = useState<StudentAccount | null>(null);
+  const [deletingStudent, setDeletingStudent] = useState(false);
+  const [deleteStudentError, setDeleteStudentError] = useState<string | null>(null);
   const [accessIdReasons, setAccessIdReasons] = useState<Record<string, string>>({});
 
   const [students, setStudents] = useState<StudentAccount[]>([]);
@@ -1286,6 +1290,19 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                   Deactivate ID
                                 </button>
                               )}
+
+                              <button
+                                type="button"
+                                disabled={deletingStudent}
+                                onClick={() => {
+                                  setDeleteStudentError(null);
+                                  setStudentPendingDelete(s);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-rose-600/90 hover:bg-rose-600 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Student
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -2797,6 +2814,108 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           studentId={inspectProfileStudentId}
           onClose={() => setInspectProfileStudentId(null)}
         />
+      )}
+
+      {studentPendingDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-student-dialog-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#101B33] p-6 text-slate-100 shadow-2xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-rose-950/80 border border-rose-800 p-2 text-rose-400 shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 id="delete-student-dialog-title" className="text-base font-bold text-white">
+                  Delete Student?
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Are you sure you want to delete this student? This action will permanently remove
+                  the student&apos;s account and associated student data according to the MTS
+                  deletion policy.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-[#0B1324] p-3.5 text-xs space-y-1">
+              <div className="font-semibold text-white">{studentPendingDelete.name}</div>
+              <div className="font-mono-tabular text-teal-400">{studentPendingDelete.studentId}</div>
+              <div className="text-slate-400">{studentPendingDelete.email}</div>
+            </div>
+
+            {deleteStudentError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-rose-800 bg-rose-950/60 p-3 text-xs text-rose-200"
+              >
+                {deleteStudentError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={deletingStudent}
+                onClick={() => {
+                  if (deletingStudent) return;
+                  setStudentPendingDelete(null);
+                  setDeleteStudentError(null);
+                }}
+                className="px-4 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingStudent}
+                onClick={async () => {
+                  if (deletingStudent || !studentPendingDelete) return;
+                  const target = studentPendingDelete;
+                  setDeletingStudent(true);
+                  setDeleteStudentError(null);
+                  try {
+                    const resp = await fetch(`/api/admin/students/${encodeURIComponent(target.id)}`, {
+                      method: 'DELETE',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'same-origin',
+                      body: JSON.stringify({ confirmStudentId: target.studentId }),
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok || !data?.deleted) {
+                      console.error('[MTS Admin] Failed to delete student:', resp.status, data);
+                      setDeleteStudentError(
+                        data?.error || 'Unable to delete student. Please try again.'
+                      );
+                      return;
+                    }
+                    setStudents((prev) => prev.filter((item) => item.id !== target.id));
+                    if (inspectProfileStudentId === target.studentId) {
+                      setInspectProfileStudentId(null);
+                    }
+                    setStudentPendingDelete(null);
+                    setStudentRowMsg(
+                      `Deleted student ${target.name} (${target.studentId}).`
+                    );
+                    loadAdminOverview();
+                    onRefreshBootstrap();
+                  } catch (err) {
+                    console.error('[MTS Admin] Network error deleting student:', err);
+                    setDeleteStudentError('Unable to delete student. Please try again.');
+                  } finally {
+                    setDeletingStudent(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-xs font-bold text-white cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {deletingStudent ? 'Deleting...' : 'Delete Student'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

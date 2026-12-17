@@ -6785,16 +6785,112 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
     res.json({ student: safe });
   });
 
-  // Part 4.4 Explicit Immutability Guard: Issued Student IDs can NEVER be deleted or reassigned
+  // Secure Admin/Super Admin Single-Student Deletion (verified server-side RBAC, stable ID match, precise scope, audit logged)
   app.delete('/api/admin/students/:id', (req, res) => {
-    const guard = validateStudentMutationPermissions({
-      actorRole: String(req.body?.actorRole || 'ADMIN'),
-      attemptedDeletion: true,
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required to delete a student account.' });
+      return;
+    }
+    if (session.role !== 'admin' && session.role !== 'super_admin') {
+      res.status(403).json({
+        error: 'Access denied: Only authorized MTS Administrators may delete student accounts.',
+      });
+      return;
+    }
+
+    const rawIdentifier = String(req.params.id || '').trim();
+    const cleanIdentifier = rawIdentifier.toLowerCase();
+    const confirmStudentId = String(req.body?.confirmStudentId || '').trim();
+
+    if (!cleanIdentifier) {
+      res.status(400).json({ error: 'A valid student identifier is required.' });
+      return;
+    }
+
+    const studentIdx = db.students.findIndex(
+      (s) => s.id.toLowerCase() === cleanIdentifier || s.studentId.toLowerCase() === cleanIdentifier
+    );
+    if (studentIdx === -1) {
+      res.status(404).json({ error: 'Student account not found or already deleted.' });
+      return;
+    }
+
+    const target = db.students[studentIdx];
+
+    if (confirmStudentId && confirmStudentId.toLowerCase() !== target.studentId.toLowerCase()) {
+      res.status(409).json({
+        error: 'Selected student mismatch. Please refresh the student list and try again.',
+      });
+      return;
+    }
+
+    const targetEmail = (target.email || '').trim().toLowerCase();
+    if (
+      targetEmail === db.adminCredentials.email.toLowerCase() ||
+      targetEmail === MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL
+    ) {
+      res.status(403).json({ error: 'System administrator accounts cannot be deleted.' });
+      return;
+    }
+
+    const sidLower = target.studentId.toLowerCase();
+    const idLower = target.id.toLowerCase();
+    const matchesTargetStudent = (value?: string) => {
+      const normalized = (value || '').trim().toLowerCase();
+      return normalized === sidLower || normalized === idLower;
+    };
+
+    // Precisely remove only the selected student and their own student-scoped records
+    db.students.splice(studentIdx, 1);
+    db.questionAttempts = (db.questionAttempts || []).filter((a) => !matchesTargetStudent(a.studentId));
+    db.flpResults = (db.flpResults || []).filter((r) => !matchesTargetStudent(r.studentId));
+    db.studyTimetables = (db.studyTimetables || []).filter((t) => !matchesTargetStudent(t.studentId));
+    db.studentContentExposures = (db.studentContentExposures || []).filter(
+      (e) => !matchesTargetStudent(e.studentId)
+    );
+    if (Array.isArray(db.managedTestAttempts)) {
+      db.managedTestAttempts = db.managedTestAttempts.filter((a) => !matchesTargetStudent(a.studentId));
+    }
+    if (Array.isArray(db.noteDownloadEvents)) {
+      db.noteDownloadEvents = db.noteDownloadEvents.filter((n) => !matchesTargetStudent(n.studentId));
+    }
+    if (Array.isArray(db.examIntegrityIncidents)) {
+      db.examIntegrityIncidents = db.examIntegrityIncidents.filter((i) => !matchesTargetStudent(i.studentId));
+    }
+    if (Array.isArray(db.studentActivityEvents)) {
+      db.studentActivityEvents = db.studentActivityEvents.filter((e) => !matchesTargetStudent(e.studentId));
+    }
+
+    const deletedAt = new Date().toISOString();
+    appendAudit({
+      actor_id: session.email,
+      actor_role: session.role.toUpperCase(),
+      action: 'STUDENT_DELETED',
+      entity_type: 'STUDENT_ACCOUNT',
+      entity_id: target.studentId,
+      before_state: `id=${target.id}, name=${target.name}, email=${target.email}`,
+      after_state: 'DELETED',
+      result: 'SUCCESS',
+      detail: `Administrator ${session.email} permanently deleted student ${target.name} (${target.studentId}).`,
     });
-    res.status(403).json({
-      error:
-        guard.error ||
-        'Issued permanent MTS Student IDs cannot be deleted or reassigned. Only Super Admin may suspend an account with a documented audit reason.',
+    db.auditLogs.unshift({
+      id: `log_del_stu_${Date.now()}`,
+      actor: session.email,
+      action: 'STUDENT_DELETED',
+      detail: `Permanently deleted student ${target.name} (${target.studentId}, ${target.email}).`,
+      timestamp: deletedAt,
+    });
+    saveDb();
+
+    res.json({
+      deleted: true,
+      deletedStudent: {
+        id: target.id,
+        studentId: target.studentId,
+        name: target.name,
+        email: target.email,
+      },
     });
   });
 
