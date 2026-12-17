@@ -3276,125 +3276,12 @@ export function createMtsApiApp(): express.Express {
     res.json({ student: safeStudent });
   });
 
-  // 2b. Atomic Zero-Duplication New Student Registration (creates canonical StudentAccount + HttpOnly session)
-  app.post('/api/auth/register', (req, res) => {
-    const { name, email, phone, password } = req.body as {
-      name?: string;
-      email?: string;
-      phone?: string;
-      password?: string;
-    };
-
-    const cleanName = (name || '').trim();
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const cleanPhone = (phone || '').trim();
-    const cleanPassword = (password || '').trim();
-
-    if (!cleanName || cleanName.length < 2) {
-      res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
-      return;
-    }
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      res.status(400).json({ error: 'Please enter a valid email address.' });
-      return;
-    }
-    if (cleanPassword.length < 8) {
-      res.status(400).json({ error: 'Password must be at least 8 characters long.' });
-      return;
-    }
-    if (
-      cleanEmail === db.adminCredentials.email.toLowerCase() ||
-      cleanEmail === MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL
-    ) {
-      res.status(409).json({ error: 'This email address is reserved for MTS administration. Please sign in through the Admin portal.' });
-      return;
-    }
-
-    const existingByEmail = db.students.find((s) => s.email.trim().toLowerCase() === cleanEmail);
-    if (existingByEmail) {
-      res.status(409).json({
-        error: `An MTS student account with this email already exists (Student ID: ${existingByEmail.studentId}). Please sign in instead.`,
-        code: 'DUPLICATE_EMAIL',
-      });
-      return;
-    }
-
-    const phoneDigits = normalizePhoneDigits(cleanPhone);
-    if (phoneDigits.length >= 10) {
-      const existingByPhone = db.students.find(
-        (s) => normalizePhoneDigits(s.phone).length >= 10 && normalizePhoneDigits(s.phone) === phoneDigits
-      );
-      if (existingByPhone) {
-        res.status(409).json({
-          error: `An MTS student account with this phone number already exists (Student ID: ${existingByPhone.studentId}). Please sign in or recover your Student ID.`,
-          code: 'DUPLICATE_PHONE',
-        });
-        return;
-      }
-    }
-
-    const permanentStudentId = allocateNextPermanentStudentId();
-    const nowIso = new Date().toISOString();
-    const startDate = nowIso.slice(0, 10);
-    const expiryDate = new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10);
-
-    const newStudent: StudentAccount & { passwordHash: string } = {
-      id: `stu_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
-      studentId: permanentStudentId,
-      name: cleanName.slice(0, 120),
-      email: cleanEmail,
-      phone: cleanPhone.slice(0, 32),
-      profilePhoto: '',
-      passwordHash: hashPassword(cleanPassword),
-      accountStatus: 'ACTIVE',
-      accessIdStatus: 'ACTIVE',
-      subscriptionStatus: 'ACTIVE',
-      role: 'STUDENT',
-      planName: db.settings.subscriptionPlanName || 'MTS MDCAT Mastery',
-      startDate,
-      expiryDate,
-      studyStreak: 1,
-      createdAt: nowIso,
-      lastLoginAt: nowIso,
-      completedSectionIds: [],
-      bookmarkedSectionIds: [],
-      bookmarkedQuestionIds: [],
-      uploadedDocuments: [],
-      documentUploadStatus: 'NONE',
-      customTestSlots: buildDefaultTenSelfCustomTestSlots(),
-    };
-
-    db.students.unshift(newStudent);
-    if (!Array.isArray(db.studentActivityEvents)) db.studentActivityEvents = [];
-    db.studentActivityEvents.unshift({
-      id: `act_reg_${Date.now()}`,
-      studentId: permanentStudentId,
-      category: 'APPLICATION',
-      summary: `New student registered directly and issued permanent Student ID ${permanentStudentId}.`,
-      timestamp: nowIso,
+  // 2b. Public Student Self-Registration is disabled — only MTS Administration can issue student accounts
+  app.post('/api/auth/register', (_req, res) => {
+    res.status(403).json({
+      error:
+        'Public student self-registration is disabled. Student login credentials are issued exclusively by MTS Administration.',
     });
-    appendAudit({
-      actor_id: permanentStudentId,
-      actor_role: 'STUDENT',
-      action: 'STUDENT_SELF_REGISTERED',
-      entity_type: 'STUDENT_ACCOUNT',
-      entity_id: permanentStudentId,
-      after_state: `email=${cleanEmail}, accessIdStatus=ACTIVE`,
-      detail: `Registered new student ${cleanName} (${permanentStudentId}).`,
-    });
-    saveDb();
-
-    setMtsSessionCookie(req, res, {
-      role: 'student',
-      email: newStudent.email,
-      uid: newStudent.id,
-      studentId: newStudent.studentId,
-      displayName: newStudent.name,
-      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
-    });
-
-    const { passwordHash: _ph, ...safeStudent } = newStudent;
-    res.status(201).json({ ok: true, student: safeStudent });
   });
 
   // Verify active student session & independent Access ID status across reloads/logins (Auth & Ownership guarded)
@@ -12100,8 +11987,65 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+    // In Vite 8 middleware mode with HMR/WS disabled, /@vite/client is still injected for CSS
+    // style helpers (updateStyle/removeStyle) and import.meta.hot, and unconditionally opens a
+    // WebSocket that fails behind HTTP-only preview proxies. Serve a clean zero-WebSocket shim
+    // with the exact same ES module exports so styles and modules load with zero console errors.
+    app.get('/@vite/client', (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(`const sheetsMap = new Map();
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('style[data-vite-dev-id]').forEach((el) => {
+    sheetsMap.set(el.getAttribute('data-vite-dev-id'), el);
+  });
+}
+export function updateStyle(id, content) {
+  if (typeof document === 'undefined') return;
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else if (style.textContent !== content) {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  const style = sheetsMap.get(id);
+  if (style && style.parentNode) {
+    style.parentNode.removeChild(style);
+  }
+  sheetsMap.delete(id);
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export function injectQuery(url, queryToInject) {
+  if (!url || (url[0] !== '.' && url[0] !== '/')) return url;
+  const pathname = url.replace(/[?#].*$/, '');
+  const { search, hash } = new URL(url, 'http://vite.dev');
+  return pathname + '?' + queryToInject + (search ? '&' + search.slice(1) : '') + (hash || '');
+}
+export class ErrorOverlay extends HTMLElement {}
+`);
     });
     app.use(vite.middlewares);
   }

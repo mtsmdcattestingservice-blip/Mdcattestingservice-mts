@@ -1,9 +1,7 @@
 import {
-  createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
-  updateProfile,
   type User,
 } from 'firebase/auth';
 import {
@@ -292,87 +290,6 @@ export async function loginStudentWithCredentials(
   }
 
   throw new Error('Please sign in using your registered MTS email address and password.');
-}
-
-export async function registerStudentWithCredentials(input: {
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-}): Promise<{
-  profile: MtsUserProfile;
-  studentAccount: StudentAccount;
-}> {
-  const name = input.name.trim();
-  const email = input.email.trim().toLowerCase();
-  const phone = input.phone.trim();
-  const password = input.password;
-
-  if (!name || name.length < 2) {
-    throw new Error('Please enter your full name (at least 2 characters).');
-  }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error('Please enter a valid email address.');
-  }
-  if (password.trim().length < 8) {
-    throw new Error('Password must be at least 8 characters long.');
-  }
-
-  // 1. Authoritative zero-duplication registration on MTS backend (allocates permanent MTS-2026-XXXXXX ID + HttpOnly session)
-  const resp = await fetch('/api/auth/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, phone, password }),
-  });
-  const parsed = await safeParseJsonResponse<{ ok?: boolean; student?: StudentAccount; error?: string }>(resp);
-  if (!parsed.isJson) {
-    throw new Error('Registration service is temporarily unavailable. Please try again in a moment.');
-  }
-  if (!parsed.ok || !parsed.data?.student) {
-    throw new Error(parsed.data?.error || 'Unable to complete registration. Please check your details.');
-  }
-
-  const stu = parsed.data.student;
-
-  // 2. Opportunistically sync with Firebase Auth + Firestore if Email/Password is enabled (never creates partial failure if disabled)
-  let authProvider: 'firebase' | 'backend_legacy' = 'backend_legacy';
-  let resolvedUid = stu.id || stu.studentId;
-  try {
-    const fbCred = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(fbCred.user, { displayName: stu.name }).catch(() => {});
-    resolvedUid = fbCred.user.uid;
-    authProvider = 'firebase';
-    if (fbCred.user.emailVerified) {
-      await setDoc(doc(db, 'users', fbCred.user.uid), {
-        uid: fbCred.user.uid,
-        email: stu.email,
-        displayName: stu.name,
-        role: 'student',
-        status: 'active',
-        studentId: stu.studentId,
-        phone: stu.phone || '',
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      }).catch(() => {});
-    }
-  } catch {
-    // Firebase Email/Password disabled or already registered — backend session & canonical StudentAccount are already active
-  }
-
-  return {
-    studentAccount: stu,
-    profile: {
-      uid: resolvedUid,
-      email: stu.email,
-      displayName: stu.name,
-      role: 'student',
-      status: 'active',
-      studentId: stu.studentId,
-      phone: stu.phone,
-      authProvider,
-      emailVerified: true,
-    },
-  };
 }
 
 async function tryLegacyStudentBackendLogin(

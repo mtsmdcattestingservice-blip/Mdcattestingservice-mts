@@ -60087,6 +60087,48 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_1797534136573_1cc900",
+      "actor": "MTS-TMP-36355",
+      "action": "FAILED_STUDENT_LOGIN",
+      "detail": "Failed student login attempt for identifier MTS-TMP-36355.",
+      "timestamp": "2026-12-17T19:02:16.573Z"
+    },
+    {
+      "id": "log_del_stu_1797534136538",
+      "actor": "mtsadmin@gmail.com",
+      "action": "STUDENT_DELETED",
+      "detail": "Permanently deleted student Temp Verify Student (MTS-TMP-36355, verify_temp_1797534136355@example.com).",
+      "timestamp": "2026-12-17T19:02:16.538Z"
+    },
+    {
+      "id": "aud_1797534136538_dddf44",
+      "actor": "mtsadmin@gmail.com",
+      "action": "STUDENT_DELETED",
+      "detail": "Administrator mtsadmin@gmail.com permanently deleted student Temp Verify Student (MTS-TMP-36355).",
+      "timestamp": "2026-12-17T19:02:16.538Z"
+    },
+    {
+      "id": "aud_1797534136409_c19f32",
+      "actor": "mtsadmin@gmail.com",
+      "action": "STUDENT_CREATED_ACTIVE",
+      "detail": "Created permanently ACTIVE student account & Access ID MTS-TMP-36355 (Temp Verify Student). Immediate login enabled.",
+      "timestamp": "2026-12-17T19:02:16.409Z"
+    },
+    {
+      "id": "log_1797534136300",
+      "actor": "mtsadmin@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "detail": "Super Admin authenticated into MTS Control Center.",
+      "timestamp": "2026-12-17T19:02:16.300Z"
+    },
+    {
+      "id": "log_1797534101134",
+      "actor": "mtsadmin@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "detail": "Super Admin authenticated into MTS Control Center.",
+      "timestamp": "2026-12-17T19:01:41.134Z"
+    },
+    {
       "id": "log_1797498741762",
       "actor": "mtsadmin@gmail.com",
       "action": "ADMIN_LOGIN",
@@ -61647,6 +61689,58 @@
     }
   ],
   "auditChainLogs": [
+    {
+      "id": "aud_1797534136573_1cc900",
+      "audit_id": "aud_1797534136573_1cc900",
+      "timestamp": "2026-12-17T19:02:16.573Z",
+      "actor": "MTS-TMP-36355",
+      "actor_id": "MTS-TMP-36355",
+      "actor_role": "ANONYMOUS",
+      "action": "FAILED_STUDENT_LOGIN",
+      "entity_type": "STUDENT_AUTH",
+      "entity_id": "MTS-TMP-36355",
+      "request_id": "req_39b6f07a",
+      "result": "DENIED",
+      "detail": "Failed student login attempt for identifier MTS-TMP-36355.",
+      "prev_hash": "3d0623b50ead9f01ee085b816021afcdeb346c33988f01bfffae1d7bec58087a",
+      "entry_hash": "3efbe8eeeea818824f881a3a61be00d58431d329c9cbd2c650829972c532dfaf"
+    },
+    {
+      "id": "aud_1797534136538_dddf44",
+      "audit_id": "aud_1797534136538_dddf44",
+      "timestamp": "2026-12-17T19:02:16.538Z",
+      "actor": "mtsadmin@gmail.com",
+      "actor_id": "mtsadmin@gmail.com",
+      "actor_role": "SUPER_ADMIN",
+      "action": "STUDENT_DELETED",
+      "entity_type": "STUDENT_ACCOUNT",
+      "entity_id": "MTS-TMP-36355",
+      "before_state": "id=stu_1797534136360, name=Temp Verify Student, email=verify_temp_1797534136355@example.com",
+      "after_state": "DELETED",
+      "request_id": "req_054f1d7f",
+      "result": "SUCCESS",
+      "detail": "Administrator mtsadmin@gmail.com permanently deleted student Temp Verify Student (MTS-TMP-36355).",
+      "prev_hash": "c304158bdfeb3d1ee5ee0033f0816e70868ca3a30e54b8b17e05c4f81ea5dea3",
+      "entry_hash": "3d0623b50ead9f01ee085b816021afcdeb346c33988f01bfffae1d7bec58087a"
+    },
+    {
+      "id": "aud_1797534136409_c19f32",
+      "audit_id": "aud_1797534136409_c19f32",
+      "timestamp": "2026-12-17T19:02:16.409Z",
+      "actor": "mtsadmin@gmail.com",
+      "actor_id": "mtsadmin@gmail.com",
+      "actor_role": "SUPER_ADMIN",
+      "action": "STUDENT_CREATED_ACTIVE",
+      "entity_type": "STUDENT_ACCESS_ID",
+      "entity_id": "MTS-TMP-36355",
+      "before_state": "CREATED",
+      "after_state": "ACTIVE",
+      "request_id": "req_64feb168",
+      "result": "SUCCESS",
+      "detail": "Created permanently ACTIVE student account & Access ID MTS-TMP-36355 (Temp Verify Student). Immediate login enabled.",
+      "prev_hash": "e468273af9e535c442c62db1514ed4590810f065195eb80bea68048bb2b4f5cd",
+      "entry_hash": "c304158bdfeb3d1ee5ee0033f0816e70868ca3a30e54b8b17e05c4f81ea5dea3"
+    },
     {
       "id": "aud_1797493318831_9fc27f",
       "audit_id": "aud_1797493318831_9fc27f",

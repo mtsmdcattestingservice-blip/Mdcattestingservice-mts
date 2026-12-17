@@ -6,7 +6,6 @@ import {
   loginStaffOrAdminWithCredentials,
   loginStudentWithCredentials,
   logoutMtsSession,
-  registerStudentWithCredentials,
   resolveFirestoreUserProfile,
   syncFirebaseSessionWithBackend,
   type MtsUserProfile,
@@ -27,10 +26,6 @@ interface AuthContextValue {
   studentAccount: StudentAccount | null;
   authError: string | null;
   signInStudent: (identifier: string, password: string) => Promise<MtsUserProfile>;
-  registerStudent: (input: { name: string; email: string; phone: string; password: string }) => Promise<{
-    profile: MtsUserProfile;
-    studentAccount: StudentAccount;
-  }>;
   signInStaffOrAdmin: (email: string, password: string) => Promise<MtsUserProfile>;
   updateStudentAccount: (updated: StudentAccount) => void;
   logout: () => Promise<void>;
@@ -183,20 +178,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return profile;
   }, []);
 
-  const registerStudent = useCallback(
-    async (input: { name: string; email: string; phone: string; password: string }) => {
-      setAuthError(null);
-      clearStudentBrowserCache();
-      const { profile, studentAccount: stu } = await registerStudentWithCredentials(input);
-      const normalized = normalizeStudentAccount(stu)!;
-      setUser(profile);
-      setStudentAccount(normalized);
-      setStatus('AUTHENTICATED');
-      return { profile, studentAccount: normalized };
-    },
-    []
-  );
-
   const signInStaffOrAdmin = useCallback(async (email: string, password: string) => {
     setAuthError(null);
     clearStudentBrowserCache();
@@ -233,7 +214,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         studentAccount,
         authError,
         signInStudent,
-        registerStudent,
         signInStaffOrAdmin,
         updateStudentAccount,
         logout,
