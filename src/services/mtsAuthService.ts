@@ -256,7 +256,11 @@ export async function loginStudentWithCredentials(
       if (
         fbCode === 'auth/user-not-found' ||
         fbCode === 'auth/invalid-credential' ||
-        fbCode === 'auth/operation-not-allowed'
+        fbCode === 'auth/operation-not-allowed' ||
+        fbCode === 'auth/unauthorized-domain' ||
+        fbCode === 'auth/configuration-not-found' ||
+        fbCode === 'auth/internal-error' ||
+        fbCode === 'auth/network-request-failed'
       ) {
         const legacyResult = await tryLegacyStudentBackendLogin(identifier, password);
         if (legacyResult.status === 'AUTHENTICATED') {
@@ -369,7 +373,11 @@ export async function loginStaffOrAdminWithCredentials(
       if (
         fbCode === 'auth/user-not-found' ||
         fbCode === 'auth/invalid-credential' ||
-        fbCode === 'auth/operation-not-allowed'
+        fbCode === 'auth/operation-not-allowed' ||
+        fbCode === 'auth/unauthorized-domain' ||
+        fbCode === 'auth/configuration-not-found' ||
+        fbCode === 'auth/internal-error' ||
+        fbCode === 'auth/network-request-failed'
       ) {
         const legacyAdmin = await tryLegacyAdminBackendLogin(email, password);
         if (legacyAdmin.status === 'AUTHENTICATED') {

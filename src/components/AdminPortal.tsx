@@ -102,7 +102,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     | 'flps'
     | 'settings'
     | 'audit'
-  >('firebase-users');
+  >(currentAdmin.authProvider === 'firebase' ? 'firebase-users' : 'students');
   const [inspectProfileStudentId, setInspectProfileStudentId] = useState<string | null>(null);
   const [accessIdReasons, setAccessIdReasons] = useState<Record<string, string>>({});
 
@@ -150,7 +150,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [stuId, setStuId] = useState('MTS-2026-015');
   const [stuEmail, setStuEmail] = useState('');
   const [stuPhone, setStuPhone] = useState('');
-  const [stuPass, setStuPass] = useState('MtsStudent@2026');
+  const [stuPass, setStuPass] = useState('');
   const [stuMsg, setStuMsg] = useState<string | null>(null);
   const [createdCredentials, setCreatedCredentials] = useState<{
     name: string;
@@ -1326,7 +1326,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
             <div className="space-y-3">
               {subscriptions.map((sub) => {
                 const customId = subCustomIds[sub.id] ?? sub.desiredStudentId;
-                const customPass = subCustomPasswords[sub.id] ?? 'MtsStudent@2026';
+                const customPass = subCustomPasswords[sub.id] ?? '';
                 return (
                   <div
                     key={sub.id}

@@ -1215,9 +1215,18 @@ function loadOrInitializeDatabase(): MtsDatabase {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw) as MtsDatabase;
       if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 1000) {
+        const hasExplicitEnvAdminPass = Boolean(
+          process.env.MTS_ADMIN_INITIAL_PASSWORD &&
+            process.env.MTS_ADMIN_INITIAL_PASSWORD !== 'MY_MTS_ADMIN_INITIAL_PASSWORD' &&
+            process.env.MTS_ADMIN_INITIAL_PASSWORD.trim().length > 0
+        );
+        const existingHash = parsed.adminCredentials?.passwordHash;
         parsed.adminCredentials = {
-          email: superAdmin.email,
-          passwordHash: superAdmin.passwordHash,
+          email: parsed.adminCredentials?.email || superAdmin.email,
+          passwordHash:
+            !hasExplicitEnvAdminPass && existingHash && existingHash.trim().length > 0
+              ? existingHash
+              : superAdmin.passwordHash,
           role: 'SUPER_ADMIN',
           bootstrappedAt: parsed.adminCredentials?.bootstrappedAt || new Date().toISOString(),
         };
@@ -2805,7 +2814,10 @@ const MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL = 'mtsmdcattestingservice@gmail.com';
 const MTS_SESSION_SECRET =
   process.env.MTS_SESSION_SECRET && process.env.MTS_SESSION_SECRET.trim().length >= 16
     ? process.env.MTS_SESSION_SECRET.trim()
-    : crypto.randomBytes(32).toString('hex');
+    : crypto
+        .createHash('sha256')
+        .update(`${db.adminCredentials.passwordHash}:mts_session_signing_key_v1`)
+        .digest('hex');
 
 interface MtsServerSessionPayload {
   role: 'student' | 'teacher' | 'staff' | 'admin' | 'super_admin';

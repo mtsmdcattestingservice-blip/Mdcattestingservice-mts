@@ -40714,7 +40714,7 @@
         "bio-ch-03"
       ],
       "createdAt": "2026-10-01T08:00:00Z",
-      "lastLoginAt": "2026-12-17T07:41:59.189Z",
+      "lastLoginAt": "2026-12-17T09:12:21.812Z",
       "passwordHash": "0cec0ff7cd27d277db2e185cd42413b1b90c97571521c634ead2b51d3bd1f068",
       "accessIdStatus": "ACTIVE",
       "documentUploadStatus": "NONE",
@@ -60087,6 +60087,20 @@
   ],
   "auditLogs": [
     {
+      "id": "log_1797498741762",
+      "actor": "mtsadmin@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "detail": "Super Admin authenticated into MTS Control Center.",
+      "timestamp": "2026-12-17T09:12:21.762Z"
+    },
+    {
+      "id": "log_1797498720368",
+      "actor": "mtsadmin@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "detail": "Super Admin authenticated into MTS Control Center.",
+      "timestamp": "2026-12-17T09:12:00.368Z"
+    },
+    {
       "id": "aud_1797493318831_9fc27f",
       "actor": "MTS-2026-001",
       "action": "FAILED_STUDENT_LOGIN",
@@ -67844,6 +67858,13 @@
     }
   ],
   "studentActivityEvents": [
+    {
+      "id": "act_login_1797498741812",
+      "studentId": "MTS-2026-001",
+      "category": "LOGIN",
+      "summary": "Authenticated into MTS Student Portal (MTS-2026-001).",
+      "timestamp": "2026-12-17T09:12:21.812Z"
+    },
     {
       "id": "act_login_1797493319189",
       "studentId": "MTS-2026-001",

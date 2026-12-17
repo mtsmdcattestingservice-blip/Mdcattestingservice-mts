@@ -3,7 +3,16 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "{data/mts_database.json,firebase-applet-config.json}"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
     {
       "source": "/((?!assets/|api/|favicon\\.ico|manifest\\.webmanifest|sw\\.js|workbox-.*\\.js|apple-touch-icon\\.png|pwa-.*\\.png).*)",
       "destination": "/index.html"
