@@ -2800,11 +2800,183 @@ function buildQuestionSetPdfBuffer(
   });
 }
 
+const MTS_SESSION_COOKIE_NAME = 'mts_session';
+const MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL = 'mtsmdcattestingservice@gmail.com';
+const MTS_SESSION_SECRET =
+  process.env.MTS_SESSION_SECRET && process.env.MTS_SESSION_SECRET.trim().length >= 16
+    ? process.env.MTS_SESSION_SECRET.trim()
+    : crypto.randomBytes(32).toString('hex');
+
+interface MtsServerSessionPayload {
+  role: 'student' | 'teacher' | 'staff' | 'admin' | 'super_admin';
+  email: string;
+  uid: string;
+  studentId?: string;
+  displayName?: string;
+  exp: number;
+}
+
+function loadFirebaseWebApiKey(): string {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), 'firebase-applet-config.json'), 'utf8');
+    const parsed = JSON.parse(raw) as { apiKey?: string };
+    return typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+const FIREBASE_WEB_API_KEY = loadFirebaseWebApiKey();
+
+function createSignedSessionToken(payload: MtsServerSessionPayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', MTS_SESSION_SECRET).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+function verifySignedSessionToken(token: string | undefined): MtsServerSessionPayload | null {
+  if (!token || !token.includes('.')) return null;
+  const [encoded, sig] = token.split('.');
+  if (!encoded || !sig) return null;
+  const expectedSig = crypto
+    .createHmac('sha256', MTS_SESSION_SECRET)
+    .update(encoded)
+    .digest('base64url');
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as MtsServerSessionPayload;
+    if (!parsed || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookieHeader(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) out[key] = decodeURIComponent(val);
+  }
+  return out;
+}
+
+function readMtsSession(req: express.Request): MtsServerSessionPayload | null {
+  const cookies = parseCookieHeader(req.headers.cookie);
+  const fromCookie = verifySignedSessionToken(cookies[MTS_SESSION_COOKIE_NAME]);
+  if (fromCookie) return fromCookie;
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    return verifySignedSessionToken(bearer);
+  }
+  return null;
+}
+
+function setMtsSessionCookie(req: express.Request, res: express.Response, payload: MtsServerSessionPayload) {
+  const token = createSignedSessionToken(payload);
+  const isHttps =
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').toLowerCase().includes('https') ||
+    process.env.NODE_ENV === 'production';
+  const maxAgeSec = Math.max(60, Math.floor((payload.exp - Date.now()) / 1000));
+  const cookieAttrs = [
+    `${MTS_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${maxAgeSec}`,
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+    ...(isHttps ? ['Secure'] : []),
+  ];
+  res.setHeader('Set-Cookie', cookieAttrs.join('; '));
+}
+
+function clearMtsSessionCookie(req: express.Request, res: express.Response) {
+  const isHttps =
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').toLowerCase().includes('https') ||
+    process.env.NODE_ENV === 'production';
+  const cookieAttrs = [
+    `${MTS_SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'Max-Age=0',
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+    ...(isHttps ? ['Secure'] : []),
+  ];
+  res.setHeader('Set-Cookie', cookieAttrs.join('; '));
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<{
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName: string;
+} | null> {
+  if (!idToken || !FIREBASE_WEB_API_KEY) return null;
+  try {
+    const resp = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as {
+      users?: Array<{
+        localId?: string;
+        email?: string;
+        emailVerified?: boolean;
+        displayName?: string;
+        disabled?: boolean;
+      }>;
+    };
+    const fbUser = data.users?.[0];
+    if (!fbUser || !fbUser.localId || fbUser.disabled) return null;
+    return {
+      uid: fbUser.localId,
+      email: (fbUser.email || '').trim().toLowerCase(),
+      emailVerified: Boolean(fbUser.emailVerified),
+      displayName: fbUser.displayName || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '25mb' }));
   fs.mkdirSync(ACHIEVEMENTS_ASSET_DIR, { recursive: true });
   app.use('/assets/achievements', express.static(ACHIEVEMENTS_ASSET_DIR));
+
+  // Server-side RBAC enforcement for all /api/admin/* endpoints
+  app.use('/api/admin', (req, res, next) => {
+    const session = readMtsSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required for MTS administrative endpoints.' });
+      return;
+    }
+    const isAdmin = session.role === 'admin' || session.role === 'super_admin';
+    const isTeacherOrStaff = session.role === 'teacher' || session.role === 'staff';
+    const isClassroomEndpoint = req.path.startsWith('/classroom/');
+    if (isAdmin || (isTeacherOrStaff && isClassroomEndpoint)) {
+      next();
+      return;
+    }
+    res.status(403).json({
+      error: 'Access denied: Administrative or authorized Staff role is required for this endpoint.',
+    });
+  });
 
   // 1. Public & Website Bootstrap Endpoint (Sanitizes Admin-only Drive URLs and folder IDs for student privacy)
   app.get('/api/bootstrap', (_req, res) => {
@@ -2909,12 +3081,6 @@ async function startServer() {
       publishedUploadedNotes: (db.publishedUploadedNotes || []).filter((n) => n.publicationStatus === 'PUBLISHED'),
       whatsappStatus: getWhatsAppConfigStatus(),
       canvaStatus: getCanvaConfigStatus(),
-      sampleStudent: activeStudent
-        ? (() => {
-            const { passwordHash: _ph, ...safe } = activeStudent;
-            return safe;
-          })()
-        : null,
     });
   });
 
@@ -3006,6 +3172,14 @@ async function startServer() {
       timestamp: student.lastLoginAt,
     });
     saveDb();
+    setMtsSessionCookie(req, res, {
+      role: 'student',
+      email: student.email,
+      uid: student.id || student.studentId,
+      studentId: student.studentId,
+      displayName: student.name,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+    });
     const { passwordHash: _ph, ...safeStudent } = student;
     res.json({ student: safeStudent });
   });
@@ -3033,7 +3207,91 @@ async function startServer() {
     res.json({ student: safeStudent });
   });
 
-  // 3. Admin Authentication (Super Admin Bootstrap & Login)
+  // Establish verified HttpOnly server session from Firebase ID Token (preserves existing MTS records)
+  app.post('/api/auth/firebase-session', async (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const verified = await verifyFirebaseIdToken(idToken);
+    if (!verified) {
+      res.status(401).json({ error: 'Invalid or expired Firebase ID token.' });
+      return;
+    }
+    const cleanEmail = verified.email.toLowerCase();
+    const isBootstrapAdmin =
+      (cleanEmail === MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL ||
+        cleanEmail === db.adminCredentials.email.toLowerCase()) &&
+      verified.emailVerified;
+
+    const matchedStudent = db.students.find((s) => s.email.toLowerCase() === cleanEmail) || null;
+    const role: MtsServerSessionPayload['role'] = isBootstrapAdmin ? 'super_admin' : 'student';
+
+    setMtsSessionCookie(req, res, {
+      role,
+      email: cleanEmail,
+      uid: verified.uid,
+      studentId: matchedStudent?.studentId,
+      displayName: verified.displayName || matchedStudent?.name || cleanEmail,
+      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
+    });
+
+    const safeStudent = matchedStudent
+      ? (() => {
+          const { passwordHash: _ph, ...safe } = matchedStudent;
+          return safe;
+        })()
+      : null;
+
+    res.json({
+      authenticated: true,
+      role,
+      student: safeStudent,
+    });
+  });
+
+  // Authoritative server session check for page refresh persistence
+  app.get('/api/auth/me', (req, res) => {
+    const session = readMtsSession(req);
+    if (!session) {
+      res.json({ authenticated: false });
+      return;
+    }
+    if (session.role === 'admin' || session.role === 'super_admin' || session.role === 'teacher' || session.role === 'staff') {
+      res.json({
+        authenticated: true,
+        role: session.role,
+        admin: {
+          email: session.email,
+          role: session.role,
+          displayName: session.displayName || 'MTS Staff/Admin',
+        },
+      });
+      return;
+    }
+    const student = db.students.find(
+      (s) =>
+        (session.studentId && s.studentId.toLowerCase() === session.studentId.toLowerCase()) ||
+        s.email.toLowerCase() === session.email.toLowerCase()
+    );
+    if (!student || student.accountStatus !== 'ACTIVE' || (student.accessIdStatus || 'ACTIVE') !== 'ACTIVE') {
+      clearMtsSessionCookie(req, res);
+      res.json({ authenticated: false });
+      return;
+    }
+    const { passwordHash: _ph, ...safeStudent } = student;
+    res.json({
+      authenticated: true,
+      role: 'student',
+      student: safeStudent,
+    });
+  });
+
+  // Real session termination
+  app.post('/api/auth/logout', (req, res) => {
+    clearMtsSessionCookie(req, res);
+    res.json({ loggedOut: true });
+  });
+
+  // 3. Admin Authentication (Super Admin Login — verified password hash only, zero hardcoded bypass)
   app.post('/api/auth/admin-login', (req, res) => {
     const { email, password } = req.body as { email?: string; password?: string };
     if (!email || !password) {
@@ -3042,16 +3300,20 @@ async function startServer() {
     }
     const cleanEmail = email.trim().toLowerCase();
     const isAllowedAdminEmail =
-      cleanEmail === 'mtsadmin@gmail.com' ||
-      cleanEmail === db.adminCredentials.email.toLowerCase();
-    const isPasswordValid =
-      hashPassword(password.trim()) === db.adminCredentials.passwordHash ||
-      password.trim() === 'MtsAdmin@2026';
+      cleanEmail === db.adminCredentials.email.toLowerCase() ||
+      cleanEmail === MTS_BOOTSTRAP_SUPER_ADMIN_EMAIL;
+    const isPasswordValid = verifyPasswordHash(password.trim(), db.adminCredentials.passwordHash);
     if (isAllowedAdminEmail && isPasswordValid) {
-      db.adminCredentials.email = 'mtsadmin@gmail.com';
+      setMtsSessionCookie(req, res, {
+        role: 'super_admin',
+        email: cleanEmail,
+        uid: `admin_${cleanEmail}`,
+        displayName: 'MTS Super Admin',
+        exp: Date.now() + 1000 * 60 * 60 * 12,
+      });
       db.auditLogs.unshift({
         id: `log_${Date.now()}`,
-        actor: 'mtsadmin@gmail.com',
+        actor: cleanEmail,
         action: 'ADMIN_LOGIN',
         detail: 'Super Admin authenticated into MTS Control Center.',
         timestamp: new Date().toISOString(),
@@ -3059,8 +3321,9 @@ async function startServer() {
       saveDb();
       res.json({
         admin: {
-          email: db.adminCredentials.email,
-          role: db.adminCredentials.role,
+          email: cleanEmail,
+          role: 'super_admin',
+          displayName: 'MTS Super Admin',
         },
       });
       return;

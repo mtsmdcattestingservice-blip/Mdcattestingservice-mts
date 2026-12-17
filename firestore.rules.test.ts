@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+
+const rulesPath = path.resolve(process.cwd(), 'firestore.rules');
+const blueprintPath = path.resolve(process.cwd(), 'firebase-blueprint.json');
+const rulesSource = fs.readFileSync(rulesPath, 'utf8');
+const blueprint = JSON.parse(fs.readFileSync(blueprintPath, 'utf8')) as {
+  entities: Record<string, unknown>;
+  firestore: Record<string, { schema: { $ref: string }; description: string }>;
+};
+
+test('Firestore rules enforce rules_version 2 and default-deny catch-all first', () => {
+  assert.match(rulesSource, /rules_version\s*=\s*'2';/);
+  assert.match(rulesSource, /match\s+\/\{document=\*\*\}\s*\{\s*allow\s+read,\s*write:\s*if\s+false;\s*\}/);
+  assert.doesNotMatch(rulesSource, /allow\s+read,\s*write:\s*if\s+true/);
+});
+
+test('Firestore rules cover every collection in firebase-blueprint.json', () => {
+  assert.ok(blueprint.firestore['/users/{userId}'], 'Blueprint must define /users/{userId}');
+  assert.match(rulesSource, /match\s+\/users\/\{userId\}/);
+});
+
+test('Dirty Dozen Invariants: PII isolation, no blanket list, no self-escalation, email_verified guard', () => {
+  // 1 & 2. PII Isolation (only owner or admin on get)
+  assert.match(rulesSource, /allow\s+get:\s*if\s+isSignedIn\(\)\s*&&\s*isValidId\(userId\)\s*&&\s*\(isOwner\(userId\)\s*\|\|\s*isAdmin\(\)\)/);
+  // 3. No student collection scraping on list
+  assert.match(rulesSource, /allow\s+list:\s*if\s+isAdmin\(\);/);
+  // 4 & 5. Self-registration strictly locked to role == student and status == active
+  assert.match(rulesSource, /incoming\(\)\.role\s*==\s*'student'/);
+  assert.match(rulesSource, /incoming\(\)\.status\s*==\s*'active'/);
+  // 6, 7 & 8. Owner update strictly allowlists non-privileged fields only & blocks role/status mutation
+  assert.match(rulesSource, /affectedKeys\(\)\.hasOnly\(\['displayName',\s*'phone',\s*'updatedAt'\]\)/);
+  assert.match(rulesSource, /incoming\(\)\.role\s*==\s*existing\(\)\.role/);
+  assert.match(rulesSource, /incoming\(\)\.status\s*==\s*existing\(\)\.status/);
+  // 9. Identity integrity (uid == expectedUid and uid immutable)
+  assert.match(rulesSource, /data\.uid\s*==\s*expectedUid/);
+  assert.match(rulesSource, /incoming\(\)\.uid\s*==\s*existing\(\)\.uid/);
+  // 10. Email spoofing prevention (email_verified == true mandatory for bootstrap Super Admin & writes)
+  assert.match(rulesSource, /request\.auth\.token\.email_verified\s*==\s*true/);
+  assert.match(rulesSource, /request\.auth\.token\.email\s*==\s*'mtsmdcattestingservice@gmail\.com'/);
+  // 11. Size & ID poisoning guards
+  assert.match(rulesSource, /isValidId\(id\)/);
+  assert.match(rulesSource, /data\.displayName\.size\(\)\s*<=\s*120/);
+  assert.match(rulesSource, /data\.email\.size\(\)\s*<=\s*254/);
+  // 12. Temporal integrity (request.time & immutable createdAt)
+  assert.match(rulesSource, /incoming\(\)\.createdAt\s*==\s*request\.time/);
+  assert.match(rulesSource, /incoming\(\)\.updatedAt\s*==\s*request\.time/);
+  assert.match(rulesSource, /incoming\(\)\.createdAt\s*==\s*existing\(\)\.createdAt/);
+});

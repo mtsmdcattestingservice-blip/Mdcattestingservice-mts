@@ -27,7 +27,10 @@ import { AdminIntelligenceSuite, type AdminIntelligenceTab } from './AdminIntell
 import { GoogleClassroomWorkspace } from './GoogleClassroomWorkspace';
 import { AdminCommandCentre, StudentActivityProfileModal } from './AdminCommandCentre';
 import { AdminPdfTestFlpUploader } from './AdminPdfTestFlpUploader';
+import { FirestoreUserRoleManager } from './AuthGateViews';
 import { OFFICIAL_MTS_LOGO_PATH } from './NotesReaderModal';
+import type { MtsUserProfile } from '../services/mtsAuthService';
+import { getRoleDisplayLabel, safeParseJsonResponse } from '../utils/authErrorMapper';
 import type {
   AdminBackupSnapshotRecord,
   AdminImportJob,
@@ -47,6 +50,7 @@ import type {
 } from '../types/mts';
 
 interface AdminPortalProps {
+  currentAdmin: MtsUserProfile;
   stats: {
     publishedQuestionsCount: number;
     verifiedPastPapersCount: number;
@@ -60,21 +64,24 @@ interface AdminPortalProps {
   };
   settings: PlatformSettings;
   onRefreshBootstrap: () => void;
+  onOpenStaffPortal?: () => void;
+  onLogout: () => Promise<void>;
   onExitAdmin: () => void;
 }
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
+  currentAdmin,
   stats,
   settings,
   onRefreshBootstrap,
+  onOpenStaffPortal,
+  onLogout,
   onExitAdmin,
 }) => {
-  const [authenticatedAdmin, setAuthenticatedAdmin] = useState<{ email: string; role: string } | null>(null);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
+  const [backendApiUnavailable, setBackendApiUnavailable] = useState(false);
 
   const [activeAdminTab, setActiveAdminTab] = useState<
+    | 'firebase-users'
     | 'command-centre'
     | 'pdf-tests-flps'
     | 'dashboard'
@@ -95,7 +102,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     | 'flps'
     | 'settings'
     | 'audit'
-  >('command-centre');
+  >('firebase-users');
   const [inspectProfileStudentId, setInspectProfileStudentId] = useState<string | null>(null);
   const [accessIdReasons, setAccessIdReasons] = useState<Record<string, string>>({});
 
@@ -216,7 +223,13 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
   const loadAdminOverview = async () => {
     try {
       const resp = await fetch('/api/admin/overview');
-      const data = await resp.json();
+      const parsed = await safeParseJsonResponse<Record<string, any>>(resp);
+      if (!parsed.isJson || !parsed.ok || !parsed.data) {
+        if (!parsed.isJson) setBackendApiUnavailable(true);
+        return;
+      }
+      setBackendApiUnavailable(false);
+      const data = parsed.data;
       setStudents(data.students || []);
       setSubscriptions(data.subscriptions || []);
       setSourceAudit(data.sourceAudit || []);
@@ -237,24 +250,26 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       setQuestionIssueReports(data.questionIssueReports || []);
 
       const auditResp = await fetch('/api/admin/data-integrity/master-audit');
-      if (auditResp.ok) {
-        const auditData = await auditResp.json();
-        setMasterNoveltyAudit(auditData);
-        setAdminDriveBackups(auditData.driveBackups || []);
+      const auditParsed = await safeParseJsonResponse<ContentNoveltyAuditReport & { driveBackups?: AdminBackupSnapshotRecord[] }>(auditResp);
+      if (auditParsed.isJson && auditParsed.ok && auditParsed.data) {
+        setMasterNoveltyAudit(auditParsed.data);
+        setAdminDriveBackups(auditParsed.data.driveBackups || []);
       }
 
       const [bulkResp, notesResp] = await Promise.all([
         fetch('/api/admin/bulk-mcq-import/status'),
         fetch('/api/admin/notes/all-chapters-status'),
       ]);
-      if (bulkResp.ok) {
-        setBulkMcqImportStatus(await bulkResp.json());
+      const bulkParsed = await safeParseJsonResponse<any>(bulkResp);
+      const notesParsed = await safeParseJsonResponse<any>(notesResp);
+      if (bulkParsed.isJson && bulkParsed.ok) {
+        setBulkMcqImportStatus(bulkParsed.data);
       }
-      if (notesResp.ok) {
-        setAllChapterNotesStatus(await notesResp.json());
+      if (notesParsed.isJson && notesParsed.ok) {
+        setAllChapterNotesStatus(notesParsed.data);
       }
     } catch {
-      // ignore
+      setBackendApiUnavailable(true);
     }
   };
 
@@ -307,30 +322,8 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
   };
 
   useEffect(() => {
-    if (authenticatedAdmin) {
-      loadAdminOverview();
-    }
-  }, [authenticatedAdmin]);
-
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    if (!loginEmail.trim() || !loginPassword.trim()) {
-      setLoginError('Admin email and password are required.');
-      return;
-    }
-    const resp = await fetch('/api/auth/admin-login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-    });
-    const data = await resp.json();
-    if (!resp.ok || !data.admin) {
-      setLoginError(data.error || 'Invalid credentials.');
-    } else {
-      setAuthenticatedAdmin(data.admin);
-    }
-  };
+    void loadAdminOverview();
+  }, [currentAdmin.uid]);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -503,82 +496,6 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
     loadAdminOverview();
   };
 
-  // Admin Login Gate
-  if (!authenticatedAdmin) {
-    return (
-      <div className="min-h-screen bg-[#0B1324] text-white flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[#101B33] border border-slate-800 rounded-xl p-8 space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <img
-                src={OFFICIAL_MTS_LOGO_PATH}
-                alt="MDCAT TESTING SERVICE Official Crest"
-                className="w-10 h-10 rounded-lg object-contain bg-white border border-amber-300/60 p-0.5 shrink-0"
-              />
-              <div>
-                <h1 className="text-lg font-bold">MTS Admin Control Center</h1>
-                <p className="text-xs text-slate-400">Restricted Super-Admin Website</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onExitAdmin}
-              className="text-xs text-slate-400 hover:text-white"
-            >
-              Public Website
-            </button>
-          </div>
-
-          {loginError && (
-            <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-800 text-xs text-rose-200">
-              {loginError}
-            </div>
-          )}
-
-          <form onSubmit={handleAdminLogin} className="space-y-4">
-            <div>
-              <label htmlFor="adm-email" className="block text-xs font-medium text-slate-300 mb-1">
-                Super Admin Email
-              </label>
-              <input
-                id="adm-email"
-                type="email"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="mtsadmin@gmail.com"
-                className="w-full px-3.5 py-2 text-xs rounded-lg border border-slate-700 bg-slate-900 text-white"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="adm-pass" className="block text-xs font-medium text-slate-300 mb-1">
-                Bootstrap Password
-              </label>
-              <input
-                id="adm-pass"
-                type="password"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-3.5 py-2 text-xs rounded-lg border border-slate-700 bg-slate-900 text-white"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                Authenticate Super Admin
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex bg-[#0B1324] text-slate-100">
       {/* Admin Sidebar */}
@@ -590,15 +507,19 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
               alt="MDCAT TESTING SERVICE Official Crest"
               className="w-9 h-9 rounded-lg object-contain bg-white border border-amber-300/60 p-0.5 shrink-0"
             />
-            <div>
-              <div className="text-xs font-bold text-white">MDCAT TESTING SERVICE</div>
-              <div className="text-[10px] text-teal-400 font-mono-tabular">ADMIN · {authenticatedAdmin.role}</div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white truncate">MDCAT TESTING SERVICE</div>
+              <div className="text-[10px] text-teal-400 font-mono-tabular truncate">
+                {getRoleDisplayLabel(currentAdmin.role)} · {currentAdmin.email}
+              </div>
             </div>
           </div>
 
           <nav className="space-y-1">
             {(
               [
+                { id: 'firebase-users', label: 'Firebase Users & Roles', icon: <ShieldCheck className="w-4 h-4" /> },
+                { id: 'google-classroom', label: 'Google Classroom', icon: <BookOpen className="w-4 h-4" /> },
                 { id: 'command-centre', label: 'Command Centre & Analytics', icon: <Shield className="w-4 h-4" /> },
                 { id: 'pdf-tests-flps', label: 'PDF Tests & FLPs Upload', icon: <Upload className="w-4 h-4" /> },
                 { id: 'dashboard', label: 'Operations Dashboard', icon: <Activity className="w-4 h-4" /> },
@@ -613,7 +534,6 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                 { id: 'upload', label: 'PDF / Doc Upload', icon: <Upload className="w-4 h-4" /> },
                 { id: 'drive-import', label: 'Google Drive Import', icon: <Link2 className="w-4 h-4" /> },
                 { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageCircle className="w-4 h-4" /> },
-                { id: 'google-classroom', label: 'Google Classroom', icon: <BookOpen className="w-4 h-4" /> },
                 { id: 'sources', label: 'Source & Drive Audit', icon: <FolderGit2 className="w-4 h-4" /> },
                 { id: 'questions', label: 'Publish Question', icon: <PlusCircle className="w-4 h-4" /> },
                 { id: 'flps', label: '20 FLPs Blueprint', icon: <Award className="w-4 h-4" /> },
@@ -625,7 +545,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                 key={item.id}
                 type="button"
                 onClick={() => setActiveAdminTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   activeAdminTab === item.id
                     ? 'bg-teal-600 text-white font-semibold'
                     : 'text-slate-300 hover:bg-slate-800/80'
@@ -638,18 +558,49 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={onExitAdmin}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800"
-        >
-          <LogOut className="w-4 h-4" />
-          Exit Admin Console
-        </button>
+        <div className="space-y-1.5 border-t border-slate-800 pt-3">
+          {onOpenStaffPortal && (
+            <button
+              type="button"
+              onClick={onOpenStaffPortal}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-teal-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+            >
+              <BookOpen className="w-4 h-4" />
+              Staff / Teacher View
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onExitAdmin}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+          >
+            <Globe className="w-4 h-4" />
+            Public Website
+          </button>
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-300 hover:text-white hover:bg-rose-950/60 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </button>
+        </div>
       </aside>
 
       {/* Main Admin Workspace */}
       <main className="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
+        {backendApiUnavailable && (
+          <div className="rounded-xl border border-amber-700/70 bg-amber-950/40 p-4 text-xs text-amber-200">
+            <strong>Firebase Production Mode Active:</strong> Authentication, Firebase Users &amp; Roles, and Google Classroom (<code className="text-white">MTS MATRIAL DATA</code>) are operating directly via Firebase + Google APIs. Legacy Express <code className="text-white">/api/admin/*</code> tabs require the Node/Cloud Run backend server.
+          </div>
+        )}
+
+        {/* FIREBASE USERS & ROLES MANAGEMENT */}
+        {activeAdminTab === 'firebase-users' && (
+          <FirestoreUserRoleManager currentAdmin={currentAdmin} />
+        )}
+
         {/* 0. MASTER COMMAND CENTRE (KPIs, Visitor Analytics, 500-MCQ Coverage, FLP Upload, Integrity & CMS) */}
         {activeAdminTab === 'command-centre' && (
           <AdminCommandCentre onRefreshGlobalData={onRefreshBootstrap} />
@@ -1823,8 +1774,8 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
         {activeAdminTab === 'google-classroom' && (
           <GoogleClassroomWorkspace
             mode="teacher"
-            userDisplayName={authenticatedAdmin.email}
-            userIdentifier={authenticatedAdmin.role}
+            userDisplayName={currentAdmin.displayName || currentAdmin.email}
+            userIdentifier={currentAdmin.email}
             themeVariant="dark"
           />
         )}

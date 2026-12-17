@@ -36,6 +36,9 @@ import {
   OFFICIAL_WHATSAPP_NUMBER,
   OFFICIAL_WHATSAPP_URL,
 } from './NotesReaderModal';
+import { useMtsAuth } from '../context/AuthContext';
+import { requestPasswordReset, type MtsUserProfile } from '../services/mtsAuthService';
+import { safeParseJsonResponse } from '../utils/authErrorMapper';
 
 interface PublicWebsiteProps {
   stats: {
@@ -53,7 +56,10 @@ interface PublicWebsiteProps {
   websiteFaqs?: WebsiteFaqItem[];
   examNotices?: ExamNoticeItem[];
   websiteCmsContent?: WebsiteCmsConfig | null;
-  onStudentAuthenticated: (student: StudentAccount) => void;
+  authenticatedUser?: MtsUserProfile | null;
+  onOpenAuthorizedPortal?: () => void;
+  onStudentAuthenticated: (profile: MtsUserProfile) => void;
+  onOpenStaffLogin: () => void;
   onOpenAdminLogin: () => void;
 }
 
@@ -65,9 +71,13 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   websiteFaqs = [],
   examNotices = [],
   websiteCmsContent = null,
+  authenticatedUser = null,
+  onOpenAuthorizedPortal,
   onStudentAuthenticated,
+  onOpenStaffLogin,
   onOpenAdminLogin,
 }) => {
+  const { signInStudent, signInGoogle } = useMtsAuth();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [premiumGateOpen, setPremiumGateOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -77,6 +87,13 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+  const [googleSigningIn, setGoogleSigningIn] = useState(false);
+
+  // Firebase Password Reset inside Login Modal
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetFeedback, setResetFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [sendingReset, setSendingReset] = useState(false);
 
   // Student ID Recovery inside Login Modal
   const [showIdRecovery, setShowIdRecovery] = useState(false);
@@ -102,27 +119,51 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
     e.preventDefault();
     setLoginError(null);
     if (!identifier.trim() || !password.trim()) {
-      setLoginError('Please enter both your Student ID (or Email) and Password.');
+      setLoginError('Please enter both your Email (or Student ID) and Password.');
       return;
     }
     setLoggingIn(true);
     try {
-      const resp = await fetch('/api/auth/student-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password }),
-      });
-      const data = await resp.json();
-      if (!resp.ok || !data.student) {
-        setLoginError(data.error || 'Authentication failed.');
-      } else {
-        setLoginModalOpen(false);
-        onStudentAuthenticated(data.student);
-      }
-    } catch {
-      setLoginError('Unable to reach authentication server.');
+      const profile = await signInStudent(identifier, password);
+      setLoginModalOpen(false);
+      onStudentAuthenticated(profile);
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Authentication failed. Please check your credentials.');
     } finally {
       setLoggingIn(false);
+    }
+  };
+
+  const handleStudentGoogleSignIn = async () => {
+    setLoginError(null);
+    setGoogleSigningIn(true);
+    try {
+      const profile = await signInGoogle('student');
+      setLoginModalOpen(false);
+      onStudentAuthenticated(profile);
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Google sign-in failed.');
+    } finally {
+      setGoogleSigningIn(false);
+    }
+  };
+
+  const handleStudentPasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetFeedback(null);
+    setSendingReset(true);
+    try {
+      const message = await requestPasswordReset(
+        resetEmail || (identifier.includes('@') ? identifier : '')
+      );
+      setResetFeedback({ ok: true, message });
+    } catch (err) {
+      setResetFeedback({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Unable to send password reset email.',
+      });
+    } finally {
+      setSendingReset(false);
     }
   };
 
@@ -145,12 +186,18 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           transactionId,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok || !data.application) {
-        setSubError(data.error || 'Failed to submit application.');
+      const parsed = await safeParseJsonResponse<{
+        application?: SubscriptionApplication;
+        identityResolution?: { noticeMessage?: string };
+        error?: string;
+      }>(resp);
+      if (!parsed.isJson) {
+        setSubError(`Direct online verification requires the live MTS API server. Please send your JazzCash receipt directly on MTS WhatsApp Support (${OFFICIAL_WHATSAPP_NUMBER}).`);
+      } else if (!parsed.ok || !parsed.data?.application) {
+        setSubError(parsed.data?.error || 'Failed to submit application.');
       } else {
-        setSubmittedApplication(data.application);
-        setSubmittedIdentityNotice(data.identityResolution?.noticeMessage || null);
+        setSubmittedApplication(parsed.data.application);
+        setSubmittedIdentityNotice(parsed.data.identityResolution?.noticeMessage || null);
         setApplicantName('');
         setEmail('');
         setPhone('');
@@ -180,14 +227,28 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: recoveryEmail.trim(), phone: recoveryPhone.trim() }),
       });
-      const data = await resp.json();
-      if (resp.ok && data.found) {
-        setRecoveryResult({ found: true, message: data.message, studentId: data.studentId });
-        if (data.studentId) setIdentifier(data.studentId);
+      const parsed = await safeParseJsonResponse<{
+        found?: boolean;
+        message?: string;
+        studentId?: string;
+        error?: string;
+      }>(resp);
+      if (!parsed.isJson) {
+        setRecoveryResult({
+          found: false,
+          message: `You can sign in directly with your registered Email address, or contact MTS WhatsApp Support (${OFFICIAL_WHATSAPP_NUMBER}) for your permanent Student ID.`,
+        });
+      } else if (parsed.ok && parsed.data?.found) {
+        setRecoveryResult({
+          found: true,
+          message: parsed.data.message || 'Student ID found.',
+          studentId: parsed.data.studentId,
+        });
+        if (parsed.data.studentId) setIdentifier(parsed.data.studentId);
       } else {
         setRecoveryResult({
           found: false,
-          message: data.error || `No matching Student ID found. Contact WhatsApp Support: ${OFFICIAL_WHATSAPP_NUMBER}`,
+          message: parsed.data?.error || `No matching Student ID found. Contact WhatsApp Support: ${OFFICIAL_WHATSAPP_NUMBER}`,
         });
       }
     } catch {
@@ -322,10 +383,16 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setLoginModalOpen(true)}
+              onClick={() => {
+                if (authenticatedUser && onOpenAuthorizedPortal) {
+                  onOpenAuthorizedPortal();
+                } else {
+                  setLoginModalOpen(true);
+                }
+              }}
               className="hidden sm:inline-flex items-center px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#0D47C9] hover:bg-[#0A3BA8] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
             >
-              Start Preparing
+              {authenticatedUser ? 'Open My Portal' : 'Start Preparing'}
             </button>
             <button
               type="button"
@@ -1075,23 +1142,30 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             </button>
             <button
               type="button"
+              onClick={onOpenStaffLogin}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Staff / Teacher Portal
+            </button>
+            <button
+              type="button"
               onClick={onOpenAdminLogin}
               className="hover:text-white transition-colors cursor-pointer"
             >
-              Staff Operations Console
+              Admin Console
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Student Sign In Modal (No Google Login, Admin-Approved Credentials Only) */}
+      {/* Student Sign In Modal (Real Firebase Auth + Existing MTS Student ID Support) */}
       {loginModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="student-login-title"
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 space-y-5"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 space-y-5 my-auto"
           >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
@@ -1104,18 +1178,21 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 type="button"
                 aria-label="Close sign in dialog"
                 onClick={() => setLoginModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Enter your Admin-approved <strong>Student ID</strong> (or email) and password. Public self-registration and social sign-in are disabled for institutional security.
+              Sign in with your registered <strong>Email</strong> (or MTS Student ID) and password, or continue with your verified Google account.
             </p>
 
             {loginError && (
-              <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-xs text-rose-700 dark:text-rose-300">
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300"
+              >
                 {loginError}
               </div>
             )}
@@ -1123,46 +1200,106 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             <form onSubmit={handleStudentLogin} className="space-y-4">
               <div>
                 <label htmlFor="login-id" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Student ID or Approved Email
+                  Registered Email or MTS Student ID
                 </label>
                 <input
                   id="login-id"
                   type="text"
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="MTS-2026-001"
+                  placeholder="student@email.com or MTS-2026-001"
                   className="w-full px-3.5 py-2 text-xs font-mono-tabular rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
               </div>
 
               <div>
-                <label htmlFor="login-pass" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="login-pass" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPasswordReset((p) => !p);
+                      setResetFeedback(null);
+                      if (identifier.includes('@')) setResetEmail(identifier);
+                    }}
+                    className="text-[11px] font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
+                  >
+                    {showPasswordReset ? 'Hide Reset' : 'Forgot Password?'}
+                  </button>
+                </div>
                 <input
                   id="login-pass"
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="Enter your password"
                   className="w-full px-3.5 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <button
                   type="submit"
-                  disabled={loggingIn}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#101B33] dark:bg-teal-600 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                  disabled={loggingIn || googleSigningIn}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#101B33] dark:bg-teal-600 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  {loggingIn ? 'Signing In...' : 'Sign In to Student Portal'}
+                  {loggingIn ? 'Signing In…' : 'Sign In to Student Portal'}
+                </button>
+                <button
+                  type="button"
+                  disabled={loggingIn || googleSigningIn}
+                  onClick={handleStudentGoogleSignIn}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0D47C9] dark:text-teal-400" />
+                  {googleSigningIn ? 'Connecting Google…' : 'Continue with Google'}
                 </button>
               </div>
             </form>
 
+            {showPasswordReset && (
+              <form
+                onSubmit={handleStudentPasswordReset}
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3.5 space-y-2.5"
+              >
+                <div className="text-xs font-bold text-[#071A3D] dark:text-white">
+                  Reset Account Password
+                </div>
+                <input
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="Enter your registered email address"
+                  className="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                />
+                <button
+                  type="submit"
+                  disabled={sendingReset}
+                  className="w-full py-1.5 rounded-md bg-[#0D47C9] text-white text-xs font-semibold hover:bg-[#0A3BA8] disabled:opacity-50 cursor-pointer"
+                >
+                  {sendingReset ? 'Sending Reset Link…' : 'Send Password Reset Email'}
+                </button>
+                {resetFeedback && (
+                  <div
+                    className={`rounded-md p-2 text-xs ${
+                      resetFeedback.ok
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}
+                  >
+                    {resetFeedback.message}
+                  </div>
+                )}
+              </form>
+            )}
+
             <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -1171,16 +1308,18 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   }}
                   className="font-semibold text-[#0D47C9] dark:text-teal-400 hover:underline cursor-pointer"
                 >
-                  {showIdRecovery ? 'Hide Student ID Recovery' : 'Forgot or Recover Permanent Student ID?'}
+                  {showIdRecovery ? 'Hide Student ID Lookup' : 'Recover Permanent Student ID'}
                 </button>
-                <a
-                  href={OFFICIAL_WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginModalOpen(false);
+                    onOpenStaffLogin();
+                  }}
+                  className="font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0D47C9] cursor-pointer"
                 >
-                  WhatsApp: {OFFICIAL_WHATSAPP_NUMBER}
-                </a>
+                  Staff / Admin Login →
+                </button>
               </div>
 
               {showIdRecovery && (
@@ -1205,7 +1344,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   <button
                     type="submit"
                     disabled={recoveringId}
-                    className="w-full py-1.5 rounded-md bg-[#0D47C9] text-white text-xs font-semibold hover:bg-[#0A3BA8] disabled:opacity-50"
+                    className="w-full py-1.5 rounded-md bg-[#0D47C9] text-white text-xs font-semibold hover:bg-[#0A3BA8] disabled:opacity-50 cursor-pointer"
                   >
                     {recoveringId ? 'Searching Records...' : 'Recover My Permanent Student ID'}
                   </button>

@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Safety Net — default deny everything not explicitly permitted
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapSuperAdmin() {
+      return isEmailVerified() &&
+        request.auth.token.email == 'mtsmdcattestingservice@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapSuperAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin'] &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+      );
+    }
+
+    function isValidRole(role) {
+      return role is string && role in ['student', 'teacher', 'staff', 'admin', 'super_admin'];
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['active', 'pending', 'suspended', 'disabled'];
+    }
+
+    // Pillar 2: Validation Blueprint for /users/{userId}
+    function isValidUserProfile(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'status', 'studentId', 'phone', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == expectedUid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isValidRole(data.role) &&
+        isValidStatus(data.status) &&
+        (!('studentId' in data) || (data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 40)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Pillar 6: PII Isolation — only owner or verified Admin can read a user document
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Pillar 8: Secure List Queries — only verified Admins can enumerate users
+      allow list: if isAdmin();
+
+      // Pillar 2 & 3: Verified self-registration strictly locked to 'student' + 'active' (unless verified Bootstrap Super Admin or Admin)
+      allow create: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().uid == request.auth.uid &&
+            incoming().email == request.auth.token.email &&
+            incoming().role == 'student' &&
+            incoming().status == 'active'
+          )
+        );
+
+      // Pillar 4 & Action-Based Update Pattern: Validation blueprint wraps entire update block
+      allow update: if isEmailVerified() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Tier 1: Verified Admin can update role, status, studentId, displayName, phone
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'studentId', 'displayName', 'phone', 'updatedAt'])
+          ) ||
+          // Tier 2: Active owner can ONLY edit non-privileged profile fields (cannot self-promote or unsuspend)
+          (
+            isOwner(userId) &&
+            existing().status == 'active' &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'updatedAt'])
+          )
+        );
+
+      // Only verified Admins can delete user profile docs
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

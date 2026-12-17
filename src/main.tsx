@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
+import { AuthProvider } from './context/AuthContext';
+import { AuthErrorBoundary } from './components/AuthGateViews';
 import './index.css';
 
 function registerPwaSafely() {
@@ -21,4 +23,10 @@ function registerPwaSafely() {
 
 registerPwaSafely();
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <AuthErrorBoundary>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </AuthErrorBoundary>
+);

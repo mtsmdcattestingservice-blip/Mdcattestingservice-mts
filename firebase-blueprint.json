@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "MtsUserProfile": {
+      "title": "MtsUserProfile",
+      "description": "Canonical MTS MDCAT Mastery user profile and RBAC record keyed strictly by Firebase Authentication UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Primary verified email address of the MTS account.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in Student, Staff/Teacher, or Admin portals.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Authoritative RBAC role enforced server-side and in Firestore rules.",
+          "enum": ["student", "teacher", "staff", "admin", "super_admin"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Account lifecycle status controlling portal access.",
+          "enum": ["active", "pending", "suspended", "disabled"]
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Optional permanent MTS Student Registration ID (e.g., MTS-2026-001).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional student or staff WhatsApp phone number.",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user record was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/MtsUserProfile" },
+      "description": "Private PII and authoritative RBAC user profile documents keyed by Firebase Auth UID. Strictly restricted to the account owner (non-privileged profile updates only) and verified MTS Administrators."
+    }
+  }
+}

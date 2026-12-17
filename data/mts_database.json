@@ -40714,7 +40714,7 @@
         "bio-ch-03"
       ],
       "createdAt": "2026-10-01T08:00:00Z",
-      "lastLoginAt": "2026-12-14T18:35:50.438Z",
+      "lastLoginAt": "2026-12-17T07:41:59.189Z",
       "passwordHash": "0cec0ff7cd27d277db2e185cd42413b1b90c97571521c634ead2b51d3bd1f068",
       "accessIdStatus": "ACTIVE",
       "documentUploadStatus": "NONE",
@@ -60087,6 +60087,13 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_1797493318831_9fc27f",
+      "actor": "MTS-2026-001",
+      "action": "FAILED_STUDENT_LOGIN",
+      "detail": "Failed student login attempt for identifier MTS-2026-001.",
+      "timestamp": "2026-12-17T07:41:58.831Z"
+    },
+    {
       "id": "aud_1797332416641_1595d9",
       "actor": "mtsadmin@gmail.com",
       "action": "INTELLIGENT_UPLOAD_PUBLISHED",
@@ -61626,6 +61633,22 @@
     }
   ],
   "auditChainLogs": [
+    {
+      "id": "aud_1797493318831_9fc27f",
+      "audit_id": "aud_1797493318831_9fc27f",
+      "timestamp": "2026-12-17T07:41:58.831Z",
+      "actor": "MTS-2026-001",
+      "actor_id": "MTS-2026-001",
+      "actor_role": "ANONYMOUS",
+      "action": "FAILED_STUDENT_LOGIN",
+      "entity_type": "STUDENT_AUTH",
+      "entity_id": "MTS-2026-001",
+      "request_id": "req_2ca18e92",
+      "result": "DENIED",
+      "detail": "Failed student login attempt for identifier MTS-2026-001.",
+      "prev_hash": "cd8caf00e2351311d53afba6b22030cee46935a77d50b691069fb42997ae2bc3",
+      "entry_hash": "e468273af9e535c442c62db1514ed4590810f065195eb80bea68048bb2b4f5cd"
+    },
     {
       "id": "aud_1797332416641_1595d9",
       "audit_id": "aud_1797332416641_1595d9",
@@ -67373,6 +67396,26 @@
   "notesSerialSequence": 69,
   "visitorEvents": [
     {
+      "id": "vis_1797492469750_tntc",
+      "visitorHash": "2c53fa66ff4214fc",
+      "studentId": null,
+      "isRegistered": false,
+      "pagePath": "/",
+      "resourceTag": "Public Homepage",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+      "timestamp": "2026-12-17T07:27:49.750Z"
+    },
+    {
+      "id": "vis_1797492467384_295u",
+      "visitorHash": "2c53fa66ff4214fc",
+      "studentId": "MTS-2026-015",
+      "isRegistered": true,
+      "pagePath": "/",
+      "resourceTag": "Public Homepage",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+      "timestamp": "2026-12-17T07:27:47.384Z"
+    },
+    {
       "id": "vis_1797270434200_x68f",
       "visitorHash": "103d7e6417667689",
       "studentId": "MTS-2026-QA5283",
@@ -67801,6 +67844,13 @@
     }
   ],
   "studentActivityEvents": [
+    {
+      "id": "act_login_1797493319189",
+      "studentId": "MTS-2026-001",
+      "category": "LOGIN",
+      "summary": "Authenticated into MTS Student Portal (MTS-2026-001).",
+      "timestamp": "2026-12-17T07:41:59.189Z"
+    },
     {
       "id": "act_ndl_1797489608220",
       "studentId": "MTS-2026-001",

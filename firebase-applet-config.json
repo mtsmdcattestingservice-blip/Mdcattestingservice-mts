@@ -3,6 +3,7 @@
   "appId": "1:373940980795:web:19be509930c929aa8aa01e",
   "apiKey": "AIzaSyDIqQx803rui6sLiuz7USevtpoGKkH_7zw",
   "authDomain": "nice-bridge-gxctm.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-e95c3413-ff85-4e36-8476-a1dbc4ac46bc",
   "storageBucket": "nice-bridge-gxctm.firebasestorage.app",
   "messagingSenderId": "373940980795",
   "measurementId": "",

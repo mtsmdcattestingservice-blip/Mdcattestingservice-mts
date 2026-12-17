@@ -10,7 +10,6 @@ import type {
   PlatformSettings,
   PdfChapterSummary,
   RevisionTaskItem,
-  StudentAccount,
   StudentAchievement,
   StudyTimetablePlan,
   SubjectId,
@@ -22,20 +21,65 @@ import { INITIAL_STUDENT_ACHIEVEMENTS } from './utils/intelligenceEngine';
 import { PublicWebsite } from './components/PublicWebsite';
 import { StudentPortal } from './components/StudentPortal';
 import { AdminPortal } from './components/AdminPortal';
+import {
+  AccessDeniedScreen,
+  AuthLoadingScreen,
+  StaffAdminLoginView,
+  StaffTeacherPortal,
+  StudentRouteSignInView,
+} from './components/AuthGateViews';
 import { ZenoLauncher } from './components/ZenoLauncher';
 import { OfflineIndicator } from './components/PWAInstallControls';
 import { closeZenoChat } from './integrations/botpress/botpressLoader';
+import { useMtsAuth } from './context/AuthContext';
+import {
+  getDefaultRouteForRole,
+  isAdminRole,
+  isStaffOrAdminRole,
+  safeParseJsonResponse,
+} from './utils/authErrorMapper';
+import type { MtsUserProfile } from './services/mtsAuthService';
 
-const ACTIVE_STUDENT_STORAGE_KEY = 'mts_active_student_session';
+type AppRouteMode = 'public' | 'student' | 'staff' | 'admin';
+
+function parseRouteFromWindow(): AppRouteMode {
+  const path = window.location.pathname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  if (path.startsWith('/admin') || params.get('view') === 'admin') return 'admin';
+  if (path.startsWith('/staff') || path.startsWith('/teacher') || params.get('view') === 'staff') {
+    return 'staff';
+  }
+  if (path.startsWith('/app') || params.get('autostart') === '1' || params.get('view') === 'app') {
+    return 'student';
+  }
+  return 'public';
+}
 
 export default function App() {
-  const [routeMode, setRouteMode] = useState<'public' | 'student' | 'admin'>(() => {
-    const path = window.location.pathname;
-    const params = new URLSearchParams(window.location.search);
-    if (path.startsWith('/admin') || params.get('view') === 'admin') return 'admin';
-    if (path.startsWith('/app') || params.get('autostart') === '1' || params.get('view') === 'app') return 'student';
-    return 'public';
-  });
+  const { status, user, studentAccount, updateStudentAccount, logout } = useMtsAuth();
+  const [routeMode, setRouteMode] = useState<AppRouteMode>(parseRouteFromWindow);
+
+  const navigateTo = useCallback((nextRoute: AppRouteMode) => {
+    const pathMap: Record<AppRouteMode, string> = {
+      public: '/',
+      student: '/app',
+      staff: '/staff',
+      admin: '/admin',
+    };
+    const nextPath = pathMap[nextRoute];
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setRouteMode(nextRoute);
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRouteMode(parseRouteFromWindow());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const [stats, setStats] = useState<{
     publishedQuestionsCount: number;
@@ -81,53 +125,6 @@ export default function App() {
   const [pdfChapters, setPdfChapters] = useState<PdfChapterSummary[]>([]);
   const [studyTimetable, setStudyTimetable] = useState<StudyTimetablePlan | null>(null);
   const [revisionTasks, setRevisionTasks] = useState<RevisionTaskItem[]>([]);
-  const normalizeStudentAccount = (stu: StudentAccount | null): StudentAccount | null => {
-    if (!stu) return null;
-    return {
-      ...stu,
-      completedSectionIds: Array.isArray(stu.completedSectionIds) ? stu.completedSectionIds : [],
-      bookmarkedSectionIds: Array.isArray(stu.bookmarkedSectionIds) ? stu.bookmarkedSectionIds : [],
-      bookmarkedQuestionIds: Array.isArray(stu.bookmarkedQuestionIds) ? stu.bookmarkedQuestionIds : [],
-      uploadedDocuments: Array.isArray(stu.uploadedDocuments) ? stu.uploadedDocuments : [],
-    };
-  };
-
-  const [currentStudent, setCurrentStudent] = useState<StudentAccount | null>(() => {
-    try {
-      const saved = localStorage.getItem(ACTIVE_STUDENT_STORAGE_KEY);
-      if (saved) {
-        const parsed = normalizeStudentAccount(JSON.parse(saved) as StudentAccount);
-        const accessAllowed =
-          parsed &&
-          parsed.accountStatus === 'ACTIVE' &&
-          parsed.accessIdStatus !== 'DEACTIVATED' &&
-          parsed.accessIdStatus !== 'SUSPENDED';
-        if (accessAllowed) return parsed;
-      }
-    } catch {
-      // ignore storage error
-    }
-    return null;
-  });
-
-  const saveStudentSession = (rawStu: StudentAccount | null) => {
-    const stu = normalizeStudentAccount(rawStu);
-    const accessAllowed =
-      Boolean(stu) &&
-      stu!.accountStatus === 'ACTIVE' &&
-      stu!.accessIdStatus !== 'DEACTIVATED' &&
-      stu!.accessIdStatus !== 'SUSPENDED';
-    setCurrentStudent(accessAllowed ? stu : null);
-    try {
-      if (accessAllowed && stu) {
-        localStorage.setItem(ACTIVE_STUDENT_STORAGE_KEY, JSON.stringify(stu));
-      } else {
-        localStorage.removeItem(ACTIVE_STUDENT_STORAGE_KEY);
-      }
-    } catch {
-      // ignore storage error
-    }
-  };
 
   const applyThemeTokens = (theme: 'mts-navy' | 'clean-light' | 'focus-dark') => {
     const root = document.documentElement;
@@ -142,7 +139,26 @@ export default function App() {
   const fetchBootstrap = useCallback(async () => {
     try {
       const resp = await fetch('/api/bootstrap');
-      const data = await resp.json();
+      const parsed = await safeParseJsonResponse<{
+        stats?: typeof stats;
+        settings?: PlatformSettings;
+        bookSections?: BookSection[];
+        flps?: Omit<FlpPaper, 'questionIds'>[];
+        flashcards?: FlashcardItem[];
+        generatedNotes?: GeneratedStudyNote[];
+        globalFolders?: GlobalFolderItem[];
+        announcements?: GlobalAnnouncement[];
+        achievements?: StudentAchievement[];
+        websiteFaqs?: WebsiteFaqItem[];
+        examNotices?: ExamNoticeItem[];
+        websiteCmsContent?: WebsiteCmsConfig;
+        pdfChapters?: PdfChapterSummary[];
+        studyTimetable?: StudyTimetablePlan;
+        revisionTasks?: RevisionTaskItem[];
+      }>(resp);
+
+      if (!parsed.isJson || !parsed.ok || !parsed.data) return;
+      const data = parsed.data;
       if (data.stats) setStats(data.stats);
       if (data.settings) {
         setSettings(data.settings);
@@ -163,37 +179,16 @@ export default function App() {
       if (Array.isArray(data.pdfChapters)) setPdfChapters(data.pdfChapters);
       if (data.studyTimetable) setStudyTimetable(data.studyTimetable);
       if (data.revisionTasks) setRevisionTasks(data.revisionTasks);
-
-      // Verify permanent ACTIVE status of current student session
-      if (currentStudent?.studentId) {
-        const sessionResp = await fetch(
-          `/api/auth/student-session/${encodeURIComponent(currentStudent.studentId)}`
-        );
-        if (sessionResp.ok) {
-          const sessionData = await sessionResp.json();
-          if (sessionData.student && sessionData.student.accountStatus === 'ACTIVE') {
-            saveStudentSession(sessionData.student);
-          }
-        } else if (sessionResp.status === 403 || sessionResp.status === 404) {
-          saveStudentSession(null);
-          if (routeMode === 'student') {
-            window.history.pushState({}, '', '/');
-            setRouteMode('public');
-          }
-        }
-      } else if (!currentStudent && data.sampleStudent && data.sampleStudent.accountStatus === 'ACTIVE') {
-        saveStudentSession(data.sampleStudent);
-      }
     } catch {
-      // ignore initial offline error
+      // Static Vercel deployment or offline mode falls back cleanly to bundled curriculum data
     }
-  }, [currentStudent?.studentId, routeMode]);
-
-  useEffect(() => {
-    fetchBootstrap();
   }, []);
 
-  // Record real bot-filtered visitor analytics event on page view / mode switch
+  useEffect(() => {
+    void fetchBootstrap();
+  }, [fetchBootstrap]);
+
+  // Record real bot-filtered visitor analytics event on page view / mode switch (silently skipped when static host has no Express API)
   useEffect(() => {
     try {
       let token = localStorage.getItem('mts_visitor_token');
@@ -202,27 +197,40 @@ export default function App() {
         localStorage.setItem('mts_visitor_token', token);
       }
       const pathLabel =
-        routeMode === 'admin' ? '/admin' : routeMode === 'student' ? '/app' : window.location.pathname || '/';
+        routeMode === 'admin'
+          ? '/admin'
+          : routeMode === 'staff'
+            ? '/staff'
+            : routeMode === 'student'
+              ? '/app'
+              : window.location.pathname || '/';
       fetch('/api/analytics/visit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           visitorToken: token,
-          studentId: currentStudent?.studentId || null,
+          studentId: studentAccount?.studentId || null,
           pagePath: pathLabel,
-          resourceTag: routeMode === 'student' ? 'Student Portal' : routeMode === 'admin' ? 'Admin Console' : 'Public Homepage',
+          resourceTag:
+            routeMode === 'student'
+              ? 'Student Portal'
+              : routeMode === 'staff'
+                ? 'Staff & Teacher Portal'
+                : routeMode === 'admin'
+                  ? 'Admin Console'
+                  : 'Public Homepage',
         }),
       }).catch(() => {});
     } catch {
       // ignore storage/network errors
     }
-  }, [routeMode, currentStudent?.studentId]);
+  }, [routeMode, studentAccount?.studentId]);
 
-  // Keep Botpress webchat strictly scoped to public and student-facing views, never overlapping Admin Console
+  // Keep Botpress webchat strictly scoped to public and student-facing views, never overlapping Admin or Staff consoles
   useEffect(() => {
-    const isAdmin = routeMode === 'admin';
-    document.documentElement.classList.toggle('mts-admin-route', isAdmin);
-    if (isAdmin) {
+    const isRestrictedConsole = routeMode === 'admin' || routeMode === 'staff';
+    document.documentElement.classList.toggle('mts-admin-route', isRestrictedConsole);
+    if (isRestrictedConsole) {
       closeZenoChat();
     }
     return () => {
@@ -233,6 +241,7 @@ export default function App() {
   const handleThemeChange = async (theme: 'mts-navy' | 'clean-light' | 'focus-dark') => {
     setSettings((prev) => ({ ...prev, theme }));
     applyThemeTokens(theme);
+    if (!user || !isAdminRole(user.role)) return;
     try {
       await fetch('/api/admin/settings', {
         method: 'PATCH',
@@ -240,29 +249,107 @@ export default function App() {
         body: JSON.stringify({ theme }),
       });
     } catch {
-      // ignore
+      // ignore when backend unavailable
     }
   };
 
+  const handleRoleBasedRouteAfterLogin = (profile: MtsUserProfile) => {
+    navigateTo(getDefaultRouteForRole(profile.role));
+  };
+
+  const handleLogoutAndExit = async () => {
+    await logout();
+    navigateTo('public');
+  };
+
+  // Protected routes wait for authoritative LOADING -> AUTHENTICATED | UNAUTHENTICATED resolution
+  if (routeMode !== 'public' && status === 'LOADING') {
+    return <AuthLoadingScreen />;
+  }
+
+  // ADMIN ROUTE GUARD (/admin): Strictly admin or super_admin ONLY
   if (routeMode === 'admin') {
+    if (status === 'UNAUTHENTICATED' || !user) {
+      return (
+        <StaffAdminLoginView
+          mode="admin"
+          onAuthenticated={handleRoleBasedRouteAfterLogin}
+          onExit={() => navigateTo('public')}
+        />
+      );
+    }
+    if (!isAdminRole(user.role)) {
+      return (
+        <AccessDeniedScreen
+          user={user}
+          attemptedArea="Admin Control Center"
+          onGoToAuthorizedPortal={() => navigateTo(getDefaultRouteForRole(user.role))}
+          onGoPublic={() => navigateTo('public')}
+          onLogout={handleLogoutAndExit}
+        />
+      );
+    }
     return (
       <AdminPortal
+        currentAdmin={user}
         stats={stats}
         settings={settings}
         onRefreshBootstrap={fetchBootstrap}
-        onExitAdmin={() => {
-          window.history.pushState({}, '', '/');
-          setRouteMode('public');
-        }}
+        onOpenStaffPortal={() => navigateTo('staff')}
+        onLogout={handleLogoutAndExit}
+        onExitAdmin={() => navigateTo('public')}
       />
     );
   }
 
-  if (routeMode === 'student' && currentStudent && currentStudent.accountStatus === 'ACTIVE') {
+  // STAFF / TEACHER ROUTE GUARD (/staff): Strictly teacher, staff, admin, or super_admin ONLY
+  if (routeMode === 'staff') {
+    if (status === 'UNAUTHENTICATED' || !user) {
+      return (
+        <StaffAdminLoginView
+          mode="staff"
+          onAuthenticated={handleRoleBasedRouteAfterLogin}
+          onExit={() => navigateTo('public')}
+        />
+      );
+    }
+    if (!isStaffOrAdminRole(user.role)) {
+      return (
+        <AccessDeniedScreen
+          user={user}
+          attemptedArea="Staff & Teacher Portal"
+          onGoToAuthorizedPortal={() => navigateTo(getDefaultRouteForRole(user.role))}
+          onGoPublic={() => navigateTo('public')}
+          onLogout={handleLogoutAndExit}
+        />
+      );
+    }
+    return (
+      <StaffTeacherPortal
+        user={user}
+        onOpenStudentPortal={() => navigateTo('student')}
+        onOpenAdminPortal={isAdminRole(user.role) ? () => navigateTo('admin') : undefined}
+        onExitPublic={() => navigateTo('public')}
+        onLogout={handleLogoutAndExit}
+      />
+    );
+  }
+
+  // STUDENT ROUTE GUARD (/app): Strictly authenticated ACTIVE accounts ONLY
+  if (routeMode === 'student') {
+    if (status === 'UNAUTHENTICATED' || !user || !studentAccount || studentAccount.accountStatus !== 'ACTIVE') {
+      return (
+        <StudentRouteSignInView
+          onAuthenticated={handleRoleBasedRouteAfterLogin}
+          onExitPublic={() => navigateTo('public')}
+          onOpenStaffLogin={() => navigateTo('staff')}
+        />
+      );
+    }
     return (
       <>
         <StudentPortal
-          student={currentStudent}
+          student={studentAccount}
           stats={stats}
           settings={settings}
           bookSections={bookSections}
@@ -274,14 +361,10 @@ export default function App() {
           announcements={announcements}
           studyTimetable={studyTimetable}
           revisionTasks={revisionTasks}
-          onUpdateStudent={(updated) => saveStudentSession(updated)}
+          onUpdateStudent={updateStudentAccount}
           onChangeTheme={handleThemeChange}
           onRefreshBootstrap={fetchBootstrap}
-          onLogout={() => {
-            saveStudentSession(null);
-            window.history.pushState({}, '', '/');
-            setRouteMode('public');
-          }}
+          onLogout={handleLogoutAndExit}
         />
         <ZenoLauncher offsetForBottomNav />
         <OfflineIndicator />
@@ -299,15 +382,15 @@ export default function App() {
         websiteFaqs={websiteFaqs}
         examNotices={examNotices}
         websiteCmsContent={websiteCmsContent}
-        onStudentAuthenticated={(stu) => {
-          saveStudentSession(stu);
-          window.history.pushState({}, '', '/app');
-          setRouteMode('student');
+        authenticatedUser={status === 'AUTHENTICATED' ? user : null}
+        onOpenAuthorizedPortal={() => {
+          if (user) navigateTo(getDefaultRouteForRole(user.role));
         }}
-        onOpenAdminLogin={() => {
-          window.history.pushState({}, '', '/admin');
-          setRouteMode('admin');
+        onStudentAuthenticated={(profile) => {
+          handleRoleBasedRouteAfterLogin(profile);
         }}
+        onOpenStaffLogin={() => navigateTo('staff')}
+        onOpenAdminLogin={() => navigateTo('admin')}
       />
       <ZenoLauncher />
       <OfflineIndicator />

@@ -1,16 +1,11 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
-  getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { auth, resolvedFirebaseConfig } from './firebase';
 import { GOOGLE_CHAT_SCOPES } from '../utils/googleChatHelpers';
-
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 for (const scope of GOOGLE_CHAT_SCOPES) {
@@ -30,7 +25,7 @@ export interface GoogleChatAuthSession {
 }
 
 export function getGoogleChatProjectId(): string {
-  return firebaseConfig.projectId || 'nice-bridge-gxctm';
+  return resolvedFirebaseConfig.projectId || 'nice-bridge-gxctm';
 }
 
 export function initGoogleChatAuth(

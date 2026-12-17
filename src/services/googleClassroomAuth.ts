@@ -1,12 +1,10 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
-  getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { auth } from './firebase';
 
 export const OFFICIAL_MTS_CLASSROOM_NAME = 'MTS MATRIAL DATA';
 export const OFFICIAL_MTS_CLASSROOM_URL =
@@ -41,9 +39,6 @@ export const GOOGLE_CLASSROOM_SCOPES: readonly string[] = [
 ];
 
 const CLASSROOM_API_BASE = 'https://classroom.googleapis.com/v1';
-
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
 
 const classroomProvider = new GoogleAuthProvider();
 for (const scope of GOOGLE_CLASSROOM_SCOPES) {
