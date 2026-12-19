@@ -2290,7 +2290,9 @@ function evaluateStudentAccountHealth(
 
   const validHash =
     typeof student.passwordHash === 'string' &&
-    (student.passwordHash.startsWith('scrypt$') || /^[a-f0-9]{64}$/i.test(student.passwordHash));
+    (student.passwordHash === 'firebase_auth_linked' ||
+      student.passwordHash.startsWith('scrypt$') ||
+      /^[a-f0-9]{64}$/i.test(student.passwordHash));
   if (!validHash) {
     criticalIssues.push('Missing or malformed password hash (AUTH_IDENTITY_NOT_FOUND)');
     reviewRequired = true;
@@ -3372,17 +3374,173 @@ interface MtsServerSessionPayload {
   exp: number;
 }
 
-function loadFirebaseWebApiKey(): string {
+function loadFirebaseAppletConfig(): {
+  apiKey: string;
+  projectId: string;
+  firestoreDatabaseId: string;
+} {
+  let bundled = { apiKey: '', projectId: '', firestoreDatabaseId: '(default)' };
   try {
     const raw = fs.readFileSync(path.join(process.cwd(), 'firebase-applet-config.json'), 'utf8');
-    const parsed = JSON.parse(raw) as { apiKey?: string };
-    return typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '';
+    const parsed = JSON.parse(raw) as {
+      apiKey?: string;
+      projectId?: string;
+      firestoreDatabaseId?: string;
+    };
+    bundled = {
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '',
+      projectId: typeof parsed.projectId === 'string' ? parsed.projectId.trim() : '',
+      firestoreDatabaseId:
+        typeof parsed.firestoreDatabaseId === 'string' && parsed.firestoreDatabaseId.trim()
+          ? parsed.firestoreDatabaseId.trim()
+          : '(default)',
+    };
   } catch {
-    return '';
+    // Use env fallback if config file is absent
   }
+  const envApiKey = (process.env.VITE_FIREBASE_API_KEY || '').trim();
+  const envProjectId = (process.env.VITE_FIREBASE_PROJECT_ID || '').trim();
+  const envDbId = (process.env.VITE_FIREBASE_DATABASE_ID || '').trim();
+  return {
+    apiKey: envApiKey && envProjectId ? envApiKey : bundled.apiKey,
+    projectId: envApiKey && envProjectId ? envProjectId : bundled.projectId,
+    firestoreDatabaseId: envDbId || bundled.firestoreDatabaseId || '(default)',
+  };
 }
 
-const FIREBASE_WEB_API_KEY = loadFirebaseWebApiKey();
+const FIREBASE_APPLET_CONFIG = loadFirebaseAppletConfig();
+const FIREBASE_WEB_API_KEY = FIREBASE_APPLET_CONFIG.apiKey;
+
+function readFirestoreStringField(
+  fields: Record<string, { stringValue?: string }> | undefined,
+  key: string
+): string {
+  const raw = fields?.[key]?.stringValue;
+  return typeof raw === 'string' ? raw : '';
+}
+
+async function fetchVerifiedFirestoreStudentRecord(
+  idToken: string,
+  uid: string
+): Promise<
+  | { status: 'NOT_FOUND' }
+  | { status: 'DELETED' }
+  | { status: 'UID_MISMATCH'; mappedUid: string }
+  | { status: 'INACTIVE'; accountStatus: 'SUSPENDED' | 'ARCHIVED' }
+  | {
+      status: 'ACTIVE';
+      studentId: string;
+      name: string;
+      email: string;
+      phone: string;
+      planName: string;
+      expiryDate: string;
+    }
+> {
+  if (!idToken || !uid || !FIREBASE_APPLET_CONFIG.projectId) {
+    return { status: 'NOT_FOUND' };
+  }
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    FIREBASE_APPLET_CONFIG.projectId
+  )}/databases/${encodeURIComponent(FIREBASE_APPLET_CONFIG.firestoreDatabaseId)}/documents`;
+  const headers = { Authorization: `Bearer ${idToken}` };
+
+  try {
+    // 1. Check permanent deletion tombstone first (allowed for owner by firestore.rules)
+    const tombResp = await fetch(`${baseUrl}/deletedStudents/${encodeURIComponent(uid)}`, {
+      headers,
+    });
+    if (tombResp.ok) {
+      return { status: 'DELETED' };
+    }
+
+    // 2. Read authoritative users/{uid} document (allowed for owner by firestore.rules)
+    const userResp = await fetch(`${baseUrl}/users/${encodeURIComponent(uid)}`, { headers });
+    if (!userResp.ok) {
+      return { status: 'NOT_FOUND' };
+    }
+    const userDoc = (await userResp.json()) as {
+      fields?: Record<string, { stringValue?: string }>;
+    };
+    const role = readFirestoreStringField(userDoc.fields, 'role').toLowerCase();
+    const userStatus = readFirestoreStringField(userDoc.fields, 'status').toLowerCase() || 'active';
+    const rawStudentId = readFirestoreStringField(userDoc.fields, 'studentId');
+    const normalizedSid = normalizeStudentId(rawStudentId);
+
+    if (role !== 'student' || !normalizedSid) {
+      return { status: 'NOT_FOUND' };
+    }
+    if (userStatus !== 'active') {
+      return {
+        status: 'INACTIVE',
+        accountStatus: userStatus === 'archived' ? 'ARCHIVED' : 'SUSPENDED',
+      };
+    }
+
+    // 3. Best-effort verify studentAccounts/{normalizedSid} and students/{uid}
+    const [mapResp, stuResp] = await Promise.all([
+      fetch(`${baseUrl}/studentAccounts/${encodeURIComponent(normalizedSid)}`, { headers }).catch(
+        () => null
+      ),
+      fetch(`${baseUrl}/students/${encodeURIComponent(uid)}`, { headers }).catch(() => null),
+    ]);
+
+    if (mapResp && mapResp.ok) {
+      const mapDoc = (await mapResp.json()) as {
+        fields?: Record<string, { stringValue?: string }>;
+      };
+      const mappedUid = readFirestoreStringField(mapDoc.fields, 'uid');
+      const mapStatus = readFirestoreStringField(mapDoc.fields, 'status').toLowerCase() || 'active';
+      if (mappedUid && mappedUid !== uid) {
+        return { status: 'UID_MISMATCH', mappedUid };
+      }
+      if (mapStatus !== 'active') {
+        return {
+          status: 'INACTIVE',
+          accountStatus: mapStatus === 'archived' ? 'ARCHIVED' : 'SUSPENDED',
+        };
+      }
+    }
+
+    let stuFields: Record<string, { stringValue?: string }> | undefined;
+    if (stuResp && stuResp.ok) {
+      const stuDoc = (await stuResp.json()) as {
+        fields?: Record<string, { stringValue?: string }>;
+      };
+      stuFields = stuDoc.fields;
+      const stuStatus = readFirestoreStringField(stuFields, 'status').toLowerCase() || 'active';
+      const accessStatus =
+        readFirestoreStringField(stuFields, 'accessIdStatus').toUpperCase() || 'ACTIVE';
+      if (stuStatus !== 'active' || accessStatus !== 'ACTIVE') {
+        return {
+          status: 'INACTIVE',
+          accountStatus: stuStatus === 'archived' ? 'ARCHIVED' : 'SUSPENDED',
+        };
+      }
+    }
+
+    return {
+      status: 'ACTIVE',
+      studentId: normalizedSid,
+      name:
+        readFirestoreStringField(stuFields, 'name') ||
+        readFirestoreStringField(userDoc.fields, 'displayName') ||
+        `Student ${normalizedSid}`,
+      email:
+        normalizeEmail(readFirestoreStringField(stuFields, 'email')) ||
+        normalizeEmail(readFirestoreStringField(userDoc.fields, 'email')) ||
+        buildCanonicalStudentAuthEmail(normalizedSid),
+      phone:
+        readFirestoreStringField(stuFields, 'phone') ||
+        readFirestoreStringField(userDoc.fields, 'phone') ||
+        '',
+      planName: readFirestoreStringField(stuFields, 'planName') || db.settings.subscriptionPlanName,
+      expiryDate: readFirestoreStringField(stuFields, 'expiryDate') || '2027-11-01',
+    };
+  } catch {
+    return { status: 'NOT_FOUND' };
+  }
+}
 
 function createSignedSessionToken(payload: MtsServerSessionPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -3461,7 +3619,7 @@ function setMtsSessionCookie(req: express.Request, res: express.Response, payloa
     'HttpOnly',
     `Max-Age=${maxAgeSec}`,
     isHttps ? 'SameSite=None' : 'SameSite=Lax',
-    ...(isHttps ? ['Secure'] : []),
+    ...(isHttps ? ['Secure', 'Partitioned'] : []),
   ];
   res.setHeader('Set-Cookie', cookieAttrs.join('; '));
 }
@@ -3477,7 +3635,7 @@ function clearMtsSessionCookie(req: express.Request, res: express.Response) {
     'HttpOnly',
     'Max-Age=0',
     isHttps ? 'SameSite=None' : 'SameSite=Lax',
-    ...(isHttps ? ['Secure'] : []),
+    ...(isHttps ? ['Secure', 'Partitioned'] : []),
   ];
   res.setHeader('Set-Cookie', cookieAttrs.join('; '));
 }
@@ -3912,7 +4070,9 @@ export function createMtsApiApp(): express.Express {
     // Case E: Auth identity / password hash integrity check
     const hasValidHash =
       typeof student.passwordHash === 'string' &&
-      (student.passwordHash.startsWith('scrypt$') || /^[a-f0-9]{64}$/i.test(student.passwordHash));
+      (student.passwordHash === 'firebase_auth_linked' ||
+        student.passwordHash.startsWith('scrypt$') ||
+        /^[a-f0-9]{64}$/i.test(student.passwordHash));
     if (!student.id || !student.studentId || !hasValidHash) {
       appendAudit({
         actor_id: student.studentId || rawTrimmed,
@@ -4117,7 +4277,7 @@ export function createMtsApiApp(): express.Express {
       return;
     }
 
-    const matchedStudent =
+    let matchedStudent =
       db.students.find(
         (s) =>
           s.id === verified.uid ||
@@ -4127,14 +4287,69 @@ export function createMtsApiApp(): express.Express {
       ) || null;
     const role: MtsServerSessionPayload['role'] = isBootstrapAdmin ? 'super_admin' : 'student';
 
-    // CRITICAL: Never auto-create a student account on login — accounts must be provisioned by MTS Admin
+    // CRITICAL: Never auto-create a student account on login — accounts must be provisioned by MTS Admin.
+    // On cold serverless starts, verify directly against Firestore using the caller's own ID token.
     if (!isBootstrapAdmin && !matchedStudent) {
-      clearMtsSessionCookie(req, res);
-      res.status(403).json({
-        error: STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
-        code: 'ACCOUNT_NOT_FOUND' as MtsAuthDiagnosticCode,
-      });
-      return;
+      const firestoreRecord = await fetchVerifiedFirestoreStudentRecord(idToken, verified.uid);
+      if (firestoreRecord.status === 'DELETED' || firestoreRecord.status === 'NOT_FOUND') {
+        clearMtsSessionCookie(req, res);
+        res.status(403).json({
+          error: STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
+          code: 'ACCOUNT_NOT_FOUND' as MtsAuthDiagnosticCode,
+        });
+        return;
+      }
+      if (firestoreRecord.status === 'UID_MISMATCH') {
+        clearMtsSessionCookie(req, res);
+        res.status(500).json({
+          error: STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
+          code: 'UID_MISMATCH' as MtsAuthDiagnosticCode,
+        });
+        return;
+      }
+      if (firestoreRecord.status === 'INACTIVE') {
+        clearMtsSessionCookie(req, res);
+        res.status(403).json({
+          error: STANDARD_INACTIVE_ACCOUNT_MESSAGE,
+          code:
+            firestoreRecord.accountStatus === 'ARCHIVED'
+              ? ('ACCOUNT_ARCHIVED' as MtsAuthDiagnosticCode)
+              : ('ACCOUNT_SUSPENDED' as MtsAuthDiagnosticCode),
+        });
+        return;
+      }
+
+      // Verified ACTIVE Admin-provisioned Firestore student — hydrate into this container's cache
+      const nowIso = new Date().toISOString();
+      const hydratedStudent: StudentAccount & { passwordHash: string } = {
+        id: verified.uid,
+        studentId: firestoreRecord.studentId,
+        name: firestoreRecord.name,
+        email: firestoreRecord.email,
+        phone: firestoreRecord.phone,
+        profilePhoto: '',
+        accountStatus: 'ACTIVE',
+        accessIdStatus: 'ACTIVE',
+        subscriptionStatus: 'ACTIVE',
+        documentUploadStatus: 'NONE',
+        uploadedDocuments: [],
+        role: 'STUDENT',
+        planName: firestoreRecord.planName,
+        startDate: nowIso.slice(0, 10),
+        expiryDate: firestoreRecord.expiryDate,
+        studyStreak: 1,
+        bookmarkedSectionIds: [],
+        bookmarkedQuestionIds: [],
+        completedSectionIds: [],
+        customTestSlots: buildDefaultTenSelfCustomTestSlots(),
+        createdAt: nowIso,
+        lastLoginAt: nowIso,
+        passwordHash: 'firebase_auth_linked',
+      };
+      db.students.unshift(hydratedStudent);
+      syncStudentIdMapping(hydratedStudent);
+      saveDb();
+      matchedStudent = hydratedStudent;
     }
 
     if (matchedStudent) {
@@ -9290,11 +9505,12 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
       res.status(404).json({ error: 'Subscription application not found.' });
       return;
     }
-    const { status, adminNote, issuedStudentId, issuedPassword } = req.body as {
+    const { status, adminNote, issuedStudentId, issuedPassword, firebaseUid } = req.body as {
       status: 'APPROVED' | 'REJECTED';
       adminNote?: string;
       issuedStudentId?: string;
       issuedPassword?: string;
+      firebaseUid?: string;
     };
     sub.status = status;
     sub.reviewedAt = new Date().toISOString();
@@ -9327,7 +9543,7 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
         }
       }
 
-      const finalPassword = (issuedPassword && issuedPassword.trim()) || 'MtsStudent@2026';
+      const finalPassword = normalizeStudentPassword(issuedPassword) || 'MtsStudent@2026';
       sub.issuedStudentId = finalStudentId;
       sub.issuedTempPassword = finalPassword;
 
@@ -9337,14 +9553,18 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
         existingStudent.accessIdStatus = 'ACTIVE';
         existingStudent.subscriptionStatus = 'ACTIVE';
         existingStudent.expiryDate = '2027-11-01';
-        if (issuedPassword && issuedPassword.trim()) {
+        if (issuedPassword && normalizeStudentPassword(issuedPassword)) {
           existingStudent.passwordHash = hashPasswordScrypt(finalPassword);
         }
         syncStudentIdMapping(existingStudent);
       } else {
+        const sanitizedFirebaseUid =
+          typeof firebaseUid === 'string' && /^[a-zA-Z0-9_-]{6,128}$/.test(firebaseUid.trim())
+            ? firebaseUid.trim()
+            : '';
         const nowIso = new Date().toISOString();
         const createdStudent: StudentAccount & { passwordHash: string } = {
-          id: `stu_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+          id: sanitizedFirebaseUid || `stu_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
           studentId: finalStudentId,
           name: sub.applicantName,
           email: normalizeEmail(sub.email),
@@ -13677,15 +13897,19 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
     const hashValid = Boolean(
       profile &&
         typeof profile.passwordHash === 'string' &&
-        (profile.passwordHash.startsWith('scrypt$') || /^[a-f0-9]{64}$/i.test(profile.passwordHash))
+        (profile.passwordHash === 'firebase_auth_linked' ||
+          profile.passwordHash.startsWith('scrypt$') ||
+          /^[a-f0-9]{64}$/i.test(profile.passwordHash))
     );
     const authIdentityType = !profile?.passwordHash
       ? 'MISSING'
-      : profile.passwordHash.startsWith('scrypt$')
-        ? 'scrypt'
-        : /^[a-f0-9]{64}$/i.test(profile.passwordHash)
-          ? 'sha256'
-          : 'MALFORMED';
+      : profile.passwordHash === 'firebase_auth_linked'
+        ? 'firebase_auth'
+        : profile.passwordHash.startsWith('scrypt$')
+          ? 'scrypt'
+          : /^[a-f0-9]{64}$/i.test(profile.passwordHash)
+            ? 'sha256'
+            : 'MALFORMED';
     const uidMatches = Boolean(profile && mapping && profile.id === mapping.uid);
 
     let diagnosticCode: MtsAuthDiagnosticCode | 'LOGIN_READY' = 'LOGIN_READY';

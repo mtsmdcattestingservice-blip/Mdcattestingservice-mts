@@ -558,4 +558,20 @@ test('End-to-End 11-Test Production Suite (Tests 1–11: Allocation, Repeated Lo
     assert.equal(healthData.summary.critical, 0);
     assert.equal(healthData.summary.orphanedMappingsCount, 0);
   });
+
+  test('13. Provisioning rollback, subscription approval sync, cold-start Firestore hydration & Admin diagnose UI are wired', () => {
+    const authSvcSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/services/mtsAuthService.ts'), 'utf8');
+    const adminSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/AdminPortal.tsx'), 'utf8');
+    const healthSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/AdminSystemHealthPanel.tsx'), 'utf8');
+    const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
+
+    assert.match(authSvcSrc, /cleanPassword\.length < 6/);
+    assert.match(authSvcSrc, /secondaryUser\.delete\(\)/);
+    assert.match(adminSrc, /issuedStudentId: normalizedSubSid/);
+    assert.match(adminSrc, /firebaseUid,\s*\n\s*\}\)/);
+    assert.match(healthSrc, /\/api\/admin\/account-health\/\$\{encodeURIComponent\(cleanTarget\)\}\/diagnose/);
+    assert.match(serverSrc, /fetchVerifiedFirestoreStudentRecord/);
+    assert.match(serverSrc, /'Secure', 'Partitioned'/);
+  });
 });
+

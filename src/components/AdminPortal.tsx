@@ -1272,6 +1272,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                               <button
                                 type="button"
                                 onClick={async () => {
+                                  const normalizedRowPass = normalizeStudentPassword(rowPass);
                                   const resp = await fetch(`/api/admin/students/${encodeURIComponent(s.id)}/status`, {
                                     method: 'PATCH',
                                     credentials: 'same-origin',
@@ -1279,10 +1280,11 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                     body: JSON.stringify({
                                       accountStatus: 'ACTIVE',
                                       accessIdStatus: 'ACTIVE',
-                                      password: rowPass.trim() || undefined,
+                                      password: normalizedRowPass || undefined,
                                       reason: rowReason.trim() || 'Admin verified & activated account/ID',
                                     }),
                                   });
+                                  const statusData = await resp.json().catch(() => ({}));
                                   if (resp.ok) {
                                     await syncFirestoreStudentStatus({
                                       uid: s.id,
@@ -1291,11 +1293,15 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                       accessIdStatus: 'ACTIVE',
                                     });
                                     setStudentRowMsg(
-                                      `Verified/Reactivated ${s.studentId} (Account & Access ID ACTIVE)${rowPass.trim() ? ' + updated password' : ''}.`
+                                      `Verified/Reactivated ${s.studentId} (Account & Access ID ACTIVE)${normalizedRowPass ? ' + updated password' : ''}.`
                                     );
                                     setStudentRowPasswords((prev) => ({ ...prev, [s.id]: '' }));
                                     loadAdminOverview();
                                     onRefreshBootstrap();
+                                  } else {
+                                    setStudentRowMsg(
+                                      `Error updating ${s.studentId}: ${statusData?.error || 'Request failed.'}`
+                                    );
                                   }
                                 }}
                                 className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs whitespace-nowrap"
@@ -1467,13 +1473,41 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                           <button
                             type="button"
                             onClick={async () => {
+                              const normalizedSubSid = normalizeStudentId(customId || sub.desiredStudentId);
+                              const normalizedSubPass =
+                                normalizeStudentPassword(customPass) || 'MtsStudent@2026';
+                              let firebaseUid: string | undefined;
+                              try {
+                                const fsProvision = await provisionFirestoreStudentAccount({
+                                  name: sub.applicantName,
+                                  studentId: normalizedSubSid,
+                                  email:
+                                    normalizeEmail(sub.email) ||
+                                    buildCanonicalStudentAuthEmail(normalizedSubSid),
+                                  phone: sub.phone,
+                                  password: normalizedSubPass,
+                                  planName: sub.planName || settings.subscriptionPlanName,
+                                });
+                                if (fsProvision.synced && fsProvision.uid) {
+                                  firebaseUid = fsProvision.uid;
+                                }
+                              } catch (fsErr) {
+                                // Continue if already provisioned in Firestore for renewals; surface clear error otherwise
+                                const msg = fsErr instanceof Error ? fsErr.message : '';
+                                if (!msg.includes('already exists')) {
+                                  setStuMsg(`Error approving ${normalizedSubSid}: ${msg}`);
+                                  return;
+                                }
+                              }
                               await fetch(`/api/admin/subscriptions/${sub.id}`, {
                                 method: 'PATCH',
+                                credentials: 'same-origin',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
                                   status: 'APPROVED',
-                                  issuedStudentId: customId,
-                                  issuedPassword: customPass,
+                                  issuedStudentId: normalizedSubSid,
+                                  issuedPassword: normalizedSubPass,
+                                  firebaseUid,
                                 }),
                               });
                               loadAdminOverview();
@@ -1489,6 +1523,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                             onClick={async () => {
                               await fetch(`/api/admin/subscriptions/${sub.id}`, {
                                 method: 'PATCH',
+                                credentials: 'same-origin',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ status: 'REJECTED' }),
                               });

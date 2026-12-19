@@ -6,6 +6,7 @@ import {
   Database,
   Loader2,
   RefreshCw,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -104,6 +105,30 @@ interface ZenoLiveTestResult {
   }>;
 }
 
+interface StudentAuthChainDiagnostic {
+  enteredIdentifier: string;
+  normalizedStudentId: string;
+  storedStudentId?: string;
+  databaseRecord: 'FOUND' | 'NOT_FOUND';
+  uidMapping: 'FOUND' | 'NOT_FOUND';
+  mappedUid: string | null;
+  authIdentity: 'FOUND' | 'NOT_FOUND';
+  authIdentityType?: string;
+  canonicalAuthEmail?: string;
+  contactEmail?: string | null;
+  profile: 'FOUND' | 'NOT_FOUND';
+  profileUid: string | null;
+  uidMatches: boolean;
+  accountStatus: string;
+  accessIdStatus?: string;
+  mappingStatus?: string | null;
+  loginReady: boolean;
+  classification: string;
+  diagnosticCode: string;
+  issues?: string[];
+  reason: string;
+}
+
 function statusBadgeClass(status: HealthStatus | 'LOGIN_READY' | 'PASS' | 'WARN' | 'FAIL'): string {
   switch (status) {
     case 'HEALTHY':
@@ -131,6 +156,9 @@ export const AdminSystemHealthPanel: React.FC = () => {
   const [zenoTestResult, setZenoTestResult] = useState<ZenoLiveTestResult | null>(null);
   const [repairingId, setRepairingId] = useState<string | null>(null);
   const [repairNotice, setRepairNotice] = useState<string | null>(null);
+  const [diagnoseQuery, setDiagnoseQuery] = useState('');
+  const [diagnosingId, setDiagnosingId] = useState<string | null>(null);
+  const [diagnosticResult, setDiagnosticResult] = useState<StudentAuthChainDiagnostic | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -209,6 +237,29 @@ export const AdminSystemHealthPanel: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Unable to repair account.');
     } finally {
       setRepairingId(null);
+    }
+  };
+
+  const handleDiagnoseStudent = async (rawTarget: string) => {
+    const cleanTarget = rawTarget.trim();
+    if (!cleanTarget) return;
+    setDiagnosingId(cleanTarget);
+    setError(null);
+    try {
+      const resp = await fetch(
+        `/api/admin/account-health/${encodeURIComponent(cleanTarget)}/diagnose`,
+        { credentials: 'include' }
+      );
+      const data = (await resp.json().catch(() => null)) as StudentAuthChainDiagnostic | { error?: string } | null;
+      if (!data || ('error' in data && !('diagnosticCode' in data))) {
+        throw new Error((data && 'error' in data && data.error) || 'Unable to diagnose student account.');
+      }
+      setDiagnosticResult(data as StudentAuthChainDiagnostic);
+      setDiagnoseQuery(cleanTarget);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to diagnose student account.');
+    } finally {
+      setDiagnosingId(null);
     }
   };
 
@@ -424,6 +475,92 @@ export const AdminSystemHealthPanel: React.FC = () => {
           )}
         </div>
 
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleDiagnoseStudent(diagnoseQuery);
+          }}
+          className="flex flex-wrap items-center gap-2 bg-slate-950/60 border border-slate-800 rounded-lg p-3"
+        >
+          <Search className="w-4 h-4 text-teal-400 shrink-0" />
+          <input
+            type="text"
+            value={diagnoseQuery}
+            onChange={(e) => setDiagnoseQuery(e.target.value)}
+            placeholder="Inspect Student ID or Email auth chain (e.g. MTS-2026-001)..."
+            className="flex-1 min-w-[220px] bg-slate-900 border border-slate-700 rounded-md px-3 py-1.5 text-xs font-mono-tabular text-white focus:outline-none focus:border-teal-400"
+          />
+          <button
+            type="submit"
+            disabled={Boolean(diagnosingId) || !diagnoseQuery.trim()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+          >
+            {diagnosingId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+            <span>Diagnose Auth Chain</span>
+          </button>
+        </form>
+
+        {diagnosticResult && (
+          <div className="rounded-xl bg-slate-950/80 border border-slate-700 p-4 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-bold text-white font-mono-tabular">
+                Auth Chain Diagnostic: {diagnosticResult.storedStudentId || diagnosticResult.normalizedStudentId}
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`px-2 py-0.5 rounded border text-[10px] font-bold ${statusBadgeClass(
+                    diagnosticResult.loginReady ? 'LOGIN_READY' : 'FAIL'
+                  )}`}
+                >
+                  {diagnosticResult.diagnosticCode}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDiagnosticResult(null)}
+                  className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono-tabular text-[11px]">
+              <div className="rounded bg-[#0D162B] border border-slate-800 p-2.5">
+                <div className="text-slate-400">Normalized Student ID</div>
+                <div className="text-teal-300 font-semibold">{diagnosticResult.normalizedStudentId}</div>
+              </div>
+              <div className="rounded bg-[#0D162B] border border-slate-800 p-2.5">
+                <div className="text-slate-400">DB Record / Profile</div>
+                <div className="text-white font-semibold">
+                  {diagnosticResult.databaseRecord} · UID: {diagnosticResult.profileUid || 'NONE'}
+                </div>
+              </div>
+              <div className="rounded bg-[#0D162B] border border-slate-800 p-2.5">
+                <div className="text-slate-400">UID Mapping</div>
+                <div className="text-white font-semibold">
+                  {diagnosticResult.uidMapping} · Match: {diagnosticResult.uidMatches ? 'YES' : 'NO'}
+                </div>
+              </div>
+              <div className="rounded bg-[#0D162B] border border-slate-800 p-2.5">
+                <div className="text-slate-400">Auth Identity / Status</div>
+                <div className="text-white font-semibold">
+                  {diagnosticResult.authIdentity} ({diagnosticResult.authIdentityType || 'N/A'}) · {diagnosticResult.accountStatus}
+                </div>
+              </div>
+            </div>
+            {diagnosticResult.canonicalAuthEmail && (
+              <div className="text-[11px] text-slate-400 font-mono-tabular">
+                Canonical Auth Alias: <span className="text-slate-200">{diagnosticResult.canonicalAuthEmail}</span>
+                {diagnosticResult.contactEmail ? (
+                  <>
+                    {' '}· Contact Email: <span className="text-slate-200">{diagnosticResult.contactEmail}</span>
+                  </>
+                ) : null}
+              </div>
+            )}
+            <div className="text-[11px] text-slate-300">{diagnosticResult.reason}</div>
+          </div>
+        )}
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
@@ -471,19 +608,34 @@ export const AdminSystemHealthPanel: React.FC = () => {
                       )}
                     </td>
                     <td className="py-3 px-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => void handleRepairAccount(acc)}
-                        disabled={isRepairing}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
-                          acc.status === 'REPAIR_REQUIRED'
-                            ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
-                        }`}
-                      >
-                        {isRepairing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wrench className="w-3 h-3" />}
-                        <span>{acc.status === 'REPAIR_REQUIRED' ? 'Repair Account' : 'Re-Verify'}</span>
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleDiagnoseStudent(acc.studentId)}
+                          disabled={diagnosingId === acc.studentId}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-teal-300 border border-slate-700 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {diagnosingId === acc.studentId ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Search className="w-3 h-3" />
+                          )}
+                          <span>Diagnose</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleRepairAccount(acc)}
+                          disabled={isRepairing}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                            acc.status === 'REPAIR_REQUIRED'
+                              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                              : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                          }`}
+                        >
+                          {isRepairing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Wrench className="w-3 h-3" />}
+                          <span>{acc.status === 'REPAIR_REQUIRED' ? 'Repair Account' : 'Re-Verify'}</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

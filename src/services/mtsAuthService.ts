@@ -818,13 +818,13 @@ export async function provisionFirestoreStudentAccount(params: {
   const cleanPassword = normalizeStudentPassword(params.password);
   const cleanName = params.name.trim().slice(0, 120);
   if (!isValidNormalizedStudentId(normalizedSid)) {
-    return { synced: false, error: 'Student ID contains unsupported characters.' };
+    throw new Error('Student ID contains unsupported characters. Use letters, digits, hyphens, or underscores (3–40 chars).');
   }
-  if (!cleanPassword) {
-    throw new Error('A valid student password is required.');
+  if (!cleanPassword || cleanPassword.length < 6) {
+    throw new Error('Student password must be at least 6 characters so Firebase Authentication can store it permanently.');
   }
 
-  // Prevent duplicate Student ID mapping in Firestore
+  // Prevent duplicate active Student ID mapping in Firestore
   const existingMapSnap = await getDoc(doc(db, 'studentAccounts', normalizedSid));
   if (existingMapSnap.exists()) {
     throw new Error(`A student with Student ID ${normalizedSid} already exists.`);
@@ -833,80 +833,132 @@ export async function provisionFirestoreStudentAccount(params: {
   // Provision real Firebase Auth identity using the deterministic permanent Student ID internal alias
   // so Student ID login ALWAYS resolves to the exact same permanent Firebase Auth UID (even when a custom contact email is stored)
   let firebaseUid = '';
+  let createdFreshAuthUser = false;
+  let secondaryUser: User | null = null;
   const secondaryAuth = getSecondaryProvisioningAuth();
   try {
-    const cred = await createUserWithEmailAndPassword(secondaryAuth, canonicalAuthEmail, cleanPassword);
-    firebaseUid = cred.user.uid;
     try {
-      await updateProfile(cred.user, { displayName: cleanName });
-    } catch {
-      // Non-blocking displayName sync
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, canonicalAuthEmail, cleanPassword);
+      firebaseUid = cred.user.uid;
+      secondaryUser = cred.user;
+      createdFreshAuthUser = true;
+      try {
+        await updateProfile(cred.user, { displayName: cleanName });
+      } catch {
+        // Non-blocking displayName sync
+      }
+    } catch (fbErr) {
+      const code = (fbErr as { code?: string })?.code || '';
+      if (code === 'auth/email-already-in-use') {
+        // Attempt safe recovery ONLY if this Auth identity was half-provisioned earlier (missing Firestore docs) and not deleted
+        try {
+          const existingCred = await signInWithEmailAndPassword(secondaryAuth, canonicalAuthEmail, cleanPassword);
+          const candidateUid = existingCred.user.uid;
+          const [tombSnap, existingUserSnap] = await Promise.all([
+            getDoc(doc(db, 'deletedStudents', candidateUid)),
+            getDoc(doc(db, 'users', candidateUid)),
+          ]);
+          if (tombSnap.exists()) {
+            throw new Error(
+              `Student ID ${normalizedSid} was previously deleted. Please allocate a new permanent Student ID.`
+            );
+          }
+          if (existingUserSnap.exists()) {
+            throw new Error(
+              `A student authentication identity for Student ID ${normalizedSid} already exists.`
+            );
+          }
+          firebaseUid = candidateUid;
+          secondaryUser = existingCred.user;
+        } catch (recoverErr) {
+          if (recoverErr instanceof Error && recoverErr.message.includes('Student ID')) {
+            throw recoverErr;
+          }
+          throw new Error(
+            `A student authentication identity for Student ID ${normalizedSid} already exists. Use a different Student ID or verify the existing account.`
+          );
+        }
+      } else if (code === 'auth/weak-password') {
+        throw new Error('Student password must be at least 6 characters for Firebase Authentication.');
+      } else if (
+        code === 'auth/operation-not-allowed' ||
+        code === 'auth/configuration-not-found' ||
+        code === 'auth/unauthorized-domain'
+      ) {
+        console.warn('[MTS Admin Provisioning] Secondary Firebase Auth provider unavailable:', code);
+        return { synced: false };
+      } else {
+        throw new Error(mapAuthErrorToUserMessage(fbErr, 'Unable to create Firebase Authentication identity for student.'));
+      }
     }
-  } catch (fbErr) {
-    const code = (fbErr as { code?: string })?.code || '';
-    if (code === 'auth/email-already-in-use') {
-      throw new Error(`A student authentication identity for Student ID ${normalizedSid} already exists.`);
+
+    // Atomically commit users/{uid}, students/{uid}, and studentAccounts/{normalizedSid}
+    const batch = writeBatch(db);
+    const userRef = doc(db, 'users', firebaseUid);
+    const studentRef = doc(db, 'students', firebaseUid);
+    const mappingRef = doc(db, 'studentAccounts', normalizedSid);
+
+    batch.set(userRef, {
+      uid: firebaseUid,
+      email: cleanEmail,
+      displayName: cleanName,
+      role: 'student',
+      status: 'active',
+      studentId: normalizedSid,
+      phone: (params.phone || '').trim().slice(0, 32),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(studentRef, {
+      uid: firebaseUid,
+      studentId: normalizedSid,
+      name: cleanName,
+      email: cleanEmail,
+      phone: (params.phone || '').trim().slice(0, 32),
+      status: 'active',
+      accessIdStatus: 'ACTIVE',
+      subscriptionStatus: 'ACTIVE',
+      planName: (params.planName || 'MTS MDCAT Mastery').slice(0, 120),
+      expiryDate: (params.expiryDate || '2027-11-01').slice(0, 32),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(mappingRef, {
+      studentId: normalizedSid,
+      uid: firebaseUid,
+      email: cleanEmail,
+      status: 'active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    try {
+      await batch.commit();
+    } catch (commitErr) {
+      // Roll back newly created Firebase Auth identity so zero orphaned Auth users remain if Firestore write fails
+      if (createdFreshAuthUser && secondaryUser) {
+        await secondaryUser.delete().catch(() => undefined);
+      }
+      throw new Error(
+        `Firestore student profile write failed (${commitErr instanceof Error ? commitErr.message : 'permission or network error'}). No orphaned account was left behind.`
+      );
     }
-    console.warn('[MTS Admin Provisioning] Secondary Firebase Auth creation skipped:', code || fbErr);
-    return { synced: false };
+
+    // Mandatory 3-way post-provisioning verification
+    const [vUser, vStudent, vMapping] = await Promise.all([
+      getDoc(userRef),
+      getDoc(studentRef),
+      getDoc(mappingRef),
+    ]);
+    const mapUid = vMapping.exists() ? (vMapping.data() as Record<string, unknown>).uid : null;
+    if (!vUser.exists() || !vStudent.exists() || !vMapping.exists() || mapUid !== firebaseUid) {
+      throw new Error('Firestore post-provisioning verification failed. Please retry.');
+    }
+
+    return { synced: true, uid: firebaseUid };
   } finally {
     await signOut(secondaryAuth).catch(() => undefined);
   }
-
-  // Atomically commit users/{uid}, students/{uid}, and studentAccounts/{normalizedSid}
-  const batch = writeBatch(db);
-  const userRef = doc(db, 'users', firebaseUid);
-  const studentRef = doc(db, 'students', firebaseUid);
-  const mappingRef = doc(db, 'studentAccounts', normalizedSid);
-
-  batch.set(userRef, {
-    uid: firebaseUid,
-    email: cleanEmail,
-    displayName: cleanName,
-    role: 'student',
-    status: 'active',
-    studentId: normalizedSid,
-    phone: (params.phone || '').trim().slice(0, 32),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(studentRef, {
-    uid: firebaseUid,
-    studentId: normalizedSid,
-    name: cleanName,
-    email: cleanEmail,
-    phone: (params.phone || '').trim().slice(0, 32),
-    status: 'active',
-    accessIdStatus: 'ACTIVE',
-    subscriptionStatus: 'ACTIVE',
-    planName: (params.planName || 'MTS MDCAT Mastery').slice(0, 120),
-    expiryDate: (params.expiryDate || '2027-11-01').slice(0, 32),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  batch.set(mappingRef, {
-    studentId: normalizedSid,
-    uid: firebaseUid,
-    email: cleanEmail,
-    status: 'active',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
-  await batch.commit();
-
-  // Mandatory 3-way post-provisioning verification
-  const [vUser, vStudent, vMapping] = await Promise.all([
-    getDoc(userRef),
-    getDoc(studentRef),
-    getDoc(mappingRef),
-  ]);
-  const mapUid = vMapping.exists() ? (vMapping.data() as Record<string, unknown>).uid : null;
-  if (!vUser.exists() || !vStudent.exists() || !vMapping.exists() || mapUid !== firebaseUid) {
-    throw new Error('Firestore post-provisioning verification failed. Please retry.');
-  }
-
-  return { synced: true, uid: firebaseUid };
 }
 
 /**
