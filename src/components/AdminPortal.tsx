@@ -31,7 +31,13 @@ import { AdminPdfTestFlpUploader } from './AdminPdfTestFlpUploader';
 import { AdminSystemHealthPanel } from './AdminSystemHealthPanel';
 import { FirestoreUserRoleManager } from './AuthGateViews';
 import { OFFICIAL_MTS_LOGO_PATH } from './NotesReaderModal';
-import type { MtsUserProfile } from '../services/mtsAuthService';
+import {
+  deleteStudentAccountPermanently,
+  provisionFirestoreStudentAccount,
+  reconcileAdminStudentListWithFirestore,
+  syncFirestoreStudentStatus,
+  type MtsUserProfile,
+} from '../services/mtsAuthService';
 import { getDashboardTitleForRole, safeParseJsonResponse } from '../utils/authErrorMapper';
 import type {
   AdminBackupSnapshotRecord,
@@ -228,7 +234,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
 
   const loadAdminOverview = async () => {
     try {
-      const resp = await fetch('/api/admin/overview');
+      const resp = await fetch('/api/admin/overview', { credentials: 'same-origin' });
       const parsed = await safeParseJsonResponse<Record<string, any>>(resp);
       if (!parsed.isJson || !parsed.ok || !parsed.data) {
         if (!parsed.isJson) setBackendApiUnavailable(true);
@@ -236,7 +242,8 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       }
       setBackendApiUnavailable(false);
       const data = parsed.data;
-      setStudents(data.students || []);
+      const reconciledStudents = await reconcileAdminStudentListWithFirestore(data.students || []);
+      setStudents(reconciledStudents);
       setSubscriptions(data.subscriptions || []);
       setSourceAudit(data.sourceAudit || []);
       setAuditLogs(data.auditLogs || []);
@@ -338,20 +345,43 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       setStuMsg('Error: Both Student ID and Student Password are required to create and activate the account.');
       return;
     }
-    const resp = await fetch('/api/admin/students', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: stuName || `Student ${stuId.trim()}`,
+    const cleanName = stuName.trim() || `Student ${stuId.trim()}`;
+    const cleanEmail = (stuEmail.trim() || `${stuId.trim().toLowerCase()}@mtsmastery.pk`).toLowerCase();
+
+    let firebaseUid: string | undefined;
+    try {
+      const fsProvision = await provisionFirestoreStudentAccount({
+        name: cleanName,
         studentId: stuId,
-        email: stuEmail || `${stuId.trim().toLowerCase()}@mtsmastery.pk`,
+        email: cleanEmail,
         phone: stuPhone,
         password: stuPass,
+        planName: settings.subscriptionPlanName,
+      });
+      if (fsProvision.synced && fsProvision.uid) {
+        firebaseUid = fsProvision.uid;
+      }
+    } catch (fsErr) {
+      setStuMsg(`Error: ${fsErr instanceof Error ? fsErr.message : 'Unable to provision student account.'}`);
+      return;
+    }
+
+    const resp = await fetch('/api/admin/students', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: cleanName,
+        studentId: stuId,
+        email: cleanEmail,
+        phone: stuPhone,
+        password: stuPass,
+        firebaseUid,
       }),
     });
-    const data = await resp.json();
-    if (!resp.ok) {
-      setStuMsg(`Error: ${data.error}`);
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || data?.verified === false) {
+      setStuMsg(`Error: ${data?.error || 'Student provisioning failed verification.'}`);
     } else {
       const issuedPass = data.issuedPassword || stuPass;
       setCreatedCredentials({
@@ -366,7 +396,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       setStuEmail('');
       setStuPhone('');
       setStuId(`MTS-2026-0${students.length + 18}`);
-      loadAdminOverview();
+      await loadAdminOverview();
       onRefreshBootstrap();
     }
   };
@@ -1233,8 +1263,9 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  const resp = await fetch(`/api/admin/students/${s.id}/status`, {
+                                  const resp = await fetch(`/api/admin/students/${encodeURIComponent(s.id)}/status`, {
                                     method: 'PATCH',
+                                    credentials: 'same-origin',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
                                       accountStatus: 'ACTIVE',
@@ -1244,6 +1275,12 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                     }),
                                   });
                                   if (resp.ok) {
+                                    await syncFirestoreStudentStatus({
+                                      uid: s.id,
+                                      studentId: s.studentId,
+                                      status: 'active',
+                                      accessIdStatus: 'ACTIVE',
+                                    });
                                     setStudentRowMsg(
                                       `Verified/Reactivated ${s.studentId} (Account & Access ID ACTIVE)${rowPass.trim() ? ' + updated password' : ''}.`
                                     );
@@ -1275,8 +1312,9 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                   onClick={async () => {
                                     const reason =
                                       rowReason.trim() || 'Explicit administrative deactivation';
-                                    const resp = await fetch(`/api/admin/students/${s.id}/access-id`, {
+                                    const resp = await fetch(`/api/admin/students/${encodeURIComponent(s.id)}/access-id`, {
                                       method: 'PATCH',
+                                      credentials: 'same-origin',
                                       headers: { 'Content-Type': 'application/json' },
                                       body: JSON.stringify({
                                         accessIdStatus: 'DEACTIVATED',
@@ -1284,6 +1322,12 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                                       }),
                                     });
                                     if (resp.ok) {
+                                      await syncFirestoreStudentStatus({
+                                        uid: s.id,
+                                        studentId: s.studentId,
+                                        status: 'suspended',
+                                        accessIdStatus: 'DEACTIVATED',
+                                      });
                                       setStudentRowMsg(
                                         `Deactivated Permanent Access ID ${s.studentId} (Reason: ${reason}).`
                                       );
@@ -2883,33 +2927,38 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                   setDeletingStudent(true);
                   setDeleteStudentError(null);
                   try {
-                    const resp = await fetch(`/api/admin/students/${encodeURIComponent(target.id)}`, {
-                      method: 'DELETE',
-                      headers: { 'Content-Type': 'application/json' },
-                      credentials: 'same-origin',
-                      body: JSON.stringify({ confirmStudentId: target.studentId }),
+                    const result = await deleteStudentAccountPermanently({
+                      id: target.id,
+                      studentId: target.studentId,
+                      name: target.name,
+                      email: target.email,
+                      adminEmail: currentAdmin.email,
                     });
-                    const data = await resp.json().catch(() => ({}));
-                    if (!resp.ok || !data?.deleted) {
-                      console.error('[MTS Admin] Failed to delete student:', resp.status, data);
-                      setDeleteStudentError(
-                        data?.error || 'Unable to delete student. Please try again.'
-                      );
+                    if (!result.deleted || !result.verified) {
+                      setDeleteStudentError('Student deletion could not be verified. Please retry.');
                       return;
                     }
-                    setStudents((prev) => prev.filter((item) => item.id !== target.id));
+                    setStudents((prev) =>
+                      prev.filter(
+                        (item) =>
+                          item.id !== target.id &&
+                          item.studentId.toUpperCase() !== target.studentId.toUpperCase()
+                      )
+                    );
                     if (inspectProfileStudentId === target.studentId) {
                       setInspectProfileStudentId(null);
                     }
                     setStudentPendingDelete(null);
-                    setStudentRowMsg(
-                      `Deleted student ${target.name} (${target.studentId}).`
-                    );
-                    loadAdminOverview();
+                    setStudentRowMsg(result.message);
+                    await loadAdminOverview();
                     onRefreshBootstrap();
                   } catch (err) {
-                    console.error('[MTS Admin] Network error deleting student:', err);
-                    setDeleteStudentError('Unable to delete student. Please try again.');
+                    console.error('[MTS Admin] Verified student deletion failed:', err);
+                    setDeleteStudentError(
+                      err instanceof Error
+                        ? err.message
+                        : 'Unable to delete student. Please try again.'
+                    );
                   } finally {
                     setDeletingStudent(false);
                   }

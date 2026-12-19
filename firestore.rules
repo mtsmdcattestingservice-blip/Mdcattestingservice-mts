@@ -20,6 +20,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidStudentIdKey(id) {
+      return id is string && id.size() >= 3 && id.size() <= 40 && id.matches('^[A-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -30,6 +34,10 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isNotDeleted(uid) {
+      return !exists(/databases/$(database)/documents/deletedStudents/$(uid));
     }
 
     function isBootstrapSuperAdmin() {
@@ -63,6 +71,10 @@ service cloud.firestore {
       return status is string && status in ['active', 'pending', 'suspended', 'disabled'];
     }
 
+    function isValidStudentLifecycleStatus(status) {
+      return status is string && status in ['active', 'suspended', 'archived'];
+    }
+
     // Pillar 2: Validation Blueprint for /users/{userId}
     function isValidUserProfile(data, expectedUid) {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
@@ -79,6 +91,49 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    // Validation Blueprint for /studentAccounts/{normalizedStudentId}
+    function isValidStudentAccountMapping(data, expectedStudentId) {
+      return data.keys().hasAll(['studentId', 'uid', 'email', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['studentId', 'uid', 'email', 'status', 'createdAt', 'updatedAt']) &&
+        isValidStudentIdKey(data.studentId) &&
+        data.studentId == expectedStudentId &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        isValidStudentLifecycleStatus(data.status) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for /students/{uid}
+    function isValidStudentProfile(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'studentId', 'name', 'email', 'status', 'accessIdStatus', 'subscriptionStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'studentId', 'name', 'email', 'phone', 'status', 'accessIdStatus', 'subscriptionStatus', 'planName', 'expiryDate', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == expectedUid &&
+        isValidStudentIdKey(data.studentId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        isValidStudentLifecycleStatus(data.status) &&
+        data.accessIdStatus is string && data.accessIdStatus in ['ACTIVE', 'SUSPENDED', 'DEACTIVATED'] &&
+        data.subscriptionStatus is string && data.subscriptionStatus in ['ACTIVE', 'EXPIRED', 'PENDING'] &&
+        (!('planName' in data) || (data.planName is string && data.planName.size() <= 120)) &&
+        (!('expiryDate' in data) || (data.expiryDate is string && data.expiryDate.size() <= 32)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for /deletedStudents/{uid}
+    function isValidDeletedStudentRecord(data, expectedUid) {
+      return data.keys().hasAll(['uid', 'studentId', 'deletedBy', 'deletedAt']) &&
+        data.keys().hasOnly(['uid', 'studentId', 'deletedBy', 'deletedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == expectedUid &&
+        isValidStudentIdKey(data.studentId) &&
+        data.deletedBy is string && data.deletedBy.size() >= 3 && data.deletedBy.size() <= 254 &&
+        data.deletedAt is timestamp;
+    }
+
     match /users/{userId} {
       // Pillar 6: PII Isolation — only owner or verified Admin/Super Admin can read a user document
       allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -86,7 +141,7 @@ service cloud.firestore {
       // Pillar 8: Secure List Queries — only verified Admins/Super Admins can enumerate users
       allow list: if isAdmin();
 
-      // Pillar 2 & 3: Verified self-registration strictly locked to 'student' + 'active'; only Super Admin can create 'super_admin'
+      // Pillar 2 & 3: Verified self-registration strictly locked to 'student' + 'active' and blocked if permanently deleted
       allow create: if isEmailVerified() &&
         isValidId(userId) &&
         isValidUserProfile(incoming(), userId) &&
@@ -96,6 +151,7 @@ service cloud.firestore {
           (isAdmin() && incoming().role != 'super_admin') ||
           (
             isOwner(userId) &&
+            isNotDeleted(userId) &&
             incoming().uid == request.auth.uid &&
             incoming().email == request.auth.token.email &&
             incoming().role == 'student' &&
@@ -122,9 +178,10 @@ service cloud.firestore {
             incoming().role != 'super_admin' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'studentId', 'displayName', 'phone', 'updatedAt'])
           ) ||
-          // Tier 2: Active owner can ONLY edit non-privileged profile fields (cannot self-promote or unsuspend)
+          // Tier 2: Active non-deleted owner can ONLY edit non-privileged profile fields (cannot self-promote or unsuspend)
           (
             isOwner(userId) &&
+            isNotDeleted(userId) &&
             existing().status == 'active' &&
             incoming().role == existing().role &&
             incoming().status == existing().status &&
@@ -138,6 +195,84 @@ service cloud.firestore {
         isSuperAdmin() ||
         (isAdmin() && existing().role != 'super_admin')
       );
+    }
+
+    match /studentAccounts/{normalizedStudentId} {
+      // Only verified Admin or the mapped account owner can read a mapping doc (zero public PII)
+      allow get: if isSignedIn() && isValidStudentIdKey(normalizedStudentId) && (
+        isAdmin() ||
+        (resource != null && resource.data.uid == request.auth.uid)
+      );
+
+      // Only verified Admin can list student mappings
+      allow list: if isAdmin();
+
+      // Only verified Admin can provision permanent Student ID -> UID mappings
+      allow create: if isAdmin() &&
+        isValidStudentIdKey(normalizedStudentId) &&
+        isValidStudentAccountMapping(incoming(), normalizedStudentId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Immutable Student ID and UID — Admin may only update lifecycle status/email/updatedAt
+      allow update: if isAdmin() &&
+        isValidStudentIdKey(normalizedStudentId) &&
+        isValidStudentAccountMapping(incoming(), normalizedStudentId) &&
+        incoming().studentId == existing().studentId &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'email', 'updatedAt']);
+
+      // Only verified Admin can permanently delete a Student ID mapping
+      allow delete: if isAdmin() && isValidStudentIdKey(normalizedStudentId);
+    }
+
+    match /students/{uid} {
+      // Only verified Admin or the account owner can read a student profile
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+
+      // Only verified Admin can enumerate student profiles
+      allow list: if isAdmin();
+
+      // Only verified Admin can provision persistent student profiles
+      allow create: if isAdmin() &&
+        isValidId(uid) &&
+        isValidStudentProfile(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Immutable UID and Student ID — only verified Admin can update profile fields/status
+      allow update: if isAdmin() &&
+        isValidId(uid) &&
+        isValidStudentProfile(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      // Only verified Admin can permanently delete a student profile
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /deletedStudents/{uid} {
+      // Owner (for auth gate lockout check) or verified Admin can check deletion tombstone
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+
+      // Only verified Admin can list deletion tombstones
+      allow list: if isAdmin();
+
+      // Only verified Admin can record a permanent deletion tombstone
+      allow create: if isAdmin() &&
+        isValidId(uid) &&
+        isValidDeletedStudentRecord(incoming(), uid) &&
+        incoming().deletedAt == request.time;
+
+      // Deletion tombstones are immutable
+      allow update: if false;
+
+      // Only verified Super Admin can remove a tombstone if ever administratively required
+      allow delete: if isSuperAdmin() && isValidId(uid);
     }
   }
 }

@@ -59,12 +59,177 @@
         }
       },
       "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "StudentIdMapping": {
+      "title": "StudentIdMapping",
+      "description": "Persistent one-to-one mapping from normalized permanent MTS Student ID to immutable Auth UID and status.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "description": "Normalized uppercase MTS Student ID matching the document ID.",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID or canonical student UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase student email associated with the Auth UID.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "status": {
+          "type": "string",
+          "description": "Persistent lifecycle status of the Student ID mapping.",
+          "enum": ["active", "suspended", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the mapping was provisioned."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the mapping was last updated."
+        }
+      },
+      "required": ["studentId", "uid", "email", "status", "createdAt", "updatedAt"]
+    },
+    "StudentProfileRecord": {
+      "title": "StudentProfileRecord",
+      "description": "Persistent Admin-provisioned student profile keyed by immutable Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Immutable Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Normalized permanent Student ID.",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the student.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase student email.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional student contact number.",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Account lifecycle status.",
+          "enum": ["active", "suspended", "archived"]
+        },
+        "accessIdStatus": {
+          "type": "string",
+          "description": "Independent registration access ID status.",
+          "enum": ["ACTIVE", "SUSPENDED", "DEACTIVATED"]
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "description": "Subscription status.",
+          "enum": ["ACTIVE", "EXPIRED", "PENDING"]
+        },
+        "planName": {
+          "type": "string",
+          "description": "Active study plan name.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "ISO date when enrollment expires.",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the student profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the student profile was last updated."
+        }
+      },
+      "required": ["uid", "studentId", "name", "email", "status", "accessIdStatus", "subscriptionStatus", "createdAt", "updatedAt"]
+    },
+    "DeletedStudentRecord": {
+      "title": "DeletedStudentRecord",
+      "description": "Minimal immutable deletion tombstone and Admin audit record preventing deleted student reactivation or session reuse.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Deleted student's UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Normalized permanent Student ID that was deleted.",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "deletedBy": {
+          "type": "string",
+          "description": "Email of the Administrator who executed the permanent deletion.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when permanent deletion was verified."
+        }
+      },
+      "required": ["uid", "studentId", "deletedBy", "deletedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/MtsUserProfile" },
       "description": "Private PII and authoritative RBAC user profile documents keyed by Firebase Auth UID. Strictly restricted to the account owner (non-privileged profile updates only) and verified MTS Administrators."
+    },
+    "/studentAccounts/{normalizedStudentId}": {
+      "schema": { "$ref": "#/entities/StudentIdMapping" },
+      "description": "Persistent one-to-one mapping from normalized permanent MTS Student ID to immutable Auth UID. Writable only by verified MTS Administrators; readable only by Administrators or the mapped account owner."
+    },
+    "/students/{uid}": {
+      "schema": { "$ref": "#/entities/StudentProfileRecord" },
+      "description": "Persistent Admin-provisioned student profile keyed by immutable Auth UID. Writable only by verified MTS Administrators; readable only by Administrators or the account owner."
+    },
+    "/deletedStudents/{uid}": {
+      "schema": { "$ref": "#/entities/DeletedStudentRecord" },
+      "description": "Immutable permanent deletion tombstones preventing deleted students from auto-recreating profiles or reusing sessions. Writable only by verified MTS Administrators."
     }
   }
 }

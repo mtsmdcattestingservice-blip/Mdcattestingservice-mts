@@ -63,6 +63,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!active) return;
 
           if (profile.status !== 'active') {
+            await logoutMtsSession();
+            if (!active) return;
             setUser(null);
             setStudentAccount(null);
             setAuthError('Your MTS account is currently disabled. Please contact MTS administration.');
@@ -72,6 +74,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           const backendSync = await syncFirebaseSessionWithBackend(fbUser);
           if (!active) return;
+
+          if (backendSync.denied) {
+            await logoutMtsSession();
+            if (!active) return;
+            setUser(null);
+            setStudentAccount(null);
+            setAuthError(
+              backendSync.deniedMessage ||
+                'Your MTS account is currently disabled. Please contact MTS administration.'
+            );
+            setStatus('UNAUTHENTICATED');
+            return;
+          }
 
           setUser(profile);
           setStudentAccount(
@@ -84,6 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         } catch (err) {
           console.error('[MTS Auth] Profile resolution error:', err);
+          await logoutMtsSession();
           if (!active) return;
           setUser(null);
           setStudentAccount(null);
@@ -94,7 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // No active Firebase session — check if an HttpOnly Express server session cookie exists (Cloud Run / dev)
       try {
-        const resp = await fetch('/api/auth/me');
+        const resp = await fetch('/api/auth/me', { credentials: 'same-origin' });
         const parsed = await safeParseJsonResponse<{
           authenticated?: boolean;
           role?: string;
