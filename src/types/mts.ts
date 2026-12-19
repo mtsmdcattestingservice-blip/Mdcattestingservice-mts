@@ -376,7 +376,7 @@ export interface WhatsAppNotificationJob {
   recipientAdminNumber: string;
   messagePreview: string;
   payloadSummary?: string;
-  status: 'SENT' | 'CONFIG_REQUIRED' | 'FAILED';
+  status: 'SENT' | 'CONFIG_REQUIRED' | 'NOTIFICATION_PENDING' | 'FAILED';
   statusDetail: string;
   errorDetail?: string;
   missingEnvKeys?: string[];

@@ -1,17 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { MessageSquare, Loader2 } from 'lucide-react';
-import {
-  getZenoState,
-  openZenoChat,
-  subscribeZenoState,
-  type ZenoRuntimeState,
-} from '../integrations/botpress/botpressLoader';
+import React from 'react';
+import { MessageSquare } from 'lucide-react';
+import { openMtsZenoDrawer } from '../integrations/zenoDrawerBus';
 
 export interface ZenoCTAProps {
   label?: string;
   variant?: 'primary' | 'secondary' | 'outline-light' | 'navy';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  initialPrompt?: string;
   onUnavailable?: () => void;
 }
 
@@ -20,27 +16,8 @@ export const ZenoCTA: React.FC<ZenoCTAProps> = ({
   variant = 'primary',
   size = 'md',
   className = '',
-  onUnavailable,
+  initialPrompt,
 }) => {
-  const [zenoState, setZenoState] = useState<ZenoRuntimeState>(() => getZenoState());
-  const [opening, setOpening] = useState(false);
-
-  useEffect(() => {
-    return subscribeZenoState(setZenoState);
-  }, []);
-
-  const handleClick = async () => {
-    setOpening(true);
-    try {
-      const ok = await openZenoChat();
-      if (!ok) {
-        onUnavailable?.();
-      }
-    } finally {
-      setOpening(false);
-    }
-  };
-
   const sizeClasses =
     size === 'sm'
       ? 'px-4 py-2 text-xs'
@@ -57,21 +34,15 @@ export const ZenoCTA: React.FC<ZenoCTAProps> = ({
           ? 'bg-white/5 hover:bg-white/15 text-white border border-white/30 hover:border-[#F4B728]'
           : 'bg-white hover:bg-[#F6F8FC] text-[#071A3D] border border-slate-200 shadow-sm';
 
-  const isBusy = opening || zenoState.status === 'loading';
-
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={() => openMtsZenoDrawer(initialPrompt)}
       aria-label={`${label} — Open MTS Zeno live chat`}
       className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold tracking-wide transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] cursor-pointer ${sizeClasses} ${variantClasses} ${className}`}
     >
-      {isBusy ? (
-        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
-      ) : (
-        <MessageSquare className="w-4 h-4 shrink-0 text-[#F4B728]" aria-hidden="true" />
-      )}
-      <span>{isBusy ? 'Connecting to Zeno...' : label}</span>
+      <MessageSquare className="w-4 h-4 shrink-0 text-[#F4B728]" aria-hidden="true" />
+      <span>{label}</span>
     </button>
   );
 };

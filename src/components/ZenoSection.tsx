@@ -1,37 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import {
   MTS_ZENO_PRODUCT,
   ZENO_FEATURE_CARDS,
   ZENO_QUICK_PROMPTS,
 } from '../integrations/botpress/botpressConfig';
-import {
-  getZenoState,
-  openZenoChat,
-  subscribeZenoState,
-  type ZenoRuntimeState,
-} from '../integrations/botpress/botpressLoader';
+import { openMtsZenoDrawer } from '../integrations/zenoDrawerBus';
 import { ZenoCTA } from './ZenoCTA';
+
+const PROMPT_EXPANDERS: Record<string, string> = {
+  'prompt-biology': 'Explain competitive inhibition in Enzymes.',
+  'prompt-prepare': 'Help me prepare for MDCAT with a daily study plan.',
+  'prompt-physics': 'Explain projectile motion in Force and Motion.',
+  'prompt-chemistry': 'Explain buffers and chemical equilibrium.',
+  'prompt-revise': 'How should I revise today for MDCAT?',
+  'prompt-mts-test': 'Help me understand an MTS test and how to improve my score.',
+};
 
 export const ZenoSection: React.FC = () => {
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [zenoState, setZenoState] = useState<ZenoRuntimeState>(() => getZenoState());
-  const [unavailableHint, setUnavailableHint] = useState(false);
 
-  useEffect(() => {
-    return subscribeZenoState((next) => {
-      setZenoState(next);
-      if (next.status === 'ready') {
-        setUnavailableHint(false);
-      }
-    });
-  }, []);
-
-  const handleQuickPromptClick = async () => {
-    const opened = await openZenoChat();
-    if (!opened) {
-      setUnavailableHint(true);
-    }
+  const handleQuickPromptClick = (promptId: string, fallbackLabel: string) => {
+    openMtsZenoDrawer(PROMPT_EXPANDERS[promptId] || fallbackLabel);
   };
 
   return (
@@ -86,15 +76,8 @@ export const ZenoSection: React.FC = () => {
                 variant="primary"
                 size="lg"
                 className="w-full"
-                onUnavailable={() => setUnavailableHint(true)}
               />
             </div>
-
-            {unavailableHint && zenoState.status === 'error' && (
-              <p role="status" className="text-xs text-amber-300">
-                {zenoState.userMessage || MTS_ZENO_PRODUCT.unavailableMessage}
-              </p>
-            )}
           </div>
 
           {/* Right: Editorial Overview & 6 Feature Cards */}
@@ -155,7 +138,6 @@ export const ZenoSection: React.FC = () => {
               label="Ask Zeno Now"
               variant="navy"
               size="sm"
-              onUnavailable={() => setUnavailableHint(true)}
             />
           </div>
 
@@ -164,7 +146,7 @@ export const ZenoSection: React.FC = () => {
               <button
                 key={prompt.id}
                 type="button"
-                onClick={handleQuickPromptClick}
+                onClick={() => handleQuickPromptClick(prompt.id, prompt.label)}
                 aria-label={`${prompt.label} — Open MTS Zeno chat`}
                 className="group flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-[#071A3D] border border-slate-200 dark:border-slate-700 hover:border-[#0D47C9] dark:hover:border-[#F4B728] px-4 py-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] cursor-pointer"
               >

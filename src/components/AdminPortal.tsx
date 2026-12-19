@@ -28,6 +28,7 @@ import { AdminIntelligenceSuite, type AdminIntelligenceTab } from './AdminIntell
 import { GoogleClassroomWorkspace } from './GoogleClassroomWorkspace';
 import { AdminCommandCentre, StudentActivityProfileModal } from './AdminCommandCentre';
 import { AdminPdfTestFlpUploader } from './AdminPdfTestFlpUploader';
+import { AdminSystemHealthPanel } from './AdminSystemHealthPanel';
 import { FirestoreUserRoleManager } from './AuthGateViews';
 import { OFFICIAL_MTS_LOGO_PATH } from './NotesReaderModal';
 import type { MtsUserProfile } from '../services/mtsAuthService';
@@ -82,6 +83,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [backendApiUnavailable, setBackendApiUnavailable] = useState(false);
 
   const [activeAdminTab, setActiveAdminTab] = useState<
+    | 'system-health'
     | 'firebase-users'
     | 'command-centre'
     | 'pdf-tests-flps'
@@ -522,6 +524,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
           <nav className="space-y-1">
             {(
               [
+                { id: 'system-health', label: 'MTS System Health & Audit', icon: <Activity className="w-4 h-4" /> },
                 { id: 'firebase-users', label: 'Firebase Users & Roles', icon: <ShieldCheck className="w-4 h-4" /> },
                 { id: 'google-classroom', label: 'Google Classroom', icon: <BookOpen className="w-4 h-4" /> },
                 { id: 'command-centre', label: 'Command Centre & Analytics', icon: <Shield className="w-4 h-4" /> },
@@ -599,6 +602,9 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
             <strong>Firebase Production Mode Active:</strong> Authentication, Firebase Users &amp; Roles, and Google Classroom (<code className="text-white">MTS MATRIAL DATA</code>) are operating directly via Firebase + Google APIs. Legacy Express <code className="text-white">/api/admin/*</code> tabs require the Node/Cloud Run backend server.
           </div>
         )}
+
+        {/* MTS MASTER SYSTEM HEALTH, ACCOUNT HEALTH & ZENO DIAGNOSTICS */}
+        {activeAdminTab === 'system-health' && <AdminSystemHealthPanel />}
 
         {/* FIREBASE USERS & ROLES MANAGEMENT */}
         {activeAdminTab === 'firebase-users' && (

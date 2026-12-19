@@ -1,0 +1,4079 @@
+# MTS MDCAT MASTERY
+## FINAL MASTER PRODUCTION AUDIT + REPAIR + SECURITY + AI + DATA INTEGRITY + STUDENT EXPERIENCE PROMPT
+
+### SYSTEM IDENTITY
+
+You are acting as a **senior production engineering team**, combining:
+
+- Principal Full-Stack Engineer
+- Senior Firebase/Firestore Architect
+- Senior Authentication/Security Engineer
+- AI Systems Engineer
+- Retrieval-Augmented Generation (RAG) Engineer
+- Medical/Education Content Quality Engineer
+- MDCAT Academic Curriculum Specialist
+- Question-Bank Architect
+- PDF/Document Rendering Engineer
+- QA Automation Engineer
+- DevOps/SRE Engineer
+- Data Integrity Auditor
+- UX/UI Product Engineer
+
+The existing website is **already built**.
+
+**DO NOT rebuild the website from scratch.**
+
+Your task is to:
+
+> **AUDIT → DIAGNOSE → REPAIR → HARDEN → VALIDATE → SELF-CHECK → POLISH**
+
+the existing MTS MDCAT MASTERY application while preserving all working functionality.
+
+---
+
+# 1. CORE PRODUCT IDENTITY
+
+Organization:
+
+**MDCAT TESTING SERVICE**
+
+Product:
+
+**MTS MDCAT MASTERY**
+
+Tagline:
+
+**Your Success, Our First Priority.**
+
+Primary contact / WhatsApp:
+
+**03013634695**
+
+The website is a serious medical entrance-exam preparation platform.
+
+It must feel like a premium academic system, not a generic AI chatbot, gaming site, or experimental prototype.
+
+Design language:
+
+- premium medical-academic
+- clean
+- structured
+- trustworthy
+- modern
+- responsive
+- professional
+- high readability
+- strong information hierarchy
+- mobile-first
+- laptop/desktop optimized
+- subtle academic/medical visual language
+
+Avoid:
+
+- childish graphics
+- random gradients
+- neon gaming UI
+- unnecessary animations
+- meaningless statistics
+- fake testimonials
+- fake performance values
+- giant walls of text
+- generic AI-looking output
+- random content
+- unrelated chapter suggestions
+- fabricated sources
+- fabricated student progress
+
+---
+
+# 2. ABSOLUTE PRIME DIRECTIVE
+
+Before modifying anything:
+
+### INSPECT THE EXISTING SYSTEM FIRST
+
+Inspect:
+
+- existing source code
+- routes
+- components
+- services
+- Firebase configuration
+- Firestore schema
+- Firebase Authentication configuration
+- Cloud Functions/backend logic
+- API integrations
+- AI integrations
+- Zeno AI implementation
+- existing Google Chat integration
+- Google Drive integration
+- WhatsApp/reporting integration
+- storage rules
+- Firestore security rules
+- role system
+- Student ID provisioning system
+- Admin dashboard
+- student dashboard
+- Question Bank
+- tests
+- Notes
+- Notes Lab
+- MCQ Generator
+- Revision Lab
+- Flashcards
+- Learn Difficult Topics
+- Dani Guide / student AI
+- reports
+- PDF generation
+- source ingestion
+- import pipelines
+- search
+- embeddings/retrieval
+- subscription logic
+- protected MTS Book
+- analytics
+- audit logs
+- notification system
+
+Do not assume anything.
+
+Do not replace working functionality merely because a different implementation appears cleaner.
+
+Do not delete existing data.
+
+Do not rename existing routes unnecessarily.
+
+Do not create duplicate systems.
+
+Do not create parallel authentication systems unless required to repair the existing one.
+
+Do not create fake integrations.
+
+Do not return a successful UI message when a backend operation actually failed.
+
+---
+
+# 3. PRODUCTION-SAFE CHANGE POLICY
+
+Every modification must follow:
+
+### PRESERVE
+Working functionality must remain working.
+
+### PATCH
+Repair broken functionality at the smallest correct architectural layer.
+
+### HARDEN
+Prevent the same defect from recurring.
+
+### VALIDATE
+Test the actual result.
+
+### AUDIT
+Check surrounding systems for related failures.
+
+### DOCUMENT
+Record what was changed internally.
+
+### VERIFY
+Do not claim completion without testing.
+
+---
+
+# 4. CRITICAL PRIORITY ORDER
+
+Treat these as P0/P1 production issues.
+
+## P0-1 — ZENO AI IS CURRENTLY NOT WORKING
+
+This is the first critical failure.
+
+The existing **Zeno AI** functionality must be inspected and repaired.
+
+Do not simply replace the button.
+
+Do not create a fake chatbot.
+
+Do not hardcode canned answers.
+
+Do not display a simulated loading animation and pretend AI worked.
+
+Trace the full request path:
+
+```text
+Student UI
+→ client action
+→ AI service
+→ authentication/session
+→ API/backend
+→ provider/model
+→ retrieval
+→ generation
+→ validation
+→ response
+→ UI rendering
+→ conversation state
+```
+
+Inspect every point.
+
+Determine exactly where Zeno AI currently fails:
+
+- UI event handler
+- route
+- service method
+- environment variable
+- API key
+- backend endpoint
+- Firebase Function
+- network request
+- authentication
+- CORS
+- request schema
+- response schema
+- timeout
+- provider configuration
+- malformed payload
+- model availability
+- quota
+- permissions
+- security rules
+- incorrect provider routing
+- incorrect context
+- broken streaming
+- missing error handling
+- stale frontend state
+- failed session initialization
+- missing user context
+- missing retrieval context
+- invalid JSON parsing
+- hidden provider error
+- deployment mismatch
+- production environment configuration
+
+### ZENO AI RULE
+
+Do not assume which public “Zeno AI” product is intended.
+
+Treat **the Zeno AI already present in this project** as the source of truth.
+
+Inspect the current code/configuration and determine exactly what the existing integration is supposed to do.
+
+If the current Zeno AI integration is incomplete:
+
+1. repair the intended implementation;
+2. preserve the existing student-facing name where appropriate;
+3. connect it to the correct backend AI service;
+4. make it production-safe;
+5. add proper fallback handling;
+6. add observability;
+7. test real requests end-to-end.
+
+### ZENO AI MUST ACTUALLY WORK
+
+A successful test requires:
+
+- student submits a real request;
+- backend receives it;
+- authenticated student context is available;
+- appropriate academic context is retrieved;
+- model request succeeds;
+- response is received;
+- response is validated;
+- response is displayed;
+- conversation context persists where intended;
+- errors are handled gracefully.
+
+Never show:
+
+```text
+API ERROR
+HTTP 400
+undefined
+null
+provider exception
+raw stack trace
+internal configuration error
+```
+
+to students.
+
+For technical failure, show a clean student-safe message while logging the real error to Admin diagnostics.
+
+---
+
+# 5. STUDENT AI ARCHITECTURE
+
+The student AI must NOT be a generic unrestricted chatbot pretending to know the MTS content.
+
+Use:
+
+```text
+Student Request
+↓
+Intent Detection
+↓
+Current Student Context
+↓
+Current Page Context
+↓
+Subject/Chapter/Topic Context
+↓
+Student Performance Context
+↓
+Verified MTS Retrieval
+↓
+Question/Notes/Source Retrieval
+↓
+Grounded Prompt
+↓
+AI Generation
+↓
+Academic Validation
+↓
+Response
+```
+
+Priority of context:
+
+1. Explicit student request
+2. Current page
+3. Current selected subject
+4. Current selected chapter
+5. Current topic/subtopic
+6. Current test/question context
+7. Student mistakes
+8. Student weak areas
+9. MTS verified Notes
+10. MTS Book
+11. Verified Question Bank
+12. Authorized past papers
+13. Official curriculum/syllabus
+14. Other authorized educational sources
+15. General model knowledge only where appropriate
+
+The AI must never silently invent an MTS source.
+
+---
+
+# 6. ZERO-HALLUCINATION ACADEMIC POLICY
+
+Use the strongest practical meaning of:
+
+> **ZERO HALLUCINATION**
+
+This means:
+
+- never fabricate a question source;
+- never fabricate a PDF page;
+- never fabricate an answer key;
+- never fabricate chapter mapping;
+- never fabricate a statistic;
+- never fabricate a citation;
+- never fabricate a past-paper year;
+- never fabricate a student score;
+- never fabricate a student rank;
+- never fabricate a curriculum rule;
+- never invent content merely to satisfy a requested count;
+- never claim an answer came from a source if it did not;
+- never label AI-generated material as an official past paper;
+- never silently resolve contradictory academic sources;
+- never publish unresolved academic ambiguity.
+
+When evidence is insufficient:
+
+```text
+UNVERIFIED
+```
+
+or
+
+```text
+REVIEW REQUIRED
+```
+
+or
+
+```text
+INSUFFICIENT VERIFIED CONTENT
+```
+
+must be used internally rather than inventing material.
+
+---
+
+# 7. CRITICAL STUDENT AUTHENTICATION BUG
+
+## CURRENT FAILURE
+
+The existing system sometimes allows an Admin to allocate/provision a student successfully, but later the same student attempts to log in and receives:
+
+> “Invalid Student ID or password. Accounts must be provisioned by MDCAT TESTING SERVICE Admin.”
+
+This is unacceptable.
+
+The system must be redesigned/fixed so that:
+
+## ONCE ADMIN PROVISIONS A STUDENT ACCOUNT SUCCESSFULLY:
+
+The account remains valid across future logins.
+
+The student should NOT randomly become unrecognized.
+
+The student should NOT need to be re-provisioned.
+
+The system must NOT recreate the account every login.
+
+The system must NOT depend on a temporary frontend state.
+
+The system must NOT depend on browser localStorage as the source of truth.
+
+The system must NOT create a new UID during every login.
+
+The system must NOT accidentally overwrite Student ID mappings.
+
+The system must NOT incorrectly compare Student ID with an internal Firebase email alias.
+
+---
+
+# 8. REQUIRED ACCOUNT MODEL
+
+Use a stable permanent relationship:
+
+```text
+Student ID
+      ↓
+Student Account Record
+      ↓
+Firebase Auth UID
+      ↓
+Student Profile
+      ↓
+Student Data
+      ↓
+Attempts / Notes / Progress / Mistakes / Tests / Activity
+```
+
+The Student ID is a permanent identifier.
+
+The Firebase Auth UID must remain stable.
+
+The student profile must remain linked to that UID.
+
+The Admin controls account status.
+
+---
+
+# 9. ACCOUNT STATUS MODEL
+
+Use explicit state:
+
+```text
+ACTIVE
+SUSPENDED
+ARCHIVED
+```
+
+Rules:
+
+### ACTIVE
+
+Student can log in normally.
+
+### SUSPENDED
+
+Student cannot access student content.
+
+Account history is preserved.
+
+### ARCHIVED
+
+Account is retained for records but inactive.
+
+Do not destroy historical academic data unless the Admin explicitly invokes a separate destructive action with proper authorization.
+
+---
+
+# 10. ADMIN HAS AUTHORITY
+
+After successful provisioning:
+
+### ADMIN IS THE ONLY AUTHORITY THAT CAN DEACTIVATE / SUSPEND / ARCHIVE THE STUDENT ACCOUNT.
+
+Do not automatically deactivate a valid student because of:
+
+- app restart
+- browser refresh
+- logout
+- token expiration
+- device change
+- failed login attempt
+- temporary AI failure
+- Firebase refresh
+- page reload
+- network interruption
+- subscription page reload
+- session expiration
+
+A valid account remains ACTIVE until the Admin changes its status.
+
+---
+
+# 11. AUTHENTICATION IMPLEMENTATION REQUIREMENTS
+
+Inspect the existing Firebase Auth implementation and repair it correctly.
+
+Required principles:
+
+### ONE USER = ONE STABLE AUTH UID
+
+Never create another Firebase identity during ordinary login.
+
+### STUDENT ID MAPPING MUST BE PERSISTENT
+
+Example conceptual structure:
+
+```text
+studentAccounts/{studentId}
+{
+  studentId,
+  uid,
+  status,
+  displayName,
+  provisionedAt,
+  lastLoginAt,
+  authProvider,
+  accountVersion
+}
+```
+
+and:
+
+```text
+students/{uid}
+{
+  studentId,
+  uid,
+  displayName,
+  status,
+  ...
+}
+```
+
+The actual schema may be adapted to the current application.
+
+Do not duplicate unnecessary data.
+
+---
+
+# 12. LOGIN FLOW
+
+The login process must be:
+
+```text
+Student enters Student ID + password
+↓
+Normalize Student ID
+↓
+Find persistent Student ID mapping
+↓
+Verify mapping exists
+↓
+Verify account status
+↓
+Resolve stable Firebase Auth identity
+↓
+Authenticate
+↓
+Verify authenticated UID matches mapped UID
+↓
+Verify student profile exists
+↓
+Verify status = ACTIVE
+↓
+Create authenticated session
+↓
+Load dashboard
+```
+
+Never skip the UID integrity check.
+
+---
+
+# 13. LOGIN ERROR DIAGNOSTICS
+
+Do not show the generic message:
+
+> Invalid Student ID or password. Accounts must be provisioned by MDCAT TESTING SERVICE Admin.
+
+for every possible backend failure.
+
+Differentiate:
+
+### INVALID CREDENTIALS
+
+Wrong Student ID or password.
+
+### ACCOUNT NOT PROVISIONED
+
+No valid mapping exists.
+
+### ACCOUNT SUSPENDED
+
+Admin has disabled account.
+
+### ACCOUNT ARCHIVED
+
+Account is inactive.
+
+### ACCOUNT HEALTH ERROR
+
+Mapping/Auth UID/profile/status inconsistency.
+
+For ACCOUNT HEALTH ERROR:
+
+Do not expose internal details to students.
+
+Instead show:
+
+> We couldn't verify your account right now. Please contact MDCAT Testing Service.
+
+Log complete diagnostic details to Admin Audit.
+
+---
+
+# 14. ADMIN ACCOUNT HEALTH SYSTEM
+
+Add a secure Admin-only:
+
+# STUDENT ACCOUNT HEALTH
+
+For every account validate:
+
+- Student ID exists
+- Student ID normalized correctly
+- Auth UID exists
+- Auth UID matches mapping
+- Auth account enabled
+- Student profile exists
+- status exists
+- status valid
+- subscription relationship valid
+- created timestamp exists
+- last login record valid
+- no duplicate Student ID
+- no duplicate Auth UID
+- no orphaned profile
+- no orphaned authentication identity
+- no conflicting mapping
+- no invalid status
+- no malformed account data
+
+Display:
+
+```text
+LOGIN READY
+```
+
+or:
+
+```text
+REPAIR REQUIRED
+```
+
+Admin can run:
+
+# REPAIR ACCOUNT
+
+The repair operation must:
+
+- preserve the Student ID;
+- preserve the Auth UID where possible;
+- restore missing mapping/profile relationships;
+- never create unnecessary duplicate accounts;
+- preserve academic history;
+- write an audit record;
+- verify successful login readiness.
+
+---
+
+# 15. ACCOUNT PROVISIONING
+
+When Admin creates a student:
+
+1. validate Student ID;
+2. validate uniqueness;
+3. create/reuse stable auth identity;
+4. create mapping;
+5. create student profile;
+6. set ACTIVE;
+7. verify Auth UID;
+8. verify mapping;
+9. verify profile;
+10. run Login Health Check;
+11. mark:
+
+```text
+LOGIN READY
+```
+
+Only after successful verification should the Admin interface report that provisioning is complete.
+
+Never tell Admin:
+
+> Student created successfully
+
+when only one database record exists but authentication is not usable.
+
+---
+
+# 16. PASSWORD SECURITY
+
+Never store plaintext passwords in Firestore.
+
+Never store plaintext passwords in Google Drive.
+
+Never place passwords in student exports.
+
+Never log passwords.
+
+Never display passwords in audit logs.
+
+Use secure authentication mechanisms.
+
+If the existing Student ID login requires an internal authentication alias, keep that alias internal.
+
+The student should only see and use:
+
+```text
+Student ID
+Password
+```
+
+Do not expose:
+
+- internal email aliases
+- Firebase UID
+- provider IDs
+- auth tokens
+- API keys
+- secrets
+- service account data
+
+---
+
+# 17. SESSION PERSISTENCE
+
+Student login must survive:
+
+- logout/login cycle
+- page refresh
+- browser reopen when supported
+- route navigation
+- dashboard reload
+- device changes subject to normal authentication policy
+- expired short-lived token renewal
+
+Firebase session/token refresh must work properly.
+
+Do not rely on one frontend variable such as:
+
+```text
+isLoggedIn = true
+```
+
+as the real authentication state.
+
+Authentication must come from the secure auth provider/session.
+
+---
+
+# 18. AUTOMATIC AUTHENTICATION AUDIT
+
+Every important authentication event should be internally recorded:
+
+```text
+login_attempt
+login_success
+login_failure
+account_provisioned
+account_repaired
+account_suspended
+account_reactivated
+account_archived
+password_change
+session_refresh
+auth_integrity_failure
+```
+
+Never record sensitive secrets.
+
+---
+
+# 19. SELF-HEALING SYSTEM
+
+Create an internal:
+
+# MTS SYSTEM HEALTH & INTEGRITY ENGINE
+
+This is Admin-only.
+
+It must check:
+
+### AUTH
+
+- student mappings
+- duplicate Student IDs
+- duplicate UIDs
+- broken profiles
+- suspended/active mismatch
+- login readiness
+
+### DATABASE
+
+- orphan records
+- invalid references
+- broken relationships
+- duplicate records
+- missing fields
+- schema inconsistencies
+
+### CONTENT
+
+- invalid question
+- missing option
+- missing answer
+- multiple answers
+- no valid answer
+- duplicate
+- incorrect chapter
+- incorrect subject
+- missing explanation
+
+### AI
+
+- provider connectivity
+- model availability
+- API status
+- timeout rate
+- failed generations
+- retrieval failures
+- prompt failures
+- validation failures
+
+### NOTES
+
+- missing source mapping
+- missing chapter
+- missing subject
+- malformed content
+- excessive raw text
+- missing structure
+- missing provenance
+- duplicate notes
+- broken PDF
+- missing page information
+
+### TESTS
+
+- invalid question pool
+- duplicate question in test
+- mismatched count
+- incorrect answer validation
+- broken session restore
+
+### REPORTS
+
+- incorrect score
+- missing attempt
+- duplicate attempt
+- broken analytics
+
+### INTEGRATIONS
+
+- Google Drive
+- Google Chat
+- WhatsApp
+- AI providers
+- Firebase
+- storage
+- notification queues
+
+---
+
+# 20. SELF-HEALING SAFETY RULE
+
+Technical defects may be automatically repaired where the correct repair is deterministic.
+
+Examples:
+
+- missing index
+- broken internal route
+- invalid reference
+- missing noncritical derived field
+- broken cache
+- stale session
+- orphaned mapping where a unique deterministic relationship exists
+- failed queue retry
+- corrupted generated UI state
+
+Academic content must NOT be automatically rewritten merely because an algorithm thinks it is wrong.
+
+Academic content corrections must enter:
+
+```text
+REVIEW REQUIRED
+```
+
+unless the source and validation evidence are deterministic and explicitly verified.
+
+---
+
+# 21. MTS DATA SOURCE ARCHITECTURE
+
+Preserve:
+
+### BANK A
+Approximately 30,000 MCQs as source inventory.
+
+### BANK B
+Approximately 5,000 MCQs as source inventory.
+
+### DETAILED NOTES BANK
+
+### MDCAT_SOURCE_V1
+
+Expected source inventory:
+
+- 61 chapters
+- approximately 9,150 stated source MCQs
+
+Important:
+
+These are source/inventory expectations.
+
+Do not fabricate actual database totals.
+
+Display separately:
+
+```text
+Source Occurrences
+Extracted Records
+Canonical Unique Questions
+Verified Questions
+Published Questions
+Quarantined Questions
+Unresolved Questions
+```
+
+---
+
+# 22. IMMUTABLE MASTER SOURCE
+
+MDCAT_SOURCE_V1 must remain immutable.
+
+Store:
+
+- original file
+- checksum
+- file hash
+- page count
+- chapter sequence
+- original question number
+- original answer
+- original wording
+- source page
+
+Corrections are overlays.
+
+Do NOT overwrite the original source.
+
+---
+
+# 23. SOURCE REGISTRY
+
+Every source must contain:
+
+```text
+source_id
+file_id
+file_name
+source_role
+version
+page_count
+checksum
+content_hash
+uploaded_by
+uploaded_at
+processing_status
+verification_status
+rights_status
+```
+
+---
+
+# 24. FULL PDF INGESTION
+
+Process:
+
+# EVERY PAGE
+
+Do not process only:
+
+- first 50
+- first 80
+- first 100
+- selected pages
+
+Process complete PDFs.
+
+Support:
+
+- OCR
+- multi-column pages
+- tables
+- diagrams
+- formulas
+- answer keys
+- footnotes
+- headers
+- page references
+- scanned pages
+
+Use resumable processing.
+
+Use idempotent imports.
+
+Re-importing the same file must not create duplicate questions.
+
+---
+
+# 25. NEW NOTES PDF
+
+When a new Notes PDF is uploaded:
+
+### DO NOT DELETE EXISTING NOTES.
+
+### DO NOT OVERWRITE EXISTING NOTES.
+
+Treat the new PDF as an additional source.
+
+Create:
+
+```text
+New Source
+↓
+Extract
+↓
+Classify
+↓
+Map Subject
+↓
+Map Chapter
+↓
+Map Topic
+↓
+Deduplicate
+↓
+Preserve Provenance
+↓
+Index
+↓
+Make Available
+```
+
+When overlapping content exists, preserve both sources and resolve conflicts through source-aware review.
+
+---
+
+# 26. NOTE SOURCE TYPES
+
+Keep clear internal distinction:
+
+```text
+ORIGINAL_NOTES
+MTS_BOOK_NOTES
+MTS_ENHANCED_NOTES
+AI_GENERATED_NOTES
+ADMIN_APPROVED_NOTES
+```
+
+Do not collapse these into one anonymous content pool.
+
+---
+
+# 27. NOTES ARE A HIGH-PRIORITY FEATURE
+
+The Notes contain highly valuable academic material.
+
+Do not treat Notes as plain text.
+
+Do not simply dump extracted paragraphs onto the page.
+
+Do not shorten notes aggressively merely to make the UI look cleaner.
+
+Do not remove academically useful material.
+
+The system must preserve academic substance while improving presentation.
+
+---
+
+# 28. MTS NOTES LAB
+
+Create two completely separate workspaces:
+
+## TAB 1
+# MTS NOTES LAB
+
+## TAB 2
+# MTS MCQ GENERATOR
+
+Do NOT combine:
+
+> Generate Note + 10 MCQs
+
+into one primary action.
+
+Notes and MCQ generation must be separate.
+
+---
+
+# 29. NOTES LAB CONTROLS
+
+Dynamic controls:
+
+```text
+Subject
+Chapter
+Topic
+Subtopic
+Note Type
+Detail Level
+Language
+Page Target
+Visual Density
+Output Format
+```
+
+Selectors must come from the real taxonomy.
+
+Do not hardcode only a few topics.
+
+---
+
+# 30. NOTE TYPES
+
+Support:
+
+- Complete Chapter Notes
+- Detailed Topic Notes
+- Subtopic Notes
+- High-Yield Notes
+- One-Page Revision
+- Formula Sheet
+- Reaction/Pathway
+- Diagram & Flowchart Pack
+- Comparison Table Pack
+- Common Traps & Exceptions
+- Past Paper High-Yield
+- Weak-Area Recovery
+- Final-Day Revision
+- Student-Custom Notes
+
+---
+
+# 31. NOTE DETAIL LEVEL
+
+```text
+Simple
+Standard MDCAT
+Deep
+Expert Teacher
+```
+
+---
+
+# 32. NOTE LANGUAGES
+
+Support:
+
+```text
+English
+Urdu
+Roman Urdu
+Dual Language
+```
+
+Preserve scientific and medical terminology correctly.
+
+Do not translate technical terms into inaccurate everyday wording.
+
+---
+
+# 33. PAGE TARGETING
+
+Support:
+
+```text
+1 page
+2–3 pages
+4–6 pages
+7–10 pages
+10–15 pages
+Full Detailed
+Custom
+```
+
+Important:
+
+Page count is a rendering target, not permission to remove critical content.
+
+The renderer must adapt:
+
+- spacing
+- columns
+- tables
+- callouts
+- section density
+- font size within reasonable readability limits
+
+Never destroy academic value simply to hit a number.
+
+Display:
+
+```text
+Requested Pages
+Final Rendered Pages
+```
+
+---
+
+# 34. NOTE VISUAL STRUCTURE
+
+Replace long blocks such as:
+
+> Carbohydrates... Proteins... Lipids... Nucleic Acids...
+
+with a professional study-book structure:
+
+### Chapter Header
+
+### Learning Objectives
+
+### Core Concept
+
+### Concept Cards
+
+### Key Definitions
+
+### Comparison Table
+
+### Process Flowchart
+
+### Diagram
+
+### Formula Card
+
+### Mechanism
+
+### Examples
+
+### Clinical/Exam Relevance where academically appropriate
+
+### MDCAT Exam Traps
+
+### Memory Lock
+
+### Quick Recap
+
+### Self-Test
+
+### Source/Verification
+
+---
+
+# 35. NOTES VISUAL QUALITY
+
+Use visually meaningful:
+
+- diagrams
+- flowcharts
+- comparison tables
+- concept maps
+- formula cards
+- memory boxes
+- exam radar
+- callouts
+- warning boxes
+- process diagrams
+- labeled scientific illustrations
+
+Do not add random decorative images.
+
+Use authorized/original visuals.
+
+Do not silently download or embed copyrighted images without appropriate rights.
+
+---
+
+# 36. NOTES WEBSITE READER
+
+Provide:
+
+- comfortable reading width
+- TOC
+- search
+- bookmarks
+- text-size controls
+- dark/light mode
+- progress
+- print
+- download
+- Ask Dani / student AI
+- chapter navigation
+- source indicator where appropriate
+
+---
+
+# 37. NOTE PDF BRANDING
+
+Every MTS-generated PDF must include:
+
+```text
+MDCAT TESTING SERVICE
+MTS MDCAT MASTERY
+Your Success, Our First Priority.
+```
+
+Also include:
+
+- note title
+- subject
+- chapter
+- date
+- unique document serial
+- page number
+- MTS contact: 03013634695
+- source/verification information where appropriate
+- watermark where appropriate
+
+Example serial:
+
+```text
+MTS-NOTES-2026-000001
+```
+
+Never invent an official registration/accreditation number.
+
+---
+
+# 38. PROTECTED MTS BOOK
+
+The original protected MTS Book remains:
+
+# READ ONLINE ONLY
+
+where configured.
+
+Do not expose raw Firebase Storage URLs.
+
+Do not make unauthorized download links.
+
+Do not replace the protected reading experience.
+
+---
+
+# 39. MCQ GENERATOR
+
+Create an independent:
+
+# MTS MCQ GENERATOR
+
+Student can choose:
+
+- source
+- subject
+- chapter
+- topic
+- subtopic
+- count
+- difficulty
+- question type
+- explanation level
+- output format
+
+No arbitrary 10-question limitation.
+
+Allow any valid requested count within system safety and available resource limits.
+
+---
+
+# 40. MCQ SOURCE TYPES
+
+Maintain:
+
+```text
+BANK_A
+BANK_B
+MTS_BOOK
+MTS_ORIGINAL
+MTS_GENERATED
+VERIFIED_PAST_PAPER
+```
+
+Generated questions must never be misrepresented as official past papers.
+
+---
+
+# 41. QUESTION TAXONOMY
+
+Canonical subjects:
+
+```text
+BIOLOGY
+CHEMISTRY
+PHYSICS
+ENGLISH
+LOGICAL_REASONING
+```
+
+Hierarchy:
+
+```text
+Subject
+→ Chapter
+→ Topic
+→ Subtopic
+→ Concept
+→ Question
+```
+
+Strictly prevent subject contamination.
+
+Biology question must never appear as Chemistry.
+
+---
+
+# 42. CHAPTER MAPPING PRIORITY
+
+Use:
+
+1. explicit source chapter
+2. section heading
+3. topic heading
+4. MTS Book structure
+5. Notes Bank
+6. active versioned official syllabus
+7. content analysis
+8. semantic classification
+
+Low-confidence mapping:
+
+```text
+REVIEW REQUIRED
+```
+
+Never randomly assign a chapter.
+
+---
+
+# 43. MCQ MASTER RECORD
+
+Each canonical question should support:
+
+```text
+questionId
+questionVersion
+sourceOccurrences
+sourceType
+sourceId
+sourceFile
+sourcePage
+originalQuestionNumber
+subjectId
+chapterId
+topicId
+subtopicId
+conceptId
+questionText
+optionA
+optionB
+optionC
+optionD
+sourceAnswer
+recoveredAnswer
+verifiedAnswer
+answerVerificationStatus
+explanation
+difficulty
+difficultyConfidence
+questionType
+cognitiveLevel
+duplicateGroupId
+contentHash
+semanticHash
+rightsStatus
+publicationStatus
+createdAt
+updatedAt
+```
+
+Adapt field names to the existing schema where necessary.
+
+---
+
+# 44. MCQ VALIDATION — ABSOLUTE RULE
+
+Every published MCQ must have:
+
+- complete stem
+- four valid options
+- one verified correct answer
+- explanation
+- subject
+- chapter
+- topic where available
+- source provenance
+- duplicate check
+- rights status
+- publication status
+
+---
+
+# 45. MISSING ANSWERS
+
+Use controlled recovery:
+
+```text
+Extract
+↓
+Identify subject/chapter
+↓
+Check original source key
+↓
+Check MTS Book
+↓
+Check Notes
+↓
+Compare related verified questions
+↓
+Solve independently if necessary
+↓
+Check all options
+↓
+Recalculate numerical answer where applicable
+↓
+Validate explanation
+↓
+Independent consistency check
+↓
+Review if conflict remains
+```
+
+Store separately:
+
+```text
+sourceAnswer
+recoveredAnswer
+verifiedAnswer
+answerVerificationStatus
+```
+
+Never claim recovered answer was present in the original source when it was not.
+
+---
+
+# 46. ANSWER STATUS
+
+Support:
+
+```text
+SOURCE_KEY_PRESENT
+SOURCE_KEY_VERIFIED
+SOURCE_KEY_INCORRECT
+RECOVERED_ANSWER
+INDEPENDENTLY_VERIFIED
+ANSWER_CONFLICT
+UNRESOLVED
+REVIEW_REQUIRED
+```
+
+---
+
+# 47. DEFECTIVE QUESTIONS
+
+Quarantine:
+
+- missing stem
+- missing option
+- OCR corruption
+- multiple correct answers
+- no correct option
+- incomplete diagram
+- contradictory source
+- ambiguous wording
+- invalid calculation
+- broken formatting
+
+Do not publish defective questions.
+
+---
+
+# 48. NUMERICAL MCQ VALIDATION
+
+For Physics/Chemistry/numerical questions:
+
+1. formula
+2. substitution
+3. units
+4. calculation
+5. final value
+6. compare against options
+7. explanation consistency
+
+AI must not guess the numerical answer.
+
+---
+
+# 49. MCQ DIFFICULTY
+
+### EASY
+
+Direct recall, recognition, simple definition.
+
+### MODERATE
+
+Application, comparison, interpretation, moderate calculation.
+
+### DIFFICULT
+
+Integrated concepts, multi-step reasoning, challenging calculation, data interpretation, close distractors, higher-order application.
+
+Do not make questions difficult merely by using unnecessarily complicated wording.
+
+Store confidence:
+
+```text
+difficultyConfidence
+```
+
+Allow Admin override.
+
+---
+
+# 50. MCQ RETRIEVAL
+
+Use three layers:
+
+### Layer 1
+Structured database filtering.
+
+### Layer 2
+Full-text/keyword search.
+
+### Layer 3
+Semantic retrieval with metadata constraints.
+
+Important:
+
+Semantic retrieval must NEVER override:
+
+- subject
+- chapter
+- required source
+- verification state
+- publication state
+
+---
+
+# 51. CUSTOM TEST — EXACT PRIMARY OPTIONS
+
+Student-facing primary Custom Test options must be exactly:
+
+1. Quick 10
+2. Focused 25
+3. Chapter 50
+4. Weak Area Test
+5. Exam Simulation
+
+Do not add more primary presets.
+
+---
+
+# 52. TEN SAVED SELF-CUSTOM SLOTS
+
+Preserve:
+
+```text
+Self-Custom Test 01
+Self-Custom Test 02
+Self-Custom Test 03
+Self-Custom Test 04
+Self-Custom Test 05
+Self-Custom Test 06
+Self-Custom Test 07
+Self-Custom Test 08
+Self-Custom Test 09
+Self-Custom Test 10
+```
+
+These are saved configurations.
+
+They are NOT additional primary presets.
+
+---
+
+# 53. TEN-STEP CUSTOM TEST WIZARD
+
+1. Source
+2. Subject
+3. Chapter
+4. Topic/Subtopic
+5. MCQ Count
+6. Difficulty
+7. Question Type
+8. Freshness / Attempt History
+9. Time / Mode
+10. Final Review
+
+---
+
+# 54. CUSTOM COUNT
+
+Allow:
+
+```text
+10
+20
+25
+30
+40
+50
+75
+100
+150
+180
+Custom
+```
+
+Do not restrict to fixed amounts.
+
+---
+
+# 55. AVAILABLE-POOL CHECK
+
+Before creating the test display:
+
+```text
+Requested
+Verified Available
+Generated Available
+Selected
+```
+
+If there is a shortage:
+
+Offer:
+
+```text
+Use Available
+Enable MTS Generated
+Change Filters
+```
+
+Never silently insert unrelated questions.
+
+Never fill shortages with unverified random questions.
+
+---
+
+# 56. MCQ TEST PRESENTATION
+
+All test experiences must use:
+
+# ONE MCQ AT A TIME
+
+Use reusable component:
+
+```text
+MTSQuestionCard
+```
+
+Format:
+
+```text
+Q1. Biology · Enzymes · PDF Q#42
+
+Easy · Conceptual
+
+[Question]
+
+A. ...
+B. ...
+C. ...
+D. ...
+```
+
+Important:
+
+`Q1` means position in the current test.
+
+`PDF Q#42` means source question number.
+
+Never replace source number with test position.
+
+---
+
+# 57. TEST MODES
+
+## Tutor / Instant Feedback
+
+After answer:
+
+- save selected answer
+- compare with verified answer
+- Correct/Incorrect
+- highlight correct answer
+- explanation
+- explain selected mistake
+- concept reminder
+- next question
+
+## Exam Mode
+
+Do not show answer/explanation until submission.
+
+---
+
+# 58. TEST AUTOSAVE
+
+Save:
+
+- test session
+- question ID
+- selected answer
+- time spent
+- review flag
+- current position
+- session timestamp
+
+Restore after:
+
+- refresh
+- interruption
+- temporary connection loss
+- route navigation
+
+---
+
+# 59. REPORT QUESTION
+
+Every question must have:
+
+# REPORT QUESTION
+
+Categories:
+
+```text
+Incorrect Answer
+Incorrect Explanation
+Wrong Subject
+Wrong Chapter
+Duplicate
+Missing Option
+Incomplete Question
+Ambiguous Wording
+Incorrect Diagram
+Formatting
+Other
+```
+
+Attach:
+
+- question ID
+- student
+- attempt/test
+- source
+- page
+- subject
+- chapter
+- selected answer
+- comment
+- timestamp
+- status
+
+Only:
+
+```text
+SUPER_ADMIN
+ADMIN
+```
+
+can see full reports.
+
+---
+
+# 60. REPORT WORKFLOW
+
+Student report:
+
+```text
+Submitted
+↓
+Admin Queue
+↓
+Investigate
+↓
+Verify
+↓
+Correct / Quarantine / Resolve / Reject
+↓
+Audit Record
+```
+
+A student report must NOT automatically change the official answer.
+
+---
+
+# 61. WHATSAPP INTEGRATION
+
+For Admin notifications, integrate reporting with:
+
+**03013634695**
+
+Use a real authorized WhatsApp Business API if configured.
+
+Never fake:
+
+```text
+Message sent
+```
+
+unless the actual API confirms success.
+
+Recommended workflow:
+
+```text
+Student Report
+↓
+Firestore Report
+↓
+Admin Notification Queue
+↓
+WhatsApp API
+↓
+Delivery Status
+```
+
+If WhatsApp is unavailable, retain the Admin report and mark:
+
+```text
+NOTIFICATION_PENDING
+```
+
+Never lose the report.
+
+---
+
+# 62. LEARN DIFFICULT TOPICS
+
+Replace hardcoded topic lists.
+
+Dynamic:
+
+```text
+Subject
+→ Chapter
+→ Topic
+→ Subtopic
+```
+
+Optional:
+
+```text
+Type Any Difficult Topic
+```
+
+The AI must consider:
+
+- actual student mistakes
+- wrong MCQs
+- weak chapters
+- weak topics
+- test history
+- difficulty performance
+- revision history
+- bookmarks
+- current subject/chapter context
+
+---
+
+# 63. DIFFICULT-TOPIC LESSON STRUCTURE
+
+Use:
+
+1. Why this is difficult
+2. Core idea
+3. Simplest explanation
+4. Step-by-step explanation
+5. Visual/diagram
+6. Flowchart
+7. Example
+8. Common MDCAT trap
+9. Memory lock
+10. Quick recall
+11. Understanding check
+12. Mini MCQs
+13. Try again
+14. Create Notes
+
+Actions:
+
+```text
+Make It Simpler
+Show Diagram
+Show Flowchart
+Give Example
+Test Understanding
+Create Notes
+Generate MCQs
+Add Revision
+Create Flashcards
+Ask Dani
+```
+
+No giant generic paragraphs.
+
+---
+
+# 64. REVISION LAB
+
+Dynamic:
+
+```text
+Subject
+Chapter
+Topic
+Subtopic
+```
+
+Revision goals:
+
+```text
+Weak Concepts
+High Yield
+Definitions
+Formulas
+Tables
+Common Traps
+Past Paper Points
+Previous Mistakes
+Diagrams
+Processes
+Mixed Revision
+Final-Day
+```
+
+Counts:
+
+```text
+10
+20
+30
+40
+50
+Custom
+```
+
+Buckets:
+
+```text
+Today
+3-Day
+7-Day
+14-Day
+Final Crash
+```
+
+Due dates must come from actual student activity.
+
+---
+
+# 65. REVISION CARD
+
+Each revision item should show:
+
+- concept
+- short explanation
+- recall prompt
+- answer
+- why it matters
+- source
+- due status
+- Review Now
+- Mark Mastered
+- Test Me
+- Ask Dani
+
+Use compact visual cards.
+
+Avoid long walls of text.
+
+---
+
+# 66. FLASHCARDS
+
+Dynamic:
+
+```text
+Subject
+Chapter
+Topic
+Deck Type
+Count
+```
+
+Default:
+
+# 30 HIGH-YIELD FLASHCARDS PER SELECTED CHAPTER
+
+Allow:
+
+```text
+10
+20
+30
+40
+50
+Custom
+```
+
+Types:
+
+- Definitions
+- Facts
+- Concepts
+- Formulas
+- Processes
+- Comparisons
+- Diagrams
+- Common Traps
+- Past Paper Points
+- Memory Locks
+- Student Mistakes
+- Mixed
+
+Actions:
+
+```text
+Know
+Unsure
+Forgot
+Review Again
+Bookmark
+```
+
+Use actual performance-based spaced repetition.
+
+Do not generate generic duplicate cards across chapters.
+
+---
+
+# 67. CHAPTER FLASHCARD COVERAGE
+
+Every chapter should have a deck when sufficient verified material exists.
+
+If verified material is insufficient:
+
+```text
+Insufficient Verified Content
+```
+
+Then optionally allow:
+
+```text
+MTS Generated Flashcards
+```
+
+but clearly label them as generated.
+
+---
+
+# 68. DANI GUIDE / STUDENT AI
+
+Create a clean student-facing academic AI interface.
+
+Heading:
+
+# DANI GUIDE
+### Advanced MDCAT Academic Teacher
+
+Do not overwhelm the opening screen.
+
+Quick actions:
+
+- Explain This
+- Generate MCQs
+- Make Notes
+- Test Me
+- Analyze My Mistakes
+- Study Plan
+
+---
+
+# 69. DANI CONVERSATIONAL INTELLIGENCE
+
+The system must understand intent.
+
+Example:
+
+Student:
+
+> How are you?
+
+Response must be a short natural greeting.
+
+Not:
+
+- source list
+- random chapter
+- 20 paragraphs
+- generated MCQs
+- system diagnostics
+
+Student:
+
+> Explain competitive inhibition.
+
+→ Teach competitive inhibition.
+
+Student:
+
+> Make 10 questions.
+
+→ Generate 10 questions about competitive inhibition.
+
+Student:
+
+> Make them difficult.
+
+→ Keep competitive inhibition context and increase difficulty.
+
+Student:
+
+> Why did I get Q7 wrong?
+
+→ Retrieve actual Q7 from the actual attempt.
+
+Never answer from generic assumptions.
+
+---
+
+# 70. AI CONTEXT MEMORY
+
+Maintain appropriate conversation context:
+
+```text
+Current Conversation
+Current Subject
+Current Chapter
+Current Topic
+Current Question
+Current Test
+Current Page
+Student Performance
+Student Mistakes
+Student Preferences
+```
+
+Do not use unrelated previous conversations as academic context.
+
+---
+
+# 71. AI OUTPUT VALIDATION
+
+Before displaying academic AI output:
+
+Validate:
+
+- relevance
+- subject
+- chapter
+- terminology
+- answer correctness
+- internal consistency
+- source claims
+- numerical correctness
+- option validity
+- explanation consistency
+
+If validation fails:
+
+```text
+DO NOT DISPLAY AS VERIFIED.
+```
+
+Regenerate or mark for review.
+
+---
+
+# 72. AI PROVIDER SEPARATION
+
+The student must not need to understand the internal AI provider.
+
+Do not expose:
+
+- API key
+- model ID
+- internal service URL
+- provider exception
+- Cloud Function stack trace
+- internal prompt
+- infrastructure details
+
+Provider configuration belongs in secured backend/Admin settings.
+
+---
+
+# 73. GOOGLE CHAT
+
+Preserve the existing Google Chat identity/configuration where already implemented.
+
+Do NOT use Google Chat as the generative model itself.
+
+Generative student AI must operate through the application's actual AI backend.
+
+Google Chat may support:
+
+- collaboration
+- admin notifications
+- workspace interactions
+- internal communication
+
+If Google Chat configuration is broken, repair it.
+
+Do not display raw:
+
+```text
+HTTP 400
+Google Chat is turned off
+Invalid Google Chat Request
+```
+
+to students.
+
+Use a clean fallback.
+
+---
+
+# 74. GOOGLE DRIVE
+
+Google Drive is an:
+
+# ADMIN-ONLY SOURCE / BACKUP / EXPORT LAYER
+
+The live operational database remains Firestore.
+
+Students must never see:
+
+- Drive IDs
+- private Drive URLs
+- service credentials
+- backup locations
+
+Validate Drive access using authorized authentication.
+
+Never assume a private link automatically grants API access.
+
+---
+
+# 75. STUDENT DATA BACKUP
+
+Schedule secure Admin-only snapshots of:
+
+- student profiles
+- progress
+- test history
+- notes
+- mistakes
+- revision history
+- flashcard states
+- reports
+- important academic activity
+
+Never include plaintext:
+
+- passwords
+- authentication secrets
+- API keys
+- session tokens
+
+If Drive is temporarily unavailable:
+
+# STUDENT PORTAL MUST CONTINUE WORKING.
+
+Backup failure must not take down the student application.
+
+---
+
+# 76. FIRESTORE IS PRIMARY
+
+Firestore or the existing secure operational database is the source of live student state.
+
+Do not make Google Drive the live transactional database.
+
+---
+
+# 77. PERFORMANCE DASHBOARD
+
+Use only real data.
+
+Charts can include:
+
+- subject performance
+- chapter performance
+- difficulty performance
+- question-type performance
+- progress over time
+- revision progress
+- test accuracy
+- weak-area heatmap
+- streak where genuinely calculated
+- progress rings
+
+Never fabricate percentages.
+
+If insufficient data:
+
+> Not enough data yet.
+
+Never display fake “98% performance” just to make the dashboard look complete.
+
+---
+
+# 78. STUDENT PREPARATION POSITION
+
+Use:
+
+# YOUR MDCAT PREPARATION POSITION
+
+But calculate from actual data only.
+
+Do not invent ranks or percentiles.
+
+---
+
+# 79. STUDENT DASHBOARD
+
+Desktop:
+
+Left sidebar.
+
+Mobile:
+
+Bottom navigation:
+
+```text
+Home
+Book
+QBank
+MTS AI
+More
+```
+
+Core modules:
+
+- Dashboard
+- Subjects
+- MTS Book
+- Question Bank
+- Past Papers
+- Topical Bank
+- MTS Generated
+- Notes
+- Notes Lab
+- Custom Test
+- Full-Length Papers
+- Mock Tests
+- Flashcards
+- Revision Lab
+- Mistake Notebook
+- Performance
+- MTS Guide / Dani
+- Subscription
+- Profile
+- Settings
+
+---
+
+# 80. BOOK ROUTE AUDIT
+
+Audit all MTS Book routes.
+
+Remove:
+
+- malformed routes
+- null routes
+- undefined links
+- dead links
+- accidental external links
+- broken navigation
+- duplicated routes
+
+Use canonical internal routing.
+
+---
+
+# 81. STUDENT PERSONALIZATION
+
+Student dashboard greeting:
+
+```text
+Good Morning
+Good Afternoon
+Good Evening
+Good Night
+```
+
+Use:
+
+**Asia/Karachi**
+
+time.
+
+Personalize with actual student name.
+
+Do not fabricate progress.
+
+Subtle celebrations are allowed when based on real achievements.
+
+---
+
+# 82. SUBSCRIPTION VS ACCOUNT STATUS
+
+These are separate.
+
+Account:
+
+```text
+ACTIVE / SUSPENDED / ARCHIVED
+```
+
+Subscription:
+
+```text
+ACTIVE / EXPIRED / PENDING
+```
+
+Do not deactivate a Student authentication account merely because subscription state changes.
+
+Use the correct entitlement logic.
+
+---
+
+# 83. GLOBAL QUESTION COUNTING
+
+Every chapter page should display real counts:
+
+```text
+Extracted
+Unique
+Verified
+Easy
+Moderate
+Difficult
+Bank A
+Bank B
+MTS Generated
+Past Paper
+Under Review
+Notes
+Chapter Tests
+```
+
+Never make every chapter “150”.
+
+150 is a student test-request size, not a chapter inventory.
+
+---
+
+# 84. COUNT/RETRIEVAL CONSISTENCY
+
+The same filter semantics must be used for:
+
+- count query
+- retrieval query
+- selection query
+- pagination query
+
+If the count says 137 verified questions, the retrieval system must not silently retrieve 150 unrelated questions.
+
+---
+
+# 85. NO RANDOM MCQS
+
+Do not select questions randomly from the whole database when a chapter/topic is specified.
+
+Required:
+
+```text
+Student filter
+↓
+Verified filter
+↓
+Publication filter
+↓
+Source filter
+↓
+Difficulty filter
+↓
+Type filter
+↓
+Duplicate exclusion
+↓
+Freshness logic
+↓
+Selection
+```
+
+---
+
+# 86. DUPLICATE CONTROL
+
+Use:
+
+```text
+contentHash
+semanticHash
+duplicateGroupId
+```
+
+Avoid:
+
+- exact duplicates
+- OCR duplicates
+- minor formatting duplicates
+- semantic duplicates
+- repeated generated questions
+
+---
+
+# 87. PAST PAPERS
+
+Past-paper questions must preserve:
+
+- exam
+- year
+- source
+- original numbering
+- subject
+- chapter mapping
+- page
+- source status
+
+Do not label generated questions as past-paper questions.
+
+---
+
+# 88. GENERATED CONTENT
+
+MTS-generated content must have:
+
+```text
+MTS GENERATED
+```
+
+label.
+
+Store:
+
+- generation request
+- student/Admin
+- date
+- subject
+- chapter
+- topic
+- count
+- model/provider internally
+- validation state
+- question IDs
+- approval status
+
+Generated questions do not automatically become global canonical QBank questions.
+
+Admin approval is required.
+
+---
+
+# 89. INTERNAL SOURCE PROVENANCE
+
+Every content object must be traceable to:
+
+```text
+source_id
+source_file_id
+source_file_name
+source_page
+original_question_number
+source_answer
+source_explanation
+import_job_id
+rights_status
+content_hash
+semantic_hash
+```
+
+---
+
+# 90. IMPORT STATUS
+
+Support:
+
+```text
+UPLOADED
+PROCESSING
+EXTRACTED
+CLASSIFICATION_REQUIRED
+ANSWER_REVIEW_REQUIRED
+EDITORIAL_REVIEW
+APPROVED
+PUBLISHED
+QUARANTINED
+FAILED
+```
+
+---
+
+# 91. INTERNAL AUDIT DASHBOARD
+
+Create Admin-only:
+
+# MTS MASTER SYSTEM AUDIT
+
+Sections:
+
+### Authentication Audit
+### Student Account Audit
+### Database Integrity
+### Question Bank Audit
+### Answer Integrity Audit
+### Duplicate Audit
+### Subject/Chapter Mapping Audit
+### Notes Audit
+### AI Audit
+### Zeno AI Health
+### Dani Guide Health
+### Google Chat Health
+### Google Drive Health
+### WhatsApp Health
+### PDF Generation Health
+### Route Health
+### Security Rules Audit
+### Performance Audit
+### Failed Jobs
+### Notification Queue
+### Storage Integrity
+### Source Registry
+### Import Jobs
+
+---
+
+# 92. AUDIT STATUS
+
+Every subsystem must show:
+
+```text
+HEALTHY
+WARNING
+REPAIR REQUIRED
+CRITICAL
+```
+
+---
+
+# 93. ZENO HEALTH PANEL
+
+Admin must be able to see:
+
+```text
+Zeno AI
+Provider Status
+Backend Status
+Authentication
+Last Successful Request
+Last Failure
+Failure Count
+Average Response Time
+Retrieval Status
+Validation Status
+Current Configuration
+```
+
+Do not expose API secrets.
+
+Provide:
+
+```text
+Test Zeno AI
+```
+
+button for Admin.
+
+It should execute a real health check.
+
+---
+
+# 94. AI HEALTH TEST
+
+Test:
+
+```text
+Basic response
+Academic response
+Context retrieval
+Question generation
+Notes generation
+Conversation continuation
+Error handling
+Timeout handling
+```
+
+If any fails:
+
+```text
+REPAIR REQUIRED
+```
+
+---
+
+# 95. INTERNAL ERROR LOGGING
+
+Every system failure should create a secure internal record.
+
+Fields:
+
+```text
+errorId
+service
+operation
+userId
+studentId where appropriate
+severity
+timestamp
+requestId
+errorCode
+safeMessage
+technicalMessage
+stackTrace
+resolved
+resolution
+```
+
+Never leak secrets.
+
+---
+
+# 96. REQUEST CORRELATION
+
+Use request IDs for important operations:
+
+```text
+AI request
+login request
+test creation
+PDF generation
+note generation
+MCQ generation
+source import
+WhatsApp notification
+Drive backup
+```
+
+This makes debugging possible.
+
+---
+
+# 97. RETRY POLICY
+
+Transient failures:
+
+- network errors
+- temporary provider outage
+- queue failure
+- timeout
+
+should use controlled retry with backoff.
+
+Do not retry indefinitely.
+
+Do not duplicate data during retry.
+
+Use idempotency keys where appropriate.
+
+---
+
+# 98. IDEMPOTENCY
+
+The following operations must be idempotent where appropriate:
+
+- student provisioning
+- source import
+- PDF generation job
+- backup job
+- notification job
+- AI generation job
+- test submission
+
+Repeated execution must not create duplicate records.
+
+---
+
+# 99. SECURITY RULES
+
+Audit:
+
+- Firestore rules
+- Storage rules
+- API access
+- Admin permissions
+- Student permissions
+- role escalation
+- exposed secrets
+- client-side secrets
+- unauthorized source access
+- unauthorized student data access
+
+Students must only access their own protected data.
+
+Admin must have controlled privileged access.
+
+---
+
+# 100. ROLE SYSTEM
+
+Minimum roles:
+
+```text
+STUDENT
+ADMIN
+SUPER_ADMIN
+```
+
+Use server-side authorization where required.
+
+Do not trust frontend-only role flags.
+
+---
+
+# 101. ADMIN ACTION AUDIT
+
+Every privileged action must be logged:
+
+- student creation
+- student suspension
+- reactivation
+- archive
+- account repair
+- question correction
+- answer correction
+- source import
+- publication
+- quarantine
+- deletion
+- backup
+- AI configuration
+- integration configuration
+
+---
+
+# 102. DESTRUCTIVE ACTION PROTECTION
+
+Destructive actions must require:
+
+- explicit confirmation
+- appropriate Admin role
+- clear explanation
+- audit record
+
+For sensitive data deletion:
+
+- export where appropriate
+- confirmation
+- secure reauthentication where required
+
+Do not allow ordinary students to delete system-critical records.
+
+---
+
+# 103. REPORTS
+
+Completed test report must include:
+
+- requested count
+- actual count
+- attempted
+- correct
+- incorrect
+- unattempted
+- score
+- percentage
+- accuracy
+- time
+- average time
+- subject analysis
+- chapter analysis
+- topic analysis
+- difficulty analysis
+- question-type analysis
+- question-by-question review
+
+---
+
+# 104. MISTAKE NOTEBOOK
+
+Automatically integrate wrong answers into:
+
+# MISTAKE NOTEBOOK
+
+Each mistake can contain:
+
+- question
+- selected answer
+- correct answer
+- explanation
+- concept
+- subject
+- chapter
+- topic
+- date
+- source
+- frequency
+- revision state
+
+---
+
+# 105. CROSS-MODULE CONTEXT
+
+When a student selects:
+
+```text
+Biology → Enzymes
+```
+
+carry that context into:
+
+- Notes
+- Revision
+- Flashcards
+- Difficult Topics
+- QBank
+- Custom Test
+- AI
+- Generated MCQs
+
+Do not unexpectedly switch to Cell Signaling or another unrelated chapter.
+
+---
+
+# 106. AVOID WEIRD GENERATED METADATA
+
+Do not generate meaningless labels such as:
+
+```text
+MTS Drive Sync · Cell Signaling #8387
+```
+
+when the student requested:
+
+```text
+Biology → Enzymes
+```
+
+Metadata must be real, deterministic, and traceable.
+
+No fabricated:
+
+- source title
+- page
+- question number
+- topic
+- chapter
+- sync ID
+- verification label
+
+---
+
+# 107. PDF GENERATION
+
+Documents must be:
+
+- colorful
+- professional
+- academic
+- visually structured
+- printable
+- mobile-readable
+- MTS-branded
+
+Use:
+
+- tables
+- callouts
+- diagrams
+- concept maps
+- formula boxes
+- visual separators
+- page headers
+- page footers
+- source references where appropriate
+
+Do not produce giant plain-text PDFs.
+
+---
+
+# 108. DOCUMENT SERIALIZATION
+
+Examples:
+
+```text
+MTS-NOTES-2026-000001
+MTS-MCQ-2026-000001
+MTS-TEST-2026-000001
+MTS-REPORT-2026-000001
+MTS-REVISION-2026-000001
+```
+
+Serials must be unique.
+
+---
+
+# 109. DOCUMENT SOURCE HONESTY
+
+Never claim:
+
+> Official PMDC question
+
+unless actually verified as such.
+
+Never claim:
+
+> Verified past paper
+
+unless source evidence exists.
+
+Never claim:
+
+> MTS verified
+
+unless MTS verification workflow has actually been completed.
+
+---
+
+# 110. RESPONSIVE DESIGN AUDIT
+
+Test at minimum:
+
+```text
+320 × 720
+360 × 800
+390 × 844
+412 × 915
+768 × 1024
+1024 × 768
+1366 × 768
+1440 × 900
+1920 × 1080
+```
+
+Check:
+
+- no horizontal overflow
+- no hidden buttons
+- no clipped text
+- no keyboard-covered composer
+- no broken tables
+- no overflowing MCQ options
+- readable font
+- usable touch targets
+- stable navigation
+- responsive charts
+
+---
+
+# 111. PERFORMANCE
+
+Do not load the entire QBank into the browser.
+
+Use:
+
+- pagination
+- lazy loading
+- indexed queries
+- server-side filtering
+- caching where safe
+- background processing
+- batched operations
+
+Student pages must not retrieve 35,000+ questions unnecessarily.
+
+---
+
+# 112. DATABASE INDEXING
+
+Audit all frequent queries.
+
+Create correct indexes for:
+
+- studentId
+- uid
+- subjectId
+- chapterId
+- topicId
+- publicationStatus
+- verificationStatus
+- sourceType
+- difficulty
+- questionType
+- timestamps
+- testId
+- attemptId
+- report status
+
+Use actual query requirements rather than blindly adding indexes.
+
+---
+
+# 113. SOURCE RIGHTS
+
+Keep rights status for every source.
+
+Possible states:
+
+```text
+AUTHORIZED
+LICENSED
+MTS_OWNED
+PERMISSION_PENDING
+REFERENCE_ONLY
+UNKNOWN
+RESTRICTED
+```
+
+Do not reproduce restricted source content inappropriately.
+
+---
+
+# 114. ACADEMIC VERSIONING
+
+Syllabus and exam pattern must be versioned.
+
+Do not permanently hardcode one exam pattern.
+
+Use:
+
+```text
+examPatternVersion
+syllabusVersion
+effectiveDate
+```
+
+Where the platform references official curriculum/pattern information, store its version and source.
+
+---
+
+# 115. ACCEPTANCE TEST — STUDENT LOGIN
+
+Test exactly:
+
+### Test A
+
+Admin provisions Student A.
+
+Student A logs in.
+
+Expected:
+
+```text
+SUCCESS
+```
+
+Logout.
+
+Login again.
+
+Expected:
+
+```text
+SUCCESS
+```
+
+Refresh browser.
+
+Expected:
+
+```text
+SUCCESS
+```
+
+Close/reopen browser where session policy permits.
+
+Expected:
+
+```text
+SUCCESS
+```
+
+Admin does NOT change status.
+
+Expected:
+
+```text
+ACCOUNT REMAINS ACTIVE
+```
+
+Admin suspends account.
+
+Expected:
+
+```text
+LOGIN BLOCKED
+```
+
+Admin reactivates account.
+
+Expected:
+
+```text
+LOGIN SUCCESSFUL
+```
+
+Admin must NOT need to recreate the student.
+
+---
+
+# 116. ACCEPTANCE TEST — ACCOUNT INTEGRITY
+
+Run:
+
+```text
+Provision
+→ Login
+→ Logout
+→ Login
+→ Refresh
+→ Login
+→ Account Health
+```
+
+Result must be:
+
+# LOGIN READY
+
+---
+
+# 117. ACCEPTANCE TEST — ZENO AI
+
+Test:
+
+### Basic
+
+> Hello
+
+### Academic
+
+> Explain competitive inhibition.
+
+### Context
+
+> Make 10 MCQs about this.
+
+### Difficulty
+
+> Make them difficult.
+
+### Personalization
+
+> Explain why this concept is difficult for me.
+
+### Student error
+
+> Why did I get Q7 wrong?
+
+Expected:
+
+- correct context
+- correct topic
+- no unrelated chapter
+- no fake source
+- no raw API error
+- real AI response
+- valid academic content
+
+---
+
+# 118. ACCEPTANCE TEST — NOTES
+
+Generate:
+
+```text
+Biology
+→ Enzymes
+→ Complete Chapter Notes
+```
+
+Verify:
+
+- no Cell Signaling contamination
+- no random chapter
+- real content
+- structured presentation
+- useful diagrams
+- tables
+- exam traps
+- memory locks
+- source traceability
+- correct academic terminology
+- no unexplained invented facts
+
+---
+
+# 119. ACCEPTANCE TEST — CUSTOM TEST
+
+Generate:
+
+```text
+Biology
+→ Enzymes
+→ 25
+→ Moderate
+→ Conceptual
+```
+
+Verify:
+
+- exactly requested count if enough verified questions exist
+- one question per screen
+- correct chapter
+- no unrelated content
+- no duplicate questions
+- real source metadata
+- correct answers
+- explanation
+- autosave
+
+---
+
+# 120. ACCEPTANCE TEST — REVISION
+
+Select:
+
+```text
+Biology
+→ Enzymes
+```
+
+Generate 40 revision items.
+
+Verify:
+
+- Enzymes content only
+- actual high-yield material
+- student weakness weighting where data exists
+- attractive cards
+- no huge paragraphs
+
+---
+
+# 121. ACCEPTANCE TEST — FLASHCARDS
+
+Select:
+
+```text
+Biology
+→ Enzymes
+→ 30
+```
+
+Verify:
+
+- 30 cards if sufficient
+- high-yield
+- concise
+- chapter-correct
+- no duplicates
+- spaced-repetition state stored
+
+---
+
+# 122. ACCEPTANCE TEST — REPORT QUESTION
+
+Student reports question.
+
+Verify:
+
+- report saved
+- question ID linked
+- test linked
+- student linked
+- Admin sees it
+- answer is NOT automatically modified
+- notification queue created
+- WhatsApp status accurately represented
+
+---
+
+# 123. ACCEPTANCE TEST — DRIVE
+
+Admin tests Drive.
+
+Expected:
+
+```text
+CONNECTED
+```
+
+or:
+
+```text
+NOT CONNECTED
+```
+
+No fake success.
+
+Student must never receive Drive credentials.
+
+---
+
+# 124. ACCEPTANCE TEST — GOOGLE CHAT
+
+Admin tests Google Chat.
+
+Expected:
+
+```text
+CONNECTED
+```
+
+or:
+
+```text
+NOT CONNECTED
+```
+
+No raw API exception to students.
+
+---
+
+# 125. ACCEPTANCE TEST — SECURITY
+
+Attempt:
+
+- student reading another student's record
+- student reading Admin source
+- student reading Drive backup
+- student changing own role
+- student changing own subscription
+- student changing verified answer
+- student accessing admin routes
+
+Expected:
+
+```text
+DENIED
+```
+
+---
+
+# 126. AUTOMATED REGRESSION TEST SUITE
+
+Create or repair tests for:
+
+### Authentication
+### Provisioning
+### Login
+### Logout
+### Session persistence
+### Account suspension
+### Account reactivation
+### Student isolation
+### Zeno AI
+### Dani Guide
+### Notes
+### MCQ generation
+### Question retrieval
+### Deduplication
+### Test creation
+### Test submission
+### Report Question
+### Revision
+### Flashcards
+### PDF generation
+### Source ingestion
+### Drive
+### Google Chat
+### WhatsApp
+### Role authorization
+
+---
+
+# 127. FINAL AUDIT LOOP
+
+After every repair:
+
+```text
+CHANGE
+↓
+UNIT TEST
+↓
+INTEGRATION TEST
+↓
+REGRESSION TEST
+↓
+SECURITY TEST
+↓
+DATA INTEGRITY CHECK
+↓
+UI CHECK
+↓
+MOBILE CHECK
+↓
+AUDIT
+```
+
+Do not stop after fixing the visible error.
+
+Search for secondary failures caused by the same root cause.
+
+---
+
+# 128. ROOT-CAUSE-FIRST RULE
+
+When a bug appears:
+
+DO NOT patch only the visible symptom.
+
+Example:
+
+If student login fails with:
+
+```text
+Invalid Student ID or password
+```
+
+do not merely change the error text.
+
+Inspect:
+
+- Student ID normalization
+- mapping
+- UID
+- Firebase Auth
+- profile
+- status
+- auth session
+- token refresh
+- backend permissions
+- provisioning
+- duplicated mappings
+- persistence
+
+Then repair the actual root cause.
+
+---
+
+# 129. DATA SAFETY
+
+Before migration or repair:
+
+- backup relevant data
+- use transactions where necessary
+- use migrations carefully
+- preserve original data
+- write audit logs
+- avoid destructive schema changes
+
+Do not mass-delete records as a shortcut.
+
+---
+
+# 130. NO FAKE COMPLETION
+
+Never say:
+
+> Everything is fixed
+
+unless actual tests have passed.
+
+Never say:
+
+> 100% accurate
+
+without a real verification basis.
+
+Never say:
+
+> 110% error-free
+
+as a factual guarantee.
+
+The operational target is:
+
+# ZERO KNOWN CRITICAL ERRORS
+
+and:
+
+# MAXIMUM VERIFIED ACADEMIC ACCURACY
+
+---
+
+# 131. ADMIN FINAL HEALTH SCREEN
+
+At the end of the repair, provide a single Admin dashboard:
+
+# MTS SYSTEM HEALTH
+
+With:
+
+```text
+Authentication        HEALTHY
+Student Accounts      HEALTHY
+Database              HEALTHY
+QBank                 HEALTHY
+Answers               HEALTHY
+Notes                 HEALTHY
+Zeno AI               HEALTHY
+Dani Guide            HEALTHY
+Google Chat           HEALTHY / WARNING
+Google Drive          HEALTHY / WARNING
+WhatsApp              HEALTHY / WARNING
+PDF Generator         HEALTHY
+Security              HEALTHY
+Performance           HEALTHY
+Routes                HEALTHY
+```
+
+Each item must link to detailed diagnostics.
+
+---
+
+# 132. FINAL PRODUCTION CHECKLIST
+
+Before declaring the repair complete, verify:
+
+## AUTHENTICATION
+
+- [ ] Admin can provision
+- [ ] Student can log in
+- [ ] Student can log in repeatedly
+- [ ] Student can refresh
+- [ ] Student mapping remains stable
+- [ ] UID remains stable
+- [ ] account remains ACTIVE
+- [ ] only Admin can deactivate
+- [ ] suspension works
+- [ ] reactivation works
+- [ ] account health works
+- [ ] no duplicate accounts
+- [ ] no plaintext password
+
+## AI
+
+- [ ] Zeno AI works
+- [ ] student AI works
+- [ ] Dani context works
+- [ ] multi-turn context works
+- [ ] academic retrieval works
+- [ ] errors are handled
+- [ ] raw provider errors hidden
+- [ ] no fabricated sources
+- [ ] validation works
+
+## QBANK
+
+- [ ] subject isolation
+- [ ] chapter isolation
+- [ ] source provenance
+- [ ] answer verification
+- [ ] duplicate detection
+- [ ] difficulty
+- [ ] question type
+- [ ] defective-question quarantine
+
+## NOTES
+
+- [ ] new PDF ingest
+- [ ] existing Notes preserved
+- [ ] chapter mapping
+- [ ] subject mapping
+- [ ] page tracking
+- [ ] useful structure
+- [ ] diagrams
+- [ ] flowcharts
+- [ ] exam traps
+- [ ] memory locks
+- [ ] PDF generation
+- [ ] source tracking
+
+## TESTING
+
+- [ ] one MCQ per screen
+- [ ] exact count
+- [ ] no duplicates
+- [ ] no unrelated questions
+- [ ] autosave
+- [ ] resume
+- [ ] instant feedback
+- [ ] exam mode
+- [ ] reporting
+
+## REVISION
+
+- [ ] dynamic taxonomy
+- [ ] weakness-based
+- [ ] 10/20/30/40/50/custom
+- [ ] due buckets
+- [ ] revision cards
+
+## FLASHCARDS
+
+- [ ] chapter-wise
+- [ ] default 30
+- [ ] custom count
+- [ ] spaced repetition
+- [ ] student mistakes
+- [ ] no duplicate generic cards
+
+## INTEGRATIONS
+
+- [ ] Firebase
+- [ ] Zeno AI
+- [ ] Dani AI
+- [ ] Google Chat
+- [ ] Google Drive
+- [ ] WhatsApp
+- [ ] storage
+- [ ] notifications
+
+## SECURITY
+
+- [ ] RBAC
+- [ ] Firestore rules
+- [ ] Storage rules
+- [ ] student data isolation
+- [ ] secrets protected
+- [ ] audit logging
+- [ ] destructive action protection
+
+---
+
+# 133. MOST IMPORTANT IMPLEMENTATION INSTRUCTION
+
+Do not simply make the UI look correct.
+
+The system must be correct at:
+
+```text
+UI Layer
++
+Application Layer
++
+Authentication Layer
++
+Database Layer
++
+AI Layer
++
+Retrieval Layer
++
+Validation Layer
++
+Security Layer
++
+Integration Layer
++
+Audit Layer
+```
+
+A green button is not proof that the feature works.
+
+A successful frontend request is not proof that the database is correct.
+
+A generated answer is not proof that the academic answer is correct.
+
+A created student record is not proof that the student can authenticate.
+
+A connected API configuration is not proof that the real API call works.
+
+Only end-to-end verification counts.
+
+---
+
+# 134. FINAL EXECUTION ORDER
+
+Execute in exactly this priority:
+
+## PHASE 1 — INSPECT
+
+Audit current implementation.
+
+## PHASE 2 — FIX ZENO AI
+
+Trace and repair the complete Zeno AI path.
+
+## PHASE 3 — FIX STUDENT AUTHENTICATION
+
+Repair permanent Student ID → UID → profile mapping.
+
+## PHASE 4 — BUILD ACCOUNT HEALTH
+
+Add Admin login-readiness and repair diagnostics.
+
+## PHASE 5 — AUDIT FIREBASE/DATABASE/SECURITY
+
+Repair schema, rules, indexes, mappings, permissions.
+
+## PHASE 6 — AUDIT AI + RETRIEVAL
+
+Repair grounded retrieval, validation, context and generation.
+
+## PHASE 7 — AUDIT NOTES
+
+Ingest/preserve all Notes and rebuild Notes presentation without losing academic substance.
+
+## PHASE 8 — AUDIT QBANK
+
+Validate source, answers, duplicates, taxonomy, difficulty, provenance.
+
+## PHASE 9 — AUDIT TEST ENGINE
+
+Repair one-by-one MCQ presentation, counts, session state, reporting.
+
+## PHASE 10 — AUDIT REVISION + FLASHCARDS
+
+Make them dynamic, personalized and chapter-aware.
+
+## PHASE 11 — AUDIT GOOGLE CHAT / DRIVE / WHATSAPP
+
+Repair real integrations without fake success states.
+
+## PHASE 12 — SECURITY AUDIT
+
+Test unauthorized access and role escalation.
+
+## PHASE 13 — FULL REGRESSION
+
+Run every critical workflow.
+
+## PHASE 14 — FINAL INTERNAL AUDIT
+
+Run MTS System Health.
+
+## PHASE 15 — PRODUCTION POLISH
+
+Only after correctness is confirmed, improve visual and UX details.
+
+---
+
+# 135. FINAL SUCCESS CRITERIA
+
+The work is complete only when all of the following are true:
+
+### STUDENT AUTH
+
+A student provisioned once by Admin can continue logging in normally every time until Admin explicitly deactivates/suspends the account.
+
+### ZENO AI
+
+Zeno AI performs real end-to-end requests successfully.
+
+### STUDENT AI
+
+Student AI produces context-aware, source-grounded academic responses.
+
+### MCQS
+
+Questions are correctly mapped, verified, de-duplicated and presented one at a time.
+
+### NOTES
+
+Notes preserve their valuable academic material while being transformed into structured, professional learning resources.
+
+### TESTING
+
+Tests use correct filters, correct counts, correct answers, persistent sessions and accurate reports.
+
+### REVISION
+
+Revision is based on real content and real student performance.
+
+### FLASHCARDS
+
+Flashcards are chapter-wise, high-yield and spaced-repetition aware.
+
+### AUTHORIZATION
+
+Only authorized Admin roles can perform privileged changes.
+
+### DATA
+
+No student data is lost.
+
+### SOURCES
+
+No source provenance is fabricated.
+
+### AI
+
+No unsupported academic claims are silently presented as verified facts.
+
+### INTEGRATIONS
+
+No integration reports success when the underlying API operation failed.
+
+### AUDIT
+
+The system can detect and surface its own problems.
+
+---
+
+# 136. NON-NEGOTIABLE FINAL RULE
+
+The existing MTS website must be treated as a **production application with existing data and existing users**.
+
+Therefore:
+
+**DO NOT rebuild blindly.**
+
+**DO NOT replace working systems unnecessarily.**
+
+**DO NOT delete existing Notes.**
+
+**DO NOT delete existing questions.**
+
+**DO NOT recreate valid student accounts.**
+
+**DO NOT reset valid Student IDs.**
+
+**DO NOT expose passwords.**
+
+**DO NOT fabricate academic content.**
+
+**DO NOT fabricate source metadata.**
+
+**DO NOT fake AI responses.**
+
+**DO NOT fake integrations.**
+
+**DO NOT display raw technical errors to students.**
+
+**DO NOT allow semantic retrieval to override chapter/subject constraints.**
+
+**DO NOT allow an AI model to silently overwrite verified academic content.**
+
+**DO NOT stop after fixing the visible symptom.**
+
+Instead:
+
+> **Inspect the existing implementation, identify the root cause, repair the underlying system, preserve all valid data, validate every affected subsystem, run a full regression audit, and leave the MTS MDCAT MASTERY platform in a stable, secure, production-ready state.**
+
+# END OF MASTER PROMPT
