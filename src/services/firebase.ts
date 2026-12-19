@@ -9,6 +9,7 @@ import {
   doc,
   getDocFromServer,
   getFirestore,
+  initializeFirestore,
   type Firestore,
 } from 'firebase/firestore';
 import bundledFirebaseConfig from '../../firebase-applet-config.json';
@@ -117,10 +118,23 @@ setPersistence(auth, browserLocalPersistence).catch((err) => {
   console.warn('[MTS Auth] Could not set browserLocalPersistence:', err?.code || err?.message);
 });
 
-export const db: Firestore =
-  resolvedFirebaseConfig.firestoreDatabaseId && resolvedFirebaseConfig.firestoreDatabaseId !== '(default)'
-    ? getFirestore(firebaseApp, resolvedFirebaseConfig.firestoreDatabaseId)
-    : getFirestore(firebaseApp);
+function createFirestoreInstance(): Firestore {
+  const databaseId =
+    resolvedFirebaseConfig.firestoreDatabaseId &&
+    resolvedFirebaseConfig.firestoreDatabaseId !== '(default)'
+      ? resolvedFirebaseConfig.firestoreDatabaseId
+      : undefined;
+
+  try {
+    return databaseId
+      ? initializeFirestore(firebaseApp, { experimentalForceLongPolling: true }, databaseId)
+      : initializeFirestore(firebaseApp, { experimentalForceLongPolling: true });
+  } catch {
+    return databaseId ? getFirestore(firebaseApp, databaseId) : getFirestore(firebaseApp);
+  }
+}
+
+export const db: Firestore = createFirestoreInstance();
 
 export function handleFirestoreError(
   error: unknown,
@@ -150,11 +164,14 @@ export function handleFirestoreError(
 
 // Mandatory startup connectivity check against provisioned Firestore database
 async function testConnection(): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('[MTS Firebase] Firestore client is offline. Please verify Firebase configuration.');
+      console.warn('[MTS Firebase] Firestore backend unreachable (offline or blocked network); retrying automatically when online.');
     }
   }
 }
