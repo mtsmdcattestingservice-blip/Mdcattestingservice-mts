@@ -35,8 +35,11 @@ import {
 } from '../utils/authErrorMapper';
 import {
   MtsAuthDiagnosticError,
+  STANDARD_DELETION_INCOMPLETE_MESSAGE,
   STANDARD_DELETION_SUCCESS_MESSAGE,
+  STANDARD_INACTIVE_ACCOUNT_MESSAGE,
   STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
+  STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
   extractCanonicalFirebaseUid,
   isValidNormalizedStudentId,
   normalizeEmail,
@@ -210,14 +213,14 @@ export async function resolveFirestoreUserProfile(user: User): Promise<MtsUserPr
           if (typeof mapData.uid === 'string' && mapData.uid !== user.uid) {
             throw new MtsAuthDiagnosticError(
               'UID_MISMATCH',
-              "We couldn't verify your account identity right now. Please contact MDCAT Testing Service.",
+              STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
               { studentId: storedStudentId, expectedUid: user.uid, mappedUid: mapData.uid }
             );
           }
           if (typeof mapData.status === 'string' && mapData.status !== 'active') {
             throw new MtsAuthDiagnosticError(
-              'ACCOUNT_SUSPENDED',
-              'Your MTS student account is currently suspended. Please contact MTS administration.',
+              mapData.status === 'archived' ? 'ACCOUNT_ARCHIVED' : 'ACCOUNT_SUSPENDED',
+              STANDARD_INACTIVE_ACCOUNT_MESSAGE,
               { studentId: storedStudentId, status: mapData.status }
             );
           }
@@ -273,7 +276,7 @@ export async function resolveFirestoreUserProfile(user: User): Promise<MtsUserPr
 
   // CRITICAL: Do NOT auto-create missing student profiles (prevents deleted students from recreating accounts)
   throw new MtsAuthDiagnosticError(
-    'PROFILE_MISSING',
+    'PROFILE_NOT_FOUND',
     STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
     { uid: user.uid }
   );
@@ -315,11 +318,12 @@ export async function syncFirebaseSessionWithBackend(user: User): Promise<{
       return { backendReachable: false, studentAccount: null };
     }
     if (!parsed.ok) {
-      // Distinguish permanent lockout (deleted/suspended) from transient/unmatched backend cache on serverless cold starts
-      const isSuspended = parsed.data?.code === 'ACCOUNT_SUSPENDED';
+      // Distinguish permanent lockout (deleted/suspended/archived) from transient/unmatched backend cache on serverless cold starts
+      const isInactive =
+        parsed.data?.code === 'ACCOUNT_SUSPENDED' || parsed.data?.code === 'ACCOUNT_ARCHIVED';
       return {
         backendReachable: true,
-        denied: isSuspended,
+        denied: isInactive,
         deniedCode: parsed.data?.code,
         deniedMessage: parsed.data?.error,
         studentAccount: null,
@@ -366,7 +370,7 @@ export async function loginStudentWithCredentials(
         await signOut(auth).catch(() => undefined);
         throw new MtsAuthDiagnosticError(
           'ACCOUNT_SUSPENDED',
-          'Your MTS account is currently disabled. Please contact MTS administration.'
+          STANDARD_INACTIVE_ACCOUNT_MESSAGE
         );
       }
 
@@ -375,7 +379,7 @@ export async function loginStudentWithCredentials(
         await signOut(auth).catch(() => undefined);
         throw new MtsAuthDiagnosticError(
           backendSync.deniedCode || 'ACCOUNT_SUSPENDED',
-          backendSync.deniedMessage || 'Your MTS account is currently disabled. Please contact MTS administration.'
+          backendSync.deniedMessage || STANDARD_INACTIVE_ACCOUNT_MESSAGE
         );
       }
 
@@ -386,16 +390,17 @@ export async function loginStudentWithCredentials(
       }
       return { profile, studentAccount };
     } catch (fbError) {
-      // Never fall back to legacy login if Firestore explicitly blocked a deleted/suspended/mismatched account
+      // Never fall back to legacy login if Firestore explicitly blocked a deleted/suspended/archived/mismatched account
       if (fbError instanceof MtsAuthDiagnosticError) {
         if (
           fbError.code === 'ACCOUNT_NOT_FOUND' ||
           fbError.code === 'ACCOUNT_SUSPENDED' ||
+          fbError.code === 'ACCOUNT_ARCHIVED' ||
           fbError.code === 'UID_MISMATCH'
         ) {
           throw fbError;
         }
-        // For PROFILE_MISSING on a legacy Express-only student whose Firebase user exists without a Firestore doc,
+        // For PROFILE_NOT_FOUND on a legacy Express-only student whose Firebase user exists without a Firestore doc,
         // still allow Express check ONLY if the account is actively provisioned there (and not deleted)
         const legacyResult = await tryLegacyStudentBackendLogin(identifier, password);
         if (legacyResult.status === 'AUTHENTICATED') {
@@ -426,7 +431,7 @@ export async function loginStudentWithCredentials(
         }
         if (legacyResult.status === 'BACKEND_DENIED' && legacyResult.message) {
           throw new MtsAuthDiagnosticError(
-            legacyResult.code || 'AUTHENTICATION_FAILED',
+            legacyResult.code || 'INVALID_CREDENTIALS',
             legacyResult.message
           );
         }
@@ -455,7 +460,7 @@ export async function loginStudentWithCredentials(
         await signOut(auth).catch(() => undefined);
         throw new MtsAuthDiagnosticError(
           'ACCOUNT_SUSPENDED',
-          'Your MTS account is currently disabled. Please contact MTS administration.'
+          STANDARD_INACTIVE_ACCOUNT_MESSAGE
         );
       }
       const studentAccount = await fetchFirestoreStudentProfileByUid(cred.user.uid, profile);
@@ -463,7 +468,11 @@ export async function loginStudentWithCredentials(
     } catch (fbFallbackErr) {
       if (fbFallbackErr instanceof MtsAuthDiagnosticError) {
         await signOut(auth).catch(() => undefined);
-        if (fbFallbackErr.code === 'ACCOUNT_SUSPENDED' || fbFallbackErr.code === 'UID_MISMATCH') {
+        if (
+          fbFallbackErr.code === 'ACCOUNT_SUSPENDED' ||
+          fbFallbackErr.code === 'ACCOUNT_ARCHIVED' ||
+          fbFallbackErr.code === 'UID_MISMATCH'
+        ) {
           throw fbFallbackErr;
         }
       }
@@ -917,7 +926,7 @@ export async function deleteStudentAccountPermanently(params: {
       } else {
         throw new MtsAuthDiagnosticError(
           parsed.data?.code || 'DELETION_INCOMPLETE',
-          parsed.data?.error || 'Student deletion could not be verified. Please try again.'
+          parsed.data?.error || STANDARD_DELETION_INCOMPLETE_MESSAGE
         );
       }
     }
@@ -926,7 +935,7 @@ export async function deleteStudentAccountPermanently(params: {
     if (!auth.currentUser) {
       throw new MtsAuthDiagnosticError(
         'DELETION_INCOMPLETE',
-        'Unable to reach the server to verify student deletion. Please try again.'
+        STANDARD_DELETION_INCOMPLETE_MESSAGE
       );
     }
   }
@@ -943,7 +952,7 @@ export async function deleteStudentAccountPermanently(params: {
         const uData = uSnap.data() as Record<string, unknown>;
         if (uData.role === 'super_admin' || uData.role === 'admin') {
           throw new MtsAuthDiagnosticError(
-            'AUTHENTICATION_FAILED',
+            'INVALID_CREDENTIALS',
             'Administrator accounts cannot be deleted from Student Management.'
           );
         }
@@ -992,7 +1001,7 @@ export async function deleteStudentAccountPermanently(params: {
     if (!results.every(Boolean)) {
       throw new MtsAuthDiagnosticError(
         'DELETION_INCOMPLETE',
-        'Student deletion could not be fully verified in Firestore. Please retry deletion.'
+        STANDARD_DELETION_INCOMPLETE_MESSAGE
       );
     }
     firestoreVerified = true;
@@ -1002,8 +1011,8 @@ export async function deleteStudentAccountPermanently(params: {
     throw new MtsAuthDiagnosticError(
       'DELETION_INCOMPLETE',
       backendReachable
-        ? 'Student account was not found or deletion could not be verified.'
-        : 'Unable to verify student deletion. Please sign in as an active Administrator and try again.'
+        ? STANDARD_DELETION_INCOMPLETE_MESSAGE
+        : STANDARD_DELETION_INCOMPLETE_MESSAGE
     );
   }
 

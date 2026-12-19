@@ -2935,7 +2935,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                       adminEmail: currentAdmin.email,
                     });
                     if (!result.deleted || !result.verified) {
-                      setDeleteStudentError('Student deletion could not be verified. Please retry.');
+                      setDeleteStudentError('Delete incomplete — repair required.');
                       return;
                     }
                     setStudents((prev) =>
@@ -2957,7 +2957,7 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
                     setDeleteStudentError(
                       err instanceof Error
                         ? err.message
-                        : 'Unable to delete student. Please try again.'
+                        : 'Delete incomplete — repair required.'
                     );
                   } finally {
                     setDeletingStudent(false);

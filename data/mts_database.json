@@ -60087,6 +60087,13 @@
   ],
   "auditLogs": [
     {
+      "id": "log_1797686317697",
+      "actor": "mtsadmin@gmail.com",
+      "action": "ADMIN_LOGIN",
+      "detail": "Super Admin authenticated into MTS Control Center.",
+      "timestamp": "2026-12-19T13:18:37.697Z"
+    },
+    {
       "id": "log_del_stu_1797667572384",
       "actor": "mtsadmin@gmail.com",
       "action": "STUDENT_DELETED",
@@ -70510,5 +70517,80 @@
       ],
       "updatedAt": "2026-12-14T00:00:00.000Z"
     }
-  ]
+  ],
+  "studentIdMappings": {
+    "MTS-2026-QA5283": {
+      "studentId": "MTS-2026-QA5283",
+      "uid": "stu_1795287495305",
+      "email": "mts-2026-qa5283@mts.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-21T18:58:15.305Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-QA0596": {
+      "studentId": "MTS-2026-QA0596",
+      "uid": "stu_1795287390628",
+      "email": "mts-2026-qa0596@mts.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-21T18:56:30.628Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-QA5462": {
+      "studentId": "MTS-2026-QA5462",
+      "uid": "stu_1795287215479",
+      "email": "mts-2026-qa5462@mts.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-21T18:53:35.479Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-998": {
+      "studentId": "MTS-2026-998",
+      "uid": "stu_1793557177948",
+      "email": "mts-2026-998@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-01T18:19:37.948Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-806": {
+      "studentId": "MTS-2026-806",
+      "uid": "stu_1793557138847",
+      "email": "mts-2026-806@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-01T18:18:58.848Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-777": {
+      "studentId": "MTS-2026-777",
+      "uid": "stu_1793556725115",
+      "email": "hamza.tariq@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-01T18:12:05.115Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-088": {
+      "studentId": "MTS-2026-088",
+      "uid": "stu_1793548711605",
+      "email": "mts-2026-088@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-01T15:58:31.605Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-001": {
+      "studentId": "MTS-2026-001",
+      "uid": "stu_01",
+      "email": "ayesha.siddiqui@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-01T08:00:00Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    },
+    "MTS-2026-002": {
+      "studentId": "MTS-2026-002",
+      "uid": "stu_02",
+      "email": "danish.khan@mtsmastery.pk",
+      "status": "ACTIVE",
+      "createdAt": "2026-10-15T10:00:00Z",
+      "updatedAt": "2026-12-19T13:18:02.684Z"
+    }
+  },
+  "deletedStudentTombstones": []
 }

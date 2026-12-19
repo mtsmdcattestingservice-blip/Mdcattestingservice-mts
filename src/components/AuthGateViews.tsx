@@ -1056,7 +1056,7 @@ export const FirestoreUserRoleManager: React.FC<{ currentAdmin: MtsUserProfile }
                     setError(
                       err instanceof Error
                         ? err.message
-                        : 'Student deletion could not be verified. Please try again.'
+                        : 'Delete incomplete — repair required.'
                     );
                   } finally {
                     setDeletingUid(null);
