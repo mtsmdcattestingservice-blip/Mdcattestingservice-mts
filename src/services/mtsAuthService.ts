@@ -40,10 +40,12 @@ import {
   STANDARD_INACTIVE_ACCOUNT_MESSAGE,
   STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
   STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
+  buildCanonicalStudentAuthEmail,
   extractCanonicalFirebaseUid,
   isValidNormalizedStudentId,
   normalizeEmail,
   normalizeStudentId,
+  normalizeStudentPassword,
   type MtsAuthDiagnosticCode,
 } from '../utils/studentIdentity';
 import type { StudentAccount } from '../types/mts';
@@ -346,18 +348,19 @@ export async function loginStudentWithCredentials(
   studentAccount: StudentAccount;
 }> {
   const identifier = rawIdentifier.trim();
-  const password = rawPassword;
+  const password = normalizeStudentPassword(rawPassword);
 
-  if (!identifier || !password.trim()) {
+  if (!identifier || !password) {
     throw new Error('Please enter both your Student Email / Student ID and password.');
   }
 
   const isEmailIdentifier = identifier.includes('@');
 
-  // 1. Primary Production Auth Path: Firebase Email/Password Authentication + Verified Firestore Profile
+  // 1. Email + Password Login Path (supports both Firebase Auth real-email accounts & Express accounts)
   if (isEmailIdentifier) {
+    const cleanEmail = normalizeEmail(identifier);
     try {
-      const cred = await signInWithEmailAndPassword(auth, normalizeEmail(identifier), password);
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
       let profile: MtsUserProfile;
       try {
         profile = await resolveFirestoreUserProfile(cred.user);
@@ -396,13 +399,14 @@ export async function loginStudentWithCredentials(
           fbError.code === 'ACCOUNT_NOT_FOUND' ||
           fbError.code === 'ACCOUNT_SUSPENDED' ||
           fbError.code === 'ACCOUNT_ARCHIVED' ||
-          fbError.code === 'UID_MISMATCH'
+          fbError.code === 'UID_MISMATCH' ||
+          fbError.code === 'MAPPING_NOT_FOUND'
         ) {
           throw fbError;
         }
         // For PROFILE_NOT_FOUND on a legacy Express-only student whose Firebase user exists without a Firestore doc,
         // still allow Express check ONLY if the account is actively provisioned there (and not deleted)
-        const legacyResult = await tryLegacyStudentBackendLogin(identifier, password);
+        const legacyResult = await tryLegacyStudentBackendLogin(cleanEmail, password);
         if (legacyResult.status === 'AUTHENTICATED') {
           return {
             profile: legacyResult.profile,
@@ -422,7 +426,7 @@ export async function loginStudentWithCredentials(
         fbCode === 'auth/internal-error' ||
         fbCode === 'auth/network-request-failed'
       ) {
-        const legacyResult = await tryLegacyStudentBackendLogin(identifier, password);
+        const legacyResult = await tryLegacyStudentBackendLogin(cleanEmail, password);
         if (legacyResult.status === 'AUTHENTICATED') {
           return {
             profile: legacyResult.profile,
@@ -440,8 +444,13 @@ export async function loginStudentWithCredentials(
     }
   }
 
-  // 2. Canonical Permanent Student ID + Password login
+  // 2. Canonical Permanent Student ID + Password Login
   const normalizedSid = normalizeStudentId(identifier);
+  if (!isValidNormalizedStudentId(normalizedSid)) {
+    throw new MtsAuthDiagnosticError('INVALID_CREDENTIALS', STANDARD_INVALID_STUDENT_LOGIN_MESSAGE);
+  }
+
+  // Step 2A: Authoritative Express backend Student ID -> Mapping -> UID -> Password Hash verification
   const legacyResult = await tryLegacyStudentBackendLogin(normalizedSid, password);
   if (legacyResult.status === 'AUTHENTICATED') {
     return {
@@ -450,12 +459,39 @@ export async function loginStudentWithCredentials(
     };
   }
 
-  // If the Express backend is cold/missing the student on serverless, try deterministic MTS email in Firebase Auth
-  const syntheticEmail = `${normalizedSid.toLowerCase()}@mtsmastery.pk`;
-  if (legacyResult.status === 'BACKEND_UNAVAILABLE' || legacyResult.code === 'ACCOUNT_NOT_FOUND') {
+  // CRITICAL: Do NOT mask structural, mapping, UID mismatch, or account status failures behind "Invalid Student ID or password"
+  if (
+    legacyResult.status === 'BACKEND_DENIED' &&
+    legacyResult.code &&
+    legacyResult.code !== 'ACCOUNT_NOT_FOUND' &&
+    legacyResult.code !== 'INVALID_CREDENTIALS'
+  ) {
+    throw new MtsAuthDiagnosticError(
+      legacyResult.code,
+      legacyResult.message || STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE
+    );
+  }
+
+  // Step 2B: Deterministic Firebase Auth Canonical Alias Login (`{normalizedSid}@mtsmastery.pk`)
+  // Runs when Express is cold/unavailable, when account lives in Firestore (serverless cold start),
+  // or if password was updated in Firebase Auth. Never auto-creates a new account.
+  const canonicalAuthEmail = buildCanonicalStudentAuthEmail(normalizedSid);
+  if (
+    canonicalAuthEmail &&
+    (legacyResult.status === 'BACKEND_UNAVAILABLE' ||
+      legacyResult.code === 'ACCOUNT_NOT_FOUND' ||
+      legacyResult.code === 'INVALID_CREDENTIALS')
+  ) {
     try {
-      const cred = await signInWithEmailAndPassword(auth, syntheticEmail, password);
-      const profile = await resolveFirestoreUserProfile(cred.user);
+      const cred = await signInWithEmailAndPassword(auth, canonicalAuthEmail, password);
+      let profile: MtsUserProfile;
+      try {
+        profile = await resolveFirestoreUserProfile(cred.user);
+      } catch (profileErr) {
+        await signOut(auth).catch(() => undefined);
+        throw profileErr;
+      }
+
       if (profile.status !== 'active') {
         await signOut(auth).catch(() => undefined);
         throw new MtsAuthDiagnosticError(
@@ -463,17 +499,49 @@ export async function loginStudentWithCredentials(
           STANDARD_INACTIVE_ACCOUNT_MESSAGE
         );
       }
-      const studentAccount = await fetchFirestoreStudentProfileByUid(cred.user.uid, profile);
+
+      const backendSync = await syncFirebaseSessionWithBackend(cred.user);
+      if (backendSync.denied) {
+        await signOut(auth).catch(() => undefined);
+        throw new MtsAuthDiagnosticError(
+          backendSync.deniedCode || 'ACCOUNT_SUSPENDED',
+          backendSync.deniedMessage || STANDARD_INACTIVE_ACCOUNT_MESSAGE
+        );
+      }
+
+      const studentAccount =
+        backendSync.studentAccount ||
+        (await fetchFirestoreStudentProfileByUid(cred.user.uid, profile));
       return { profile, studentAccount };
     } catch (fbFallbackErr) {
       if (fbFallbackErr instanceof MtsAuthDiagnosticError) {
         await signOut(auth).catch(() => undefined);
+        // Propagate real structural/status diagnostics — NEVER swallow into "Invalid Student ID or password"
         if (
           fbFallbackErr.code === 'ACCOUNT_SUSPENDED' ||
           fbFallbackErr.code === 'ACCOUNT_ARCHIVED' ||
-          fbFallbackErr.code === 'UID_MISMATCH'
+          fbFallbackErr.code === 'UID_MISMATCH' ||
+          fbFallbackErr.code === 'MAPPING_NOT_FOUND' ||
+          fbFallbackErr.code === 'PROFILE_NOT_FOUND' ||
+          fbFallbackErr.code === 'AUTH_SERVICE_ERROR' ||
+          fbFallbackErr.code === 'DATABASE_ERROR'
         ) {
           throw fbFallbackErr;
+        }
+      } else {
+        const fbCode = (fbFallbackErr as { code?: string })?.code || '';
+        // If backend was unreachable AND Firebase itself had a service/network failure, do NOT blame the student's password
+        if (
+          legacyResult.status === 'BACKEND_UNAVAILABLE' &&
+          (fbCode === 'auth/network-request-failed' ||
+            fbCode === 'auth/internal-error' ||
+            fbCode === 'auth/configuration-not-found')
+        ) {
+          throw new MtsAuthDiagnosticError(
+            'AUTH_SERVICE_ERROR',
+            STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
+            { fbCode }
+          );
         }
       }
     }
@@ -481,7 +549,7 @@ export async function loginStudentWithCredentials(
 
   if (legacyResult.status === 'BACKEND_DENIED') {
     throw new MtsAuthDiagnosticError(
-      legacyResult.code || 'ACCOUNT_NOT_FOUND',
+      legacyResult.code || 'INVALID_CREDENTIALS',
       legacyResult.message || STANDARD_INVALID_STUDENT_LOGIN_MESSAGE
     );
   }
@@ -489,7 +557,7 @@ export async function loginStudentWithCredentials(
   throw new MtsAuthDiagnosticError('ACCOUNT_NOT_FOUND', STANDARD_INVALID_STUDENT_LOGIN_MESSAGE);
 }
 
-async function fetchFirestoreStudentProfileByUid(
+export async function fetchFirestoreStudentProfileByUid(
   uid: string,
   profile: MtsUserProfile
 ): Promise<StudentAccount> {
@@ -745,10 +813,15 @@ export async function provisionFirestoreStudentAccount(params: {
     return { synced: false };
   }
   const normalizedSid = normalizeStudentId(params.studentId);
-  const cleanEmail = normalizeEmail(params.email);
+  const canonicalAuthEmail = buildCanonicalStudentAuthEmail(normalizedSid);
+  const cleanEmail = normalizeEmail(params.email) || canonicalAuthEmail;
+  const cleanPassword = normalizeStudentPassword(params.password);
   const cleanName = params.name.trim().slice(0, 120);
   if (!isValidNormalizedStudentId(normalizedSid)) {
     return { synced: false, error: 'Student ID contains unsupported characters.' };
+  }
+  if (!cleanPassword) {
+    throw new Error('A valid student password is required.');
   }
 
   // Prevent duplicate Student ID mapping in Firestore
@@ -757,11 +830,12 @@ export async function provisionFirestoreStudentAccount(params: {
     throw new Error(`A student with Student ID ${normalizedSid} already exists.`);
   }
 
-  // Provision real Firebase Auth Email/Password identity using secondary app (keeps Admin signed in)
+  // Provision real Firebase Auth identity using the deterministic permanent Student ID internal alias
+  // so Student ID login ALWAYS resolves to the exact same permanent Firebase Auth UID (even when a custom contact email is stored)
   let firebaseUid = '';
   const secondaryAuth = getSecondaryProvisioningAuth();
   try {
-    const cred = await createUserWithEmailAndPassword(secondaryAuth, cleanEmail, params.password);
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, canonicalAuthEmail, cleanPassword);
     firebaseUid = cred.user.uid;
     try {
       await updateProfile(cred.user, { displayName: cleanName });
@@ -771,7 +845,7 @@ export async function provisionFirestoreStudentAccount(params: {
   } catch (fbErr) {
     const code = (fbErr as { code?: string })?.code || '';
     if (code === 'auth/email-already-in-use') {
-      throw new Error(`A student account with email ${cleanEmail} already exists.`);
+      throw new Error(`A student authentication identity for Student ID ${normalizedSid} already exists.`);
     }
     console.warn('[MTS Admin Provisioning] Secondary Firebase Auth creation skipped:', code || fbErr);
     return { synced: false };

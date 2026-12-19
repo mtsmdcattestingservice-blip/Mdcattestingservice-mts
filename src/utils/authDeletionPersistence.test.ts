@@ -9,10 +9,12 @@ import {
   STANDARD_DELETION_SUCCESS_MESSAGE,
   STANDARD_INACTIVE_ACCOUNT_MESSAGE,
   STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
+  buildCanonicalStudentAuthEmail,
   extractCanonicalFirebaseUid,
   isValidNormalizedStudentId,
   normalizeEmail,
   normalizeStudentId,
+  normalizeStudentPassword,
   type MtsAuthDiagnosticCode,
 } from './studentIdentity.ts';
 
@@ -25,10 +27,15 @@ function extractCookie(setCookieHeader: string | null): string {
   return setCookieHeader.split(';')[0].trim();
 }
 
-test('Canonical identity normalization and exact Section 1.7 diagnostic codes', () => {
+test('Canonical identity normalization handles case, spaces, Unicode dashes, invisible chars, password whitespace, and deterministic auth alias', () => {
   assert.equal(normalizeStudentId('  mts - 2026 - 025 '), 'MTS-2026-025');
   assert.equal(normalizeStudentId('mts-2026-025'), 'MTS-2026-025');
-  assert.equal(normalizeEmail('  Student.One@MTSMastery.PK '), 'student.one@mtsmastery.pk');
+  assert.equal(normalizeStudentId('\u200BMTS\u20132026\u2014025\uFEFF'), 'MTS-2026-025');
+  assert.equal(normalizeStudentId('MTS\u00A0-\u20112026\u2212025'), 'MTS--2026-025');
+  assert.equal(normalizeStudentId('MTS\u20132026\u2013025'), 'MTS-2026-025');
+  assert.equal(buildCanonicalStudentAuthEmail('  mts–2026–025  '), 'mts-2026-025@mtsmastery.pk');
+  assert.equal(normalizeStudentPassword('  MtsPass@2026  '), 'MtsPass@2026');
+  assert.equal(normalizeEmail('  \u200BStudent.One@MTSMastery.PK '), 'student.one@mtsmastery.pk');
   assert.equal(isValidNormalizedStudentId('MTS-2026-025'), true);
   assert.equal(isValidNormalizedStudentId('bad id!'), false);
   assert.equal(extractCanonicalFirebaseUid('fb_abc123UID'), 'abc123UID');
@@ -37,13 +44,16 @@ test('Canonical identity normalization and exact Section 1.7 diagnostic codes', 
   const codes: MtsAuthDiagnosticCode[] = [
     'ACCOUNT_NOT_FOUND',
     'MAPPING_NOT_FOUND',
+    'AUTH_USER_NOT_FOUND',
     'AUTH_IDENTITY_NOT_FOUND',
     'UID_MISMATCH',
     'PROFILE_NOT_FOUND',
     'ACCOUNT_SUSPENDED',
     'ACCOUNT_ARCHIVED',
     'INVALID_CREDENTIALS',
+    'AUTH_SERVICE_ERROR',
     'AUTH_SERVICE_FAILURE',
+    'DATABASE_ERROR',
     'DATABASE_FAILURE',
     'DELETION_INCOMPLETE',
     'DELETION_SUCCESSFUL',
@@ -57,15 +67,24 @@ test('Canonical identity normalization and exact Section 1.7 diagnostic codes', 
   assert.equal(STANDARD_DELETION_INCOMPLETE_MESSAGE, 'Delete incomplete — repair required.');
 });
 
-test('Security source invariants: neither mtsAuthService nor server firebase-session auto-creates deleted students', () => {
+test('Security & architectural invariants: deterministic alias provisioning, zero auto-recreation, and onAuthStateChanged race guard', () => {
   const authServiceSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src', 'services', 'mtsAuthService.ts'),
+    'utf8'
+  );
+  const authContextSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src', 'context', 'AuthContext.tsx'),
     'utf8'
   );
   const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
 
   assert.match(authServiceSrc, /doc\(db,\s*'deletedStudents',\s*user\.uid\)/);
   assert.match(authServiceSrc, /new MtsAuthDiagnosticError\(\s*'PROFILE_NOT_FOUND'/);
+  assert.match(
+    authServiceSrc,
+    /createUserWithEmailAndPassword\(secondaryAuth,\s*canonicalAuthEmail,\s*cleanPassword\)/
+  );
+  assert.match(authContextSrc, /signInInProgressRef/);
   assert.doesNotMatch(
     authServiceSrc,
     /First-time verified Firebase Auth sign-in:\s*strictly creates/
@@ -107,7 +126,8 @@ test('End-to-End 11-Test Production Suite (Tests 1–11: Allocation, Repeated Lo
   });
 
   const testStudentId = `MTS-2026-REG${Date.now().toString().slice(-4)}`;
-  const testEmail = `${testStudentId.toLowerCase()}@mtsmastery.pk`;
+  const testEmail = `custom.${testStudentId.toLowerCase()}@gmail.com`;
+  const testCanonicalAuthEmail = buildCanonicalStudentAuthEmail(testStudentId);
   const testPassword = 'MtsRegTest@2026';
 
   let adminCookie = '';
@@ -213,13 +233,13 @@ test('End-to-End 11-Test Production Suite (Tests 1–11: Allocation, Repeated Lo
     assert.equal(onDisk.studentIdMappings?.[testStudentId]?.status, 'ACTIVE');
   });
 
-  await t.test('Test 4 — Second Login: succeeds using normalized Student ID with identical UID', async () => {
+  await t.test('Test 4 — Second Login: succeeds with WhatsApp-copied en-dash, zero-width char, and padded password preserving identical UID', async () => {
     const login2 = await fetch(`${baseUrl}/api/auth/student-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        identifier: `  ${testStudentId.toLowerCase().replace('-', ' - ')} `,
-        password: testPassword,
+        identifier: `  \u200B${testStudentId.toLowerCase().replace(/-/g, ' – ')}\uFEFF `,
+        password: `  ${testPassword}  `,
       }),
     });
     assert.equal(login2.status, 200);
@@ -230,7 +250,7 @@ test('End-to-End 11-Test Production Suite (Tests 1–11: Allocation, Repeated Lo
     assert.ok(studentSessionCookie.startsWith('mts_session='));
   });
 
-  await t.test('Test 5 — Third Login: logout + email login succeeds with identical UID', async () => {
+  await t.test('Test 5 — Third Login: logout + custom contact email AND canonical auth alias login succeed with identical UID', async () => {
     const logout2 = await fetch(`${baseUrl}/api/auth/logout`, {
       method: 'POST',
       headers: { Cookie: studentSessionCookie },
@@ -245,8 +265,56 @@ test('End-to-End 11-Test Production Suite (Tests 1–11: Allocation, Repeated Lo
     assert.equal(login3.status, 200);
     const d3 = (await login3.json()) as { uid: string; student: { id: string } };
     assert.equal(d3.uid, provisionedUid);
-    studentSessionCookie = extractCookie(login3.headers.get('set-cookie'));
+
+    // Also verify canonical deterministic auth alias resolves the exact same student even when a custom contact email is stored
+    const loginAlias = await fetch(`${baseUrl}/api/auth/student-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: testCanonicalAuthEmail, password: testPassword }),
+    });
+    assert.equal(loginAlias.status, 200);
+    const dAlias = (await loginAlias.json()) as { uid: string };
+    assert.equal(dAlias.uid, provisionedUid);
+
+    studentSessionCookie = extractCookie(loginAlias.headers.get('set-cookie'));
     assert.ok(studentSessionCookie.startsWith('mts_session='));
+
+    // Verify Admin-only per-student auth diagnostic endpoint (Section 17)
+    const stuDiagBlocked = await fetch(
+      `${baseUrl}/api/admin/account-health/${encodeURIComponent(testStudentId)}/diagnose`,
+      { headers: { Cookie: studentSessionCookie } }
+    );
+    assert.equal(stuDiagBlocked.status, 403);
+
+    const adminDiag = await fetch(
+      `${baseUrl}/api/admin/account-health/${encodeURIComponent(testStudentId)}/diagnose`,
+      { headers: { Cookie: adminCookie } }
+    );
+    assert.equal(adminDiag.status, 200);
+    const diagData = (await adminDiag.json()) as {
+      databaseRecord: string;
+      uidMapping: string;
+      mappedUid: string;
+      authIdentity: string;
+      canonicalAuthEmail: string;
+      profile: string;
+      profileUid: string;
+      uidMatches: boolean;
+      accountStatus: string;
+      loginReady: boolean;
+      diagnosticCode: string;
+    };
+    assert.equal(diagData.databaseRecord, 'FOUND');
+    assert.equal(diagData.uidMapping, 'FOUND');
+    assert.equal(diagData.mappedUid, provisionedUid);
+    assert.equal(diagData.authIdentity, 'FOUND');
+    assert.equal(diagData.canonicalAuthEmail, testCanonicalAuthEmail);
+    assert.equal(diagData.profile, 'FOUND');
+    assert.equal(diagData.profileUid, provisionedUid);
+    assert.equal(diagData.uidMatches, true);
+    assert.equal(diagData.accountStatus, 'ACTIVE');
+    assert.equal(diagData.loginReady, true);
+    assert.equal(diagData.diagnosticCode, 'LOGIN_READY');
   });
 
   await t.test('Test 6 — Reload / Reopen & Fourth Login: session valid, Login #4 succeeds, wrong password returns INVALID_CREDENTIALS', async () => {

@@ -38,6 +38,12 @@ import {
   syncFirestoreStudentStatus,
   type MtsUserProfile,
 } from '../services/mtsAuthService';
+import {
+  buildCanonicalStudentAuthEmail,
+  normalizeEmail,
+  normalizeStudentId,
+  normalizeStudentPassword,
+} from '../utils/studentIdentity';
 import { getDashboardTitleForRole, safeParseJsonResponse } from '../utils/authErrorMapper';
 import type {
   AdminBackupSnapshotRecord,
@@ -341,21 +347,24 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setStuMsg(null);
-    if (!stuId.trim() || !stuPass.trim()) {
+    const normalizedStudentId = normalizeStudentId(stuId);
+    const cleanPassword = normalizeStudentPassword(stuPass);
+    if (!normalizedStudentId || !cleanPassword) {
       setStuMsg('Error: Both Student ID and Student Password are required to create and activate the account.');
       return;
     }
-    const cleanName = stuName.trim() || `Student ${stuId.trim()}`;
-    const cleanEmail = (stuEmail.trim() || `${stuId.trim().toLowerCase()}@mtsmastery.pk`).toLowerCase();
+    const cleanName = stuName.trim() || `Student ${normalizedStudentId}`;
+    const canonicalAuthEmail = buildCanonicalStudentAuthEmail(normalizedStudentId);
+    const cleanEmail = normalizeEmail(stuEmail) || canonicalAuthEmail;
 
     let firebaseUid: string | undefined;
     try {
       const fsProvision = await provisionFirestoreStudentAccount({
         name: cleanName,
-        studentId: stuId,
+        studentId: normalizedStudentId,
         email: cleanEmail,
         phone: stuPhone,
-        password: stuPass,
+        password: cleanPassword,
         planName: settings.subscriptionPlanName,
       });
       if (fsProvision.synced && fsProvision.uid) {
@@ -372,10 +381,10 @@ Explanation: Cholesterol wedges between phospholipid tails to stabilize membrane
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: cleanName,
-        studentId: stuId,
+        studentId: normalizedStudentId,
         email: cleanEmail,
         phone: stuPhone,
-        password: stuPass,
+        password: cleanPassword,
         firebaseUid,
       }),
     });

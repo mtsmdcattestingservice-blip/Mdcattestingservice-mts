@@ -158,9 +158,11 @@ import {
   STANDARD_INACTIVE_ACCOUNT_MESSAGE,
   STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
   STANDARD_SYSTEM_VERIFY_FAILURE_MESSAGE,
+  buildCanonicalStudentAuthEmail,
   extractCanonicalFirebaseUid,
   normalizeEmail,
   normalizeStudentId,
+  normalizeStudentPassword,
   type AccountHealthClassification,
   type DeletedStudentTombstoneRecord,
   type MtsAuthAuditAction,
@@ -1780,19 +1782,26 @@ function reconcileStudentIdentityMappings(database: MtsDatabase): boolean {
           ? 'ARCHIVED'
           : 'ACTIVE';
     const normEmail = normalizeEmail(s.email);
+    const canonicalAuthEmail = buildCanonicalStudentAuthEmail(normSid);
     if (!existing) {
       database.studentIdMappings[normSid] = {
         studentId: normSid,
         uid: s.id,
         email: normEmail,
+        authEmail: canonicalAuthEmail,
         status: mappedStatus,
         createdAt: s.createdAt || nowIso,
         updatedAt: nowIso,
       };
       changed = true;
     } else if (existing.uid === s.id) {
-      if (existing.email !== normEmail || existing.status !== mappedStatus) {
+      if (
+        existing.email !== normEmail ||
+        existing.authEmail !== canonicalAuthEmail ||
+        existing.status !== mappedStatus
+      ) {
         existing.email = normEmail;
+        existing.authEmail = canonicalAuthEmail;
         existing.status = mappedStatus;
         existing.updatedAt = nowIso;
         changed = true;
@@ -1820,6 +1829,7 @@ function syncStudentIdMapping(student: StudentAccount): StudentIdMappingRecord {
     studentId: normSid,
     uid: student.id,
     email: normalizeEmail(student.email),
+    authEmail: buildCanonicalStudentAuthEmail(normSid),
     status: mappedStatus,
     createdAt: prev?.createdAt || student.createdAt || nowIso,
     updatedAt: nowIso,
@@ -3742,7 +3752,8 @@ export function createMtsApiApp(): express.Express {
       password?: string;
     };
     const rawIdentifier = String(identifier || bodyStudentId || loginId || bodyEmail || '').trim();
-    if (!rawIdentifier || !password?.trim()) {
+    const cleanPassword = normalizeStudentPassword(password);
+    if (!rawIdentifier || !cleanPassword) {
       res.status(400).json({
         error: STANDARD_INVALID_STUDENT_LOGIN_MESSAGE,
         code: 'INVALID_CREDENTIALS' as MtsAuthDiagnosticCode,
@@ -3757,18 +3768,28 @@ export function createMtsApiApp(): express.Express {
     const isEmailInput = cleanEmail.includes('@');
     const mappings = db.studentIdMappings || {};
 
-    // Step 1: Resolve persistent Student ID -> UID mapping
-    let mapping: StudentIdMappingRecord | undefined = !isEmailInput ? mappings[normalizedSid] : undefined;
+    // Step 1: Resolve persistent Student ID -> UID mapping (supports normalized Student ID, contact email, and canonical internal auth alias)
+    let mapping: StudentIdMappingRecord | undefined = !isEmailInput
+      ? mappings[normalizedSid] ||
+        Object.values(mappings).find((m) => normalizeStudentId(m.studentId) === normalizedSid)
+      : undefined;
     if (!mapping && isEmailInput) {
-      mapping = Object.values(mappings).find((m) => normalizeEmail(m.email) === cleanEmail);
+      mapping = Object.values(mappings).find(
+        (m) =>
+          normalizeEmail(m.email) === cleanEmail ||
+          normalizeEmail(m.authEmail) === cleanEmail ||
+          buildCanonicalStudentAuthEmail(m.studentId) === cleanEmail
+      );
     }
 
-    // Step 2: Locate matching student profile by mapping UID first, then canonical Student ID / email
+    // Step 2: Locate matching student profile by mapping UID first, then canonical Student ID / contact email / canonical auth alias
     const studentByMappingUid = mapping ? db.students.find((s) => s.id === mapping!.uid) : undefined;
     const studentByDirectLookup = db.students.find(
       (s) =>
-        normalizeStudentId(s.studentId) === normalizedSid ||
-        normalizeEmail(s.email) === cleanEmail
+        (!isEmailInput && normalizeStudentId(s.studentId) === normalizedSid) ||
+        (isEmailInput &&
+          (normalizeEmail(s.email) === cleanEmail ||
+            buildCanonicalStudentAuthEmail(s.studentId) === cleanEmail))
     );
 
     // Case A: Neither mapping nor profile exists (including permanently deleted accounts)
@@ -3921,7 +3942,7 @@ export function createMtsApiApp(): express.Express {
     }
 
     // Step 3: Verify password hash (never report "No account present" when password simply fails!)
-    if (!verifyPasswordHash(password.trim(), student.passwordHash)) {
+    if (!verifyPasswordHash(cleanPassword, student.passwordHash)) {
       appendAudit({
         actor_id: student.studentId,
         actor_role: 'ANONYMOUS',
@@ -4101,7 +4122,8 @@ export function createMtsApiApp(): express.Express {
         (s) =>
           s.id === verified.uid ||
           s.id === `fb_${verified.uid}` ||
-          normalizeEmail(s.email) === cleanEmail
+          normalizeEmail(s.email) === cleanEmail ||
+          buildCanonicalStudentAuthEmail(s.studentId) === cleanEmail
       ) || null;
     const role: MtsServerSessionPayload['role'] = isBootstrapAdmin ? 'super_admin' : 'student';
 
@@ -9094,7 +9116,7 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
       customTestSlots: buildDefaultTenSelfCustomTestSlots(),
       createdAt: nowIso,
       lastLoginAt: nowIso,
-      passwordHash: hashPasswordScrypt(password.trim()),
+      passwordHash: hashPasswordScrypt(normalizeStudentPassword(password)),
     };
 
     // Atomically write profile + canonical Student ID -> UID mapping
@@ -9225,8 +9247,8 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
     if (subscriptionStatus) {
       student.subscriptionStatus = subscriptionStatus;
     }
-    if (password && password.trim()) {
-      student.passwordHash = hashPasswordScrypt(password.trim());
+    if (password && normalizeStudentPassword(password)) {
+      student.passwordHash = hashPasswordScrypt(normalizeStudentPassword(password));
     }
     syncStudentIdMapping(student);
     appendAudit({
@@ -13588,6 +13610,134 @@ ${primaryBook.highYieldPoints.map((p) => `- ${p}`).join('\n')}
       summary,
       orphanedMappings,
       accounts: reports,
+    });
+  });
+
+  // Admin-Only Per-Student Authentication Chain Diagnostic (Section 17 — zero secrets/passwords exposed)
+  app.get('/api/admin/account-health/:id/diagnose', (req, res) => {
+    const adminSession = readMtsSession(req);
+    if (!adminSession || (adminSession.role !== 'admin' && adminSession.role !== 'super_admin')) {
+      res.status(403).json({ error: 'Access denied: Admin privileges required for account diagnostics.' });
+      return;
+    }
+
+    const enteredIdentifier = String(req.params.id || '').trim();
+    const normalizedSid = normalizeStudentId(enteredIdentifier);
+    const cleanEmail = normalizeEmail(enteredIdentifier);
+    const mappings = db.studentIdMappings || {};
+
+    const mapping =
+      mappings[normalizedSid] ||
+      Object.values(mappings).find(
+        (m) =>
+          normalizeStudentId(m.studentId) === normalizedSid ||
+          m.uid === enteredIdentifier ||
+          normalizeEmail(m.email) === cleanEmail ||
+          normalizeEmail(m.authEmail) === cleanEmail
+      );
+
+    const profile = db.students.find(
+      (s) =>
+        s.id === enteredIdentifier ||
+        (mapping && s.id === mapping.uid) ||
+        normalizeStudentId(s.studentId) === normalizedSid ||
+        normalizeEmail(s.email) === cleanEmail ||
+        buildCanonicalStudentAuthEmail(s.studentId) === cleanEmail
+    );
+
+    const tombstoned = isDeletedStudentTombstoned({
+      uid: profile?.id || mapping?.uid || enteredIdentifier,
+      studentId: profile?.studentId || mapping?.studentId || normalizedSid,
+      email: profile?.email || mapping?.email || (cleanEmail.includes('@') ? cleanEmail : undefined),
+    });
+
+    if (!profile && !mapping) {
+      res.status(404).json({
+        enteredIdentifier,
+        normalizedStudentId: normalizedSid,
+        databaseRecord: 'NOT_FOUND',
+        uidMapping: 'NOT_FOUND',
+        mappedUid: null,
+        authIdentity: 'NOT_FOUND',
+        profile: 'NOT_FOUND',
+        profileUid: null,
+        uidMatches: false,
+        accountStatus: tombstoned ? 'DELETED' : 'UNKNOWN',
+        loginReady: false,
+        classification: 'CRITICAL' as AccountHealthClassification,
+        diagnosticCode: 'ACCOUNT_NOT_FOUND' as MtsAuthDiagnosticCode,
+        reason: tombstoned
+          ? 'Account was permanently deleted and recorded in deletion tombstones.'
+          : 'No matching student profile or Student ID mapping exists.',
+      });
+      return;
+    }
+
+    const health = profile ? evaluateStudentAccountHealth(profile, db.students, mappings) : null;
+    const hashValid = Boolean(
+      profile &&
+        typeof profile.passwordHash === 'string' &&
+        (profile.passwordHash.startsWith('scrypt$') || /^[a-f0-9]{64}$/i.test(profile.passwordHash))
+    );
+    const authIdentityType = !profile?.passwordHash
+      ? 'MISSING'
+      : profile.passwordHash.startsWith('scrypt$')
+        ? 'scrypt'
+        : /^[a-f0-9]{64}$/i.test(profile.passwordHash)
+          ? 'sha256'
+          : 'MALFORMED';
+    const uidMatches = Boolean(profile && mapping && profile.id === mapping.uid);
+
+    let diagnosticCode: MtsAuthDiagnosticCode | 'LOGIN_READY' = 'LOGIN_READY';
+    let reason = 'All identity, mapping, auth credential, profile, and ACTIVE status checks passed.';
+
+    if (!profile && mapping) {
+      diagnosticCode = 'PROFILE_NOT_FOUND';
+      reason = `Mapping ${mapping.studentId} -> ${mapping.uid} exists, but the student profile is missing.`;
+    } else if (profile && !mapping) {
+      diagnosticCode = 'MAPPING_NOT_FOUND';
+      reason = `Student profile ${profile.studentId} (${profile.id}) is missing its persistent studentIdMappings entry.`;
+    } else if (profile && mapping && !uidMatches) {
+      diagnosticCode = 'UID_MISMATCH';
+      reason = `Mapping UID (${mapping.uid}) does not match profile UID (${profile.id}).`;
+    } else if (!hashValid) {
+      diagnosticCode = 'AUTH_USER_NOT_FOUND';
+      reason = `Student ${profile?.studentId} is missing a valid password authentication hash.`;
+    } else if (profile?.accountStatus === 'ARCHIVED' || mapping?.status === 'ARCHIVED') {
+      diagnosticCode = 'ACCOUNT_ARCHIVED';
+      reason = `Account ${profile?.studentId} is ARCHIVED.`;
+    } else if (
+      profile?.accountStatus === 'SUSPENDED' ||
+      (profile?.accessIdStatus && profile.accessIdStatus !== 'ACTIVE') ||
+      mapping?.status === 'SUSPENDED'
+    ) {
+      diagnosticCode = 'ACCOUNT_SUSPENDED';
+      reason = `Account ${profile?.studentId} is SUSPENDED/DEACTIVATED.`;
+    }
+
+    const canonicalSid = profile?.studentId || mapping?.studentId || normalizedSid;
+    res.json({
+      enteredIdentifier,
+      normalizedStudentId: normalizedSid,
+      storedStudentId: canonicalSid,
+      databaseRecord: profile ? 'FOUND' : 'NOT_FOUND',
+      uidMapping: mapping ? 'FOUND' : 'NOT_FOUND',
+      mappedUid: mapping?.uid || null,
+      authIdentity: hashValid ? 'FOUND' : 'NOT_FOUND',
+      authIdentityType,
+      canonicalAuthEmail: buildCanonicalStudentAuthEmail(canonicalSid),
+      contactEmail: profile?.email || mapping?.email || null,
+      profile: profile ? 'FOUND' : 'NOT_FOUND',
+      profileUid: profile?.id || null,
+      uidMatches,
+      accountStatus: profile?.accountStatus || mapping?.status || 'UNKNOWN',
+      accessIdStatus: profile?.accessIdStatus || 'ACTIVE',
+      mappingStatus: mapping?.status || null,
+      loginReady: Boolean(health?.checks.loginReady && diagnosticCode === 'LOGIN_READY'),
+      classification: health?.classification || ('CRITICAL' as AccountHealthClassification),
+      diagnosticCode,
+      issues: health?.issues || [reason],
+      reason,
     });
   });
 

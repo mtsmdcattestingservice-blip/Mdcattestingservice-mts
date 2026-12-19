@@ -1,8 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import {
   buildStudentAccountFromProfile,
+  fetchFirestoreStudentProfileByUid,
   loginStaffOrAdminWithCredentials,
   loginStudentWithCredentials,
   logoutMtsSession,
@@ -50,30 +51,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<MtsUserProfile | null>(null);
   const [studentAccount, setStudentAccount] = useState<StudentAccount | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const signInInProgressRef = useRef(false);
 
   useEffect(() => {
     let active = true;
 
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      if (!active) return;
+      if (!active || signInInProgressRef.current) return;
 
       if (fbUser) {
         try {
           const profile = await resolveFirestoreUserProfile(fbUser);
-          if (!active) return;
+          if (!active || signInInProgressRef.current) return;
 
           if (profile.status !== 'active') {
             await logoutMtsSession();
             if (!active) return;
             setUser(null);
             setStudentAccount(null);
-            setAuthError('Your MTS account is currently disabled. Please contact MTS administration.');
+            setAuthError('Your account is currently inactive. Please contact MDCAT Testing Service.');
             setStatus('UNAUTHENTICATED');
             return;
           }
 
           const backendSync = await syncFirebaseSessionWithBackend(fbUser);
-          if (!active) return;
+          if (!active || signInInProgressRef.current) return;
 
           if (backendSync.denied) {
             await logoutMtsSession();
@@ -82,22 +84,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setStudentAccount(null);
             setAuthError(
               backendSync.deniedMessage ||
-                'Your MTS account is currently disabled. Please contact MTS administration.'
+                'Your account is currently inactive. Please contact MDCAT Testing Service.'
             );
             setStatus('UNAUTHENTICATED');
             return;
           }
 
+          const resolvedStudentAccount =
+            profile.role === 'student'
+              ? backendSync.studentAccount ||
+                (await fetchFirestoreStudentProfileByUid(fbUser.uid, profile))
+              : backendSync.studentAccount || buildStudentAccountFromProfile(profile);
+
+          if (!active || signInInProgressRef.current) return;
           setUser(profile);
-          setStudentAccount(
-            normalizeStudentAccount(
-              backendSync.studentAccount || buildStudentAccountFromProfile(profile)
-            )
-          );
+          setStudentAccount(normalizeStudentAccount(resolvedStudentAccount));
           setAuthError(null);
           setStatus('AUTHENTICATED');
           return;
         } catch (err) {
+          if (signInInProgressRef.current) return;
           console.error('[MTS Auth] Profile resolution error:', err);
           await logoutMtsSession();
           if (!active) return;
@@ -187,24 +193,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signInStudent = useCallback(async (identifier: string, password: string) => {
     setAuthError(null);
     clearStudentBrowserCache();
-    const { profile, studentAccount: stu } = await loginStudentWithCredentials(identifier, password);
-    setUser(profile);
-    setStudentAccount(normalizeStudentAccount(stu));
-    setStatus('AUTHENTICATED');
-    return profile;
+    signInInProgressRef.current = true;
+    try {
+      const { profile, studentAccount: stu } = await loginStudentWithCredentials(identifier, password);
+      setUser(profile);
+      setStudentAccount(normalizeStudentAccount(stu));
+      setStatus('AUTHENTICATED');
+      return profile;
+    } finally {
+      signInInProgressRef.current = false;
+    }
   }, []);
 
   const signInStaffOrAdmin = useCallback(async (email: string, password: string) => {
     setAuthError(null);
     clearStudentBrowserCache();
-    const { profile } = await loginStaffOrAdminWithCredentials(email, password);
-    if (!isStaffOrAdminRole(profile.role)) {
-      throw new Error('Access denied: Staff, Teacher, or Administrator privileges required.');
+    signInInProgressRef.current = true;
+    try {
+      const { profile } = await loginStaffOrAdminWithCredentials(email, password);
+      if (!isStaffOrAdminRole(profile.role)) {
+        throw new Error('Access denied: Staff, Teacher, or Administrator privileges required.');
+      }
+      setUser(profile);
+      setStudentAccount(isAdminRole(profile.role) ? null : buildStudentAccountFromProfile(profile));
+      setStatus('AUTHENTICATED');
+      return profile;
+    } finally {
+      signInInProgressRef.current = false;
     }
-    setUser(profile);
-    setStudentAccount(isAdminRole(profile.role) ? null : buildStudentAccountFromProfile(profile));
-    setStatus('AUTHENTICATED');
-    return profile;
   }, []);
 
   const updateStudentAccount = useCallback((updated: StudentAccount) => {
